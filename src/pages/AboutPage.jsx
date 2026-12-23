@@ -3,8 +3,37 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FOUNDER_DATA } from '../data/pyramidData';
+import { MilestoneTimeline } from '../components/MilestoneTimeline';
+import { ParallaxCarousel } from '../components/reactbits/ParallaxCarousel';
 import { initSectionAnimations, prefersReducedMotion } from '../lib/motion';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+
+const FOUNDER_CAROUSEL_ITEMS = [
+  {
+    src: '/images/placement-mentorship.jpg',
+    alt: 'Founder Ram S Jeevan mentoring engineering students during a campus session',
+    title: 'Founder-Led Campus Mentorship',
+    caption: 'Direct guidance with engineering cohorts across partner institutions.',
+  },
+  {
+    src: '/images/campus-collab.jpg',
+    alt: 'Students collaborating with instructors during a 240-hour hands-on lab',
+    title: '240-Hour Practice-First Workshops',
+    caption: '60% hands-on technical labs across 9 branch-specific tracks.',
+  },
+  {
+    src: '/images/architecture-campus.jpg',
+    alt: 'Partner university campus courtyard in daylight',
+    title: '60+ Partner Institutions',
+    caption: 'Long-term institutional transformations across Hyderabad, Pune, and pan-India.',
+  },
+  {
+    src: '/images/edtech-platform.jpg',
+    alt: 'GrayMatter Technologies analytics and skill intelligence platform',
+    title: '5 Connected EdTech Platforms',
+    caption: 'CampusEZee, Edvanta, CompetenZee, FluenZee, and PlaceeaZee.',
+  },
+];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,27 +41,54 @@ export function AboutPage() {
   const rootRef = useRef(null);
 
   useDocumentMeta(
-    'Founder & Story | Pyramid Innovations',
-    'Ram S Jeevan, Founder of Pyramid Innovations — 18 years in education, employability, and institutional transformation.'
+    'Company Story & Founder | Pyramid Innovations',
+    'Company story and Ram S Jeevan, Founder of Pyramid Innovations — 18 years in education, employability, and institutional transformation.'
   );
 
   useEffect(() => {
     if (prefersReducedMotion() || !rootRef.current) return;
     const cleanupSections = initSectionAnimations(rootRef.current);
+
     const ctx = gsap.context(() => {
-      gsap.from('.founder-portrait-anim', {
-        clipPath: 'inset(10% 0% 10% 0%)',
-        scale: 1.06,
-        duration: 0.9,
+      // Compact founder portrait 3D perspective + clip-path unfold
+      gsap.fromTo(
+        '.founder-portrait-anim',
+        {
+          clipPath: 'inset(12% 4% 12% 4%)',
+          rotateX: 10,
+          scale: 1.08,
+        },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          rotateX: 0,
+          scale: 1,
+          duration: 1,
+          ease: 'power4.out',
+          clearProps: 'clipPath,transform',
+          scrollTrigger: {
+            trigger: '.founder-story-grid',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
+
+      // Staggered reveal for Company Story + Founder philosophy
+      gsap.from('.founder-story-item', {
+        y: 22,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.1,
         ease: 'power3.out',
-        clearProps: 'transform,clipPath',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: '.founder-story-grid',
-          start: 'top 80%',
+          trigger: '.founder-text-col',
+          start: 'top 85%',
           once: true,
         },
       });
     }, rootRef);
+
     return () => {
       cleanupSections();
       ctx.revert();
@@ -41,40 +97,45 @@ export function AboutPage() {
 
   return (
     <div ref={rootRef}>
-      {/* Quote Hero */}
-      <section className="sub-hero pyr-light">
-        <div className="pyr-shell pyr-grid">
-          <h1 className="founder-hero-quote sub-hero-title" data-anim="lead">
-            &ldquo;{FOUNDER_DATA.quote}&rdquo;
-          </h1>
-          <div className="sub-hero-lead" data-anim="lead">
-            <strong>{FOUNDER_DATA.name}</strong>
-            <div>{FOUNDER_DATA.role}</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Portrait & Story */}
-      <section className="pyr-section pyr-light">
-        <div className="pyr-shell pyr-grid founder-story-grid">
+      {/* Top Section: Compact Founder Image Left | Heading-First Company Story + Philosophy Right */}
+      <section className="pyr-section pyr-light founder-top-sec">
+        <div className="pyr-shell founder-story-grid">
           <div className="founder-photo-col">
             <img
               src="/images/placement-mentorship.jpg"
               alt="Ram S Jeevan mentoring engineering graduates"
               width="600"
-              height="750"
+              height="660"
               fetchPriority="high"
-              className="home-founder-portrait founder-portrait-anim"
+              className="founder-portrait-compact founder-portrait-anim"
             />
           </div>
-          <div className="founder-text-col" data-anim="group">
-            <h2 data-anim="item">Why Pyramid was built.</h2>
-            {FOUNDER_DATA.story.map((para) => (
-              <p key={para} data-anim="item">
-                {para}
-              </p>
-            ))}
-            <div style={{ marginTop: '1rem' }}>
+
+          <div className="founder-text-col">
+            <h1 className="pyr-display founder-page-h1 founder-story-item">
+              Company Story
+            </h1>
+            <p className="founder-page-sub founder-story-item">
+              Built course by course to connect campus learning, skill intelligence, and
+              career outcomes.
+            </p>
+
+            <div className="founder-story-body">
+              {FOUNDER_DATA.story.map((para) => (
+                <p key={para} className="founder-story-item">
+                  {para}
+                </p>
+              ))}
+            </div>
+
+            <blockquote className="founder-philosophy founder-story-item">
+              <p className="founder-philosophy-quote">&ldquo;{FOUNDER_DATA.quote}&rdquo;</p>
+              <footer className="founder-attribution">
+                <strong>{FOUNDER_DATA.name}</strong> · {FOUNDER_DATA.role}
+              </footer>
+            </blockquote>
+
+            <div className="founder-story-item founder-cta-row">
               <Link to="/contact" className="pyr-btn pyr-btn-primary">
                 Book an institutional audit
               </Link>
@@ -83,21 +144,29 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Stepped Company Milestones */}
+      {/* Infinite Auto-Scrolling Parallax Carousel */}
+      <section className="pyr-section pyr-light founder-carousel-sec">
+        <div className="pyr-shell">
+          <div className="founder-carousel-head" data-anim="lead">
+            <h2>Inside Pyramid campuses.</h2>
+            <p>
+              Founder-led workshops, 240-hour training cohorts, and institutional partnerships.
+            </p>
+          </div>
+          <ParallaxCarousel items={FOUNDER_CAROUSEL_ITEMS} speed={0.5} />
+        </div>
+      </section>
+
+      {/* Horizontal S-Curve Institutional Milestones */}
       <section className="pyr-section pyr-dark">
         <div className="pyr-shell">
-          <h2 style={{ marginBottom: '2.5rem' }} data-anim="lead">
-            Institutional milestones.
-          </h2>
-          <div className="founder-milestones" data-anim="group">
-            {FOUNDER_DATA.milestones.map((m, idx) => (
-              <article key={m.step} data-step={idx + 1} data-anim="item" className="milestone-step">
-                <div className="milestone-step-num">{m.step}</div>
-                <h3 style={{ marginBottom: '0.5rem' }}>{m.title}</h3>
-                <p style={{ color: 'rgba(233, 231, 220, 0.85)' }}>{m.detail}</p>
-              </article>
-            ))}
+          <div className="s-timeline-head" data-anim="lead">
+            <h2>Institutional milestones.</h2>
+            <p className="s-timeline-sub">
+              From early hands-on student labs to a connected pan-India campus ecosystem.
+            </p>
           </div>
+          <MilestoneTimeline milestones={FOUNDER_DATA.milestones} />
         </div>
       </section>
     </div>

@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Preloader } from './components/Preloader';
 import { RogoNavbar } from './components/RogoNavbar';
 import { Footer } from './components/Footer';
+import { MaskedWindowTransition } from './components/MaskedWindowTransition';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -38,8 +39,8 @@ function ScrollToTopOnRoute() {
       const target = document.getElementById(hash.slice(1));
       if (target) {
         target.scrollIntoView({ behavior: 'auto' });
-        return;
       }
+      return;
     }
     window.scrollTo(0, 0);
   }, [pathname, hash]);
@@ -60,24 +61,41 @@ function AppShell() {
   return (
     <>
       <ScrollToTopOnRoute />
+      <MaskedWindowTransition pageRef={pageRef} />
 
       <div ref={pageRef} className="page-shell">
-        <RogoNavbar navLogoRef={navLogoRef} introActive={introActive} />
+        <div className="page-content-curtain">
+          <RogoNavbar navLogoRef={navLogoRef} introActive={introActive} />
 
-        <main className="pyr-main">
-          <Suspense fallback={<div className="pyr-route-fallback" aria-hidden="true" />}>
-            <Routes>
-              <Route path="/" element={<HomePage introActive={introActive} />} />
-              <Route path="/programs" element={<ProgramsPage />} />
-              <Route path="/platforms" element={<PlatformsPage />} />
-              <Route path="/founder" element={<AboutPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="*" element={<HomePage introActive={introActive} />} />
-            </Routes>
-          </Suspense>
-        </main>
+          <main className="pyr-main">
+            <Suspense fallback={<div className="pyr-route-fallback" aria-hidden="true" />}>
+              <Routes>
+                <Route path="/" element={<HomePage introActive={introActive} />} />
+                <Route path="/programs" element={<ProgramsPage />} />
+                <Route path="/platforms" element={<PlatformsPage />} />
+                <Route path="/founder" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="*" element={<HomePage introActive={introActive} />} />
+              </Routes>
+            </Suspense>
+          </main>
 
-        <Footer />
+          {/* N-shape arch cap at the footer seam (flattens to straight line on scroll) */}
+          <div className="pyr-footer-arch-wrap" aria-hidden="true">
+            <svg
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              className="pyr-footer-arch-svg"
+            >
+              <path
+                d="M 0,120 Q 720,-120 1440,120 Z"
+                fill="var(--pine-deep)"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <Footer introActive={introActive} />
       </div>
 
       {introActive && (

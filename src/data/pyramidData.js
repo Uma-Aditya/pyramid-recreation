@@ -67,6 +67,7 @@ export const PLATFORMS = [
       'Library, hostel, and transport administration',
     ],
     image: '/images/edtech-platform.jpg',
+    preview: '/images/previews/campusezee.png',
     href: 'https://40-192-122-25.sslip.io/',
   },
   {
@@ -99,6 +100,7 @@ export const PLATFORMS = [
       'Live weekly job-readiness tracking before drive day',
     ],
     image: '/images/edtech-platform.jpg',
+    preview: '/images/previews/competenzee.png',
     href: 'https://www.competenzee.com/',
   },
   {
@@ -131,6 +133,7 @@ export const PLATFORMS = [
       'Structured company-specific placement preparation',
     ],
     image: '/images/architecture-campus.jpg',
+    preview: '/images/previews/placeeazee.png',
     href: 'https://www.placeeazee.com/',
   },
 ];

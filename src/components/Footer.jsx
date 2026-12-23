@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CONTACT_INFO } from '../data/pyramidData';
@@ -21,35 +21,124 @@ const FOOTER_GROUPS = [
     id: 'company',
     title: 'Company',
     links: [
-      { label: 'Founder · Ram S Jeevan', to: '/founder' },
+      { label: 'Company Story & Founder', to: '/founder' },
       { label: 'Book Institutional Audit', to: '/contact' },
     ],
   },
 ];
 
-export function Footer() {
+export function Footer({ introActive = false }) {
   const footerRef = useRef(null);
+  const innerRef = useRef(null);
   const wordmarkRef = useRef(null);
+  const { pathname } = useLocation();
   const [openGroup, setOpenGroup] = useState(null);
 
   useEffect(() => {
-    if (prefersReducedMotion() || !footerRef.current || !wordmarkRef.current) return;
+    if (introActive) return undefined;
+    const archEl = document.querySelector('.pyr-footer-arch-svg');
+    if (prefersReducedMotion()) {
+      if (archEl) archEl.style.transform = 'scaleY(0)';
+      return undefined;
+    }
+
+    // Drive the n-shape arch directly from remaining distance to document bottom
+    // so lazy chunks, pin-spacers, and dynamic accordions can never desync it.
+    let archRaf = 0;
+    const updateArch = () => {
+      archRaf = 0;
+      if (!archEl || !footerRef.current) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const remaining = Math.max(0, maxScroll - window.scrollY);
+      const footerH = Math.max(180, footerRef.current.offsetHeight || 420);
+      const p = Math.min(1, Math.max(0, remaining / footerH));
+      archEl.style.transform = `scaleY(${p.toFixed(4)})`;
+    };
+
+    const scheduleArch = () => {
+      if (!archRaf) archRaf = requestAnimationFrame(updateArch);
+    };
+
+    updateArch();
+    window.addEventListener('scroll', scheduleArch, { passive: true });
+    window.addEventListener('resize', scheduleArch, { passive: true });
+
+    if (!footerRef.current || !innerRef.current || !wordmarkRef.current) {
+      return () => {
+        if (archRaf) cancelAnimationFrame(archRaf);
+        window.removeEventListener('scroll', scheduleArch);
+        window.removeEventListener('resize', scheduleArch);
+      };
+    }
+
+    const curtain = document.querySelector('.page-content-curtain');
+    const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      gsap.from(wordmarkRef.current, {
-        y: 44,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: wordmarkRef.current,
-          start: 'top 95%',
-          once: true,
-        },
+      const footerScrollTrigger = {
+        trigger: curtain || footerRef.current,
+        start: 'bottom bottom',
+        end: () => `+=${footerRef.current?.offsetHeight || 520}`,
+        scrub: true,
+        invalidateOnRefresh: true,
+      };
+
+      mm.add('(min-width: 768px)', () => {
+        gsap.fromTo(
+          innerRef.current,
+          { yPercent: -24 },
+          {
+            yPercent: 0,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: footerScrollTrigger,
+          }
+        );
+
+        gsap.fromTo(
+          wordmarkRef.current,
+          { yPercent: 38 },
+          {
+            yPercent: 0,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: footerScrollTrigger,
+          }
+        );
       });
     }, footerRef);
-    return () => ctx.revert();
-  }, []);
+
+    let ro = null;
+    if (curtain && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        scheduleArch();
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
+      ro.observe(curtain);
+    }
+
+    const t1 = window.setTimeout(() => {
+      updateArch();
+      ScrollTrigger.refresh();
+    }, 150);
+    const t2 = window.setTimeout(() => {
+      updateArch();
+      ScrollTrigger.refresh();
+    }, 600);
+
+    return () => {
+      if (archRaf) cancelAnimationFrame(archRaf);
+      window.removeEventListener('scroll', scheduleArch);
+      window.removeEventListener('resize', scheduleArch);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      if (ro) ro.disconnect();
+      mm.revert();
+      ctx.revert();
+    };
+  }, [pathname, introActive]);
 
   const toggleGroup = (id) => {
     setOpenGroup((prev) => (prev === id ? null : id));
@@ -57,73 +146,80 @@ export function Footer() {
 
   return (
     <footer ref={footerRef} className="pyr-footer">
-      <div className="pyr-shell">
-        <div className="pyr-footer-grid">
-          <div className="pyr-footer-summary">
-            <p className="pyr-footer-tagline">
-              Better Institutions. Better Learning. Better Careers.
-            </p>
-            <p className="pyr-footer-desc">
-              Education technology, institutional intelligence, industry-aligned training, and
-              placement transformation for colleges and universities.
-            </p>
-          </div>
-
-          {FOOTER_GROUPS.map((group) => {
-            const isOpen = openGroup === group.id;
-            return (
-              <div key={group.id} className={`pyr-footer-col ${isOpen ? 'is-open' : ''}`}>
-                <button
-                  type="button"
-                  className="pyr-footer-col-btn"
-                  aria-expanded={isOpen}
-                  onClick={() => toggleGroup(group.id)}
-                >
-                  <span>{group.title}</span>
-                  <span className="pyr-footer-plus" aria-hidden="true">
-                    {isOpen ? '−' : '+'}
-                  </span>
-                </button>
-                <h4 className="pyr-footer-col-title">{group.title}</h4>
-                <ul className="pyr-footer-list" role="list">
-                  {group.links.map((item) => (
-                    <li key={item.to}>
-                      <Link to={item.to}>{item.label}</Link>
-                    </li>
-                  ))}
-                </ul>
+      <div ref={innerRef} className="pyr-footer-inner">
+        <div className="pyr-shell">
+          <div className="pyr-footer-grid">
+            <div className="pyr-footer-summary">
+              <p className="pyr-footer-tagline">
+                Better Institutions. Better Learning. Better Careers.
+              </p>
+              <p className="pyr-footer-desc">
+                Education technology, institutional intelligence, industry-aligned training, and
+                placement transformation for colleges and universities.
+              </p>
+              <div style={{ marginTop: '1.25rem' }}>
+                <Link to="/contact" className="pyr-btn pyr-btn-apex">
+                  Book an institutional audit
+                </Link>
               </div>
-            );
-          })}
+            </div>
 
-          <div className={`pyr-footer-col ${openGroup === 'reach' ? 'is-open' : ''}`}>
-            <button
-              type="button"
-              className="pyr-footer-col-btn"
-              aria-expanded={openGroup === 'reach'}
-              onClick={() => toggleGroup('reach')}
-            >
-              <span>Reach Us</span>
-              <span className="pyr-footer-plus" aria-hidden="true">
-                {openGroup === 'reach' ? '−' : '+'}
-              </span>
-            </button>
-            <h4 className="pyr-footer-col-title">Reach Us</h4>
-            <ul className="pyr-footer-list" role="list">
-              <li>
-                <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
-              </li>
-              <li>
-                <a href="tel:+917095825290">{CONTACT_INFO.phone}</a>
-              </li>
-              <li>{CONTACT_INFO.locations}</li>
-            </ul>
+            {FOOTER_GROUPS.map((group) => {
+              const isOpen = openGroup === group.id;
+              return (
+                <div key={group.id} className={`pyr-footer-col ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="pyr-footer-col-btn"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleGroup(group.id)}
+                  >
+                    <span>{group.title}</span>
+                    <span className="pyr-footer-plus" aria-hidden="true">
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                  <h4 className="pyr-footer-col-title">{group.title}</h4>
+                  <ul className="pyr-footer-list" role="list">
+                    {group.links.map((item) => (
+                      <li key={item.to}>
+                        <Link to={item.to}>{item.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+
+            <div className={`pyr-footer-col ${openGroup === 'reach' ? 'is-open' : ''}`}>
+              <button
+                type="button"
+                className="pyr-footer-col-btn"
+                aria-expanded={openGroup === 'reach'}
+                onClick={() => toggleGroup('reach')}
+              >
+                <span>Reach Us</span>
+                <span className="pyr-footer-plus" aria-hidden="true">
+                  {openGroup === 'reach' ? '−' : '+'}
+                </span>
+              </button>
+              <h4 className="pyr-footer-col-title">Reach Us</h4>
+              <ul className="pyr-footer-list" role="list">
+                <li>
+                  <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+                </li>
+                <li>
+                  <a href="tel:+917095825290">{CONTACT_INFO.phone}</a>
+                </li>
+                <li>{CONTACT_INFO.locations}</li>
+              </ul>
+            </div>
           </div>
-        </div>
 
-        <div className="pyr-footer-meta">
-          <span>© 2026 Pyramid Innovations</span>
-          <span>{CONTACT_INFO.domain}</span>
+          <div className="pyr-footer-bottom">
+            <span>© {new Date().getFullYear()} Pyramid Innovations. All rights reserved.</span>
+            <span>Hyderabad · Pune · Pan-India</span>
+          </div>
         </div>
 
         <div ref={wordmarkRef} className="pyr-footer-wordmark" aria-hidden="true">

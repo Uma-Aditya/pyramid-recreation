@@ -1,10 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import FlowingMenu from '../components/reactbits/FlowingMenu';
 import { METHOD_PHASES, SYLLABUS_TRACKS } from '../data/pyramidData';
 import { initSectionAnimations, prefersReducedMotion } from '../lib/motion';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+
+const MODULE_IMAGES = [
+  '/images/campus-collab.jpg',
+  '/images/edtech-platform.jpg',
+  '/images/placement-mentorship.jpg',
+  '/images/architecture-campus.jpg',
+];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,57 +24,114 @@ export function ProgramsPage() {
 
   const rootRef = useRef(null);
   const rulerRef = useRef(null);
+  const curriculumRef = useRef(null);
+  const menuWrapRef = useRef(null);
+  const { hash } = useLocation();
   const [activePhase, setActivePhase] = useState(0);
-  const [activeTrackId, setActiveTrackId] = useState(SYLLABUS_TRACKS[0].id);
-  const [openModule, setOpenModule] = useState(SYLLABUS_TRACKS[0].modules[0].name);
+  const [activeTrackId, setActiveTrackId] = useState(() => {
+    const clean = (hash || '').replace('#', '');
+    return SYLLABUS_TRACKS.some((t) => t.id === clean) ? clean : SYLLABUS_TRACKS[0].id;
+  });
+  const [activeModuleIndex, setActiveModuleIndex] = useState(0);
 
   const currentTrack =
     SYLLABUS_TRACKS.find((t) => t.id === activeTrackId) || SYLLABUS_TRACKS[0];
 
   useEffect(() => {
-    if (prefersReducedMotion() || !rulerRef.current || !rootRef.current) return;
-
+    if (prefersReducedMotion() || !rootRef.current) return;
     const cleanupSections = initSectionAnimations(rootRef.current);
-    const mm = gsap.matchMedia();
-    const ctx = gsap.context(() => {
-      mm.add('(min-width: 1024px)', () => {
-        ScrollTrigger.create({
-          trigger: rulerRef.current,
-          start: 'top top',
-          end: '+=1200',
-          pin: true,
-          scrub: 0.5,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const idx = Math.min(
-              METHOD_PHASES.length - 1,
-              Math.floor(self.progress * METHOD_PHASES.length)
-            );
-            setActivePhase(idx);
-          },
-        });
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      });
-    }, rulerRef);
-
-    return () => {
-      cleanupSections();
-      mm.revert();
-      ctx.revert();
-    };
+    return () => cleanupSections();
   }, []);
+
+  const animateTrackSwap = () => {
+    if (prefersReducedMotion() || !menuWrapRef.current) return;
+    gsap.fromTo(
+      menuWrapRef.current,
+      { opacity: 0, y: 18 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      }
+    );
+  };
+
+  const scrollToSection = (el) => {
+    if (!el) return;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96);
+    window.scrollTo({
+      top,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
+  // Sync URL hash (#ruler, #product, #service, #elite) -> scroll directly & animate
+  useEffect(() => {
+    const clean = (hash || '').replace('#', '');
+    if (!clean) return undefined;
+
+    if (clean === 'ruler') {
+      const timer = window.setTimeout(() => {
+        scrollToSection(rulerRef.current);
+        if (!prefersReducedMotion() && rulerRef.current) {
+          gsap.fromTo(
+            rulerRef.current.querySelectorAll('.ruler-phase'),
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              stagger: 0.06,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            }
+          );
+        }
+      }, 180);
+      return () => window.clearTimeout(timer);
+    }
+
+    const matched = SYLLABUS_TRACKS.find((t) => t.id === clean);
+    if (!matched) return undefined;
+
+    setActiveTrackId(matched.id);
+    setActiveModuleIndex(0);
+
+    const timer = window.setTimeout(() => {
+      scrollToSection(curriculumRef.current);
+      animateTrackSwap();
+      ScrollTrigger.refresh();
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
   const handleTrackSwitch = (track) => {
     setActiveTrackId(track.id);
-    setOpenModule(track.modules[0].name);
+    setActiveModuleIndex(0);
+    animateTrackSwap();
+    scrollToSection(curriculumRef.current);
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
 
-  const toggleModule = (name) => {
-    setOpenModule((prev) => (prev === name ? null : name));
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+  const handleModuleSelect = (_, idx) => {
+    setActiveModuleIndex(idx);
+    const modEl = document.getElementById(`syllabus-detail-${idx}`);
+    if (modEl) {
+      modEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
+
+  const flowingItems = currentTrack.modules.map((mod, idx) => ({
+    text: mod.name,
+    meta: `${mod.hours} hrs`,
+    marquee: `${mod.name} · ${mod.hours} hrs`,
+    description: mod.after,
+    topics: mod.topics,
+    image: MODULE_IMAGES[idx % MODULE_IMAGES.length],
+  }));
 
   return (
     <div ref={rootRef}>
@@ -84,7 +149,7 @@ export function ProgramsPage() {
       </section>
 
       {/* 0–240h Hour Ruler */}
-      <section ref={rulerRef} className="ruler-section">
+      <section id="ruler" ref={rulerRef} className="ruler-section">
         <div className="pyr-shell">
           <div className="ruler-head">
             <h2>The 240-Hour Ruler</h2>
@@ -116,7 +181,10 @@ export function ProgramsPage() {
       </section>
 
       {/* Syllabus Editorial Table */}
-      <section className="pyr-section pyr-light">
+      <section id="curriculum" ref={curriculumRef} className="pyr-section pyr-light">
+        <span id="product" className="track-anchor" aria-hidden="true" />
+        <span id="service" className="track-anchor" aria-hidden="true" />
+        <span id="elite" className="track-anchor" aria-hidden="true" />
         <div className="pyr-shell">
           <h2 style={{ marginBottom: '2rem' }} data-anim="lead">
             Curriculum by track.
@@ -126,6 +194,7 @@ export function ProgramsPage() {
             {SYLLABUS_TRACKS.map((track) => (
               <button
                 key={track.id}
+                id={`track-${track.id}`}
                 type="button"
                 role="tab"
                 aria-selected={activeTrackId === track.id}
@@ -139,35 +208,36 @@ export function ProgramsPage() {
 
           <p className="syllabus-purpose">{currentTrack.purpose}</p>
 
-          <div className="syllabus-table" data-anim="group">
-            {currentTrack.modules.map((mod) => {
-              const isOpen = openModule === mod.name;
-              return (
-                <div
-                  key={mod.name}
-                  data-anim="item"
-                  className={`syllabus-row ${isOpen ? 'is-open' : ''}`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => toggleModule(mod.name)}
-                    className="syllabus-row-btn"
-                  >
-                    <span className="syllabus-mod-name">{mod.name}</span>
-                    <span className="syllabus-mod-hrs">{mod.hours} hrs</span>
-                    <span className="syllabus-mod-after">{mod.after}</span>
-                  </button>
-                  <div className="syllabus-row-detail" aria-hidden={!isOpen}>
-                    <div className="syllabus-row-fold">
-                      <p className="syllabus-row-topics">
-                        <strong>Topics covered:</strong> {mod.topics}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div
+            ref={menuWrapRef}
+            style={{
+              position: 'relative',
+              border: '1px solid var(--hairline-light)',
+              borderRadius: '12px',
+              overflow: 'hidden',
+            }}
+          >
+            <FlowingMenu
+              items={flowingItems}
+              speed={55}
+              direction="alternate"
+              stretch={0.6}
+              magnet={0.25}
+              followCursor={0.4}
+              align="left"
+              showIndex
+              showArrow
+              dimInactive
+              revealDetailsOnScroll
+              activeIndex={activeModuleIndex}
+              onItemClick={(_, idx) => setActiveModuleIndex(idx)}
+              bgColor="var(--sand)"
+              textColor="var(--ink)"
+              marqueeBgColor="var(--pine)"
+              marqueeTextColor="var(--limestone)"
+              borderColor="var(--hairline-light)"
+              ariaLabel={`${currentTrack.label} Modules`}
+            />
           </div>
 
           <div className="syllabus-meta">

@@ -15,10 +15,10 @@ import BranchedMenu from './BranchedMenu';
 import { PyramidLogo } from './PyramidLogo';
 
 const PROGRAMS_MENU = [
-  { label: 'Programs & 240h Method', to: '/programs' },
-  { label: 'Product-Based Track', to: '/programs' },
-  { label: 'Service-Based Track', to: '/programs' },
-  { label: 'Elite AI Batch', to: '/programs' },
+  { label: 'Programs & 240h Method', to: '/programs#ruler' },
+  { label: 'Product-Based Track', to: '/programs#product' },
+  { label: 'Service-Based Track', to: '/programs#service' },
+  { label: 'Elite AI Batch', to: '/programs#elite' },
 ];
 
 const RESOURCES_MENU = [
@@ -271,7 +271,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
               {
                 label: 'Programs',
                 children: [
-                  { value: '/programs', label: 'Programs & 240h Method', icon: Rocket01Icon },
+                  { value: '/programs#ruler', label: 'Programs & 240h Method', icon: Rocket01Icon },
                   { value: '/programs#product', label: 'Product-Based Track', icon: CodeIcon },
                   { value: '/programs#service', label: 'Service-Based Track', icon: Briefcase02Icon },
                   { value: '/programs#elite', label: 'Elite AI Batch', icon: AiBrain01Icon },

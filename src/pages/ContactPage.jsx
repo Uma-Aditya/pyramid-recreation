@@ -41,8 +41,8 @@ export function ContactPage() {
   };
 
   return (
-    <section ref={rootRef} className="pyr-section pyr-light">
-      <div className="pyr-shell pyr-grid" style={{ alignItems: 'start' }}>
+    <section ref={rootRef} className="pyr-light contact-sec">
+      <div className="pyr-shell pyr-grid" style={{ alignItems: 'center' }}>
         <div className="contact-left" data-anim="lead">
           <h1>Book an institutional audit.</h1>
           <p style={{ marginTop: '1rem', color: 'var(--ink-muted)' }}>
@@ -78,25 +78,27 @@ export function ContactPage() {
 
             <fieldset className="contact-fieldset">
               <legend>1. Your institution</legend>
-              <div className="contact-field">
-                <label htmlFor="inst-name">College or University *</label>
-                <input
-                  id="inst-name"
-                  type="text"
-                  value={form.institution}
-                  onChange={(e) => setForm({ ...form, institution: e.target.value })}
-                  placeholder="Institution name"
-                />
-              </div>
-              <div className="contact-field">
-                <label htmlFor="inst-city">City / State</label>
-                <input
-                  id="inst-city"
-                  type="text"
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  placeholder="Hyderabad, Pune, etc."
-                />
+              <div className="contact-row-2">
+                <div className="contact-field">
+                  <label htmlFor="inst-name">College or University *</label>
+                  <input
+                    id="inst-name"
+                    type="text"
+                    value={form.institution}
+                    onChange={(e) => setForm({ ...form, institution: e.target.value })}
+                    placeholder="Institution name"
+                  />
+                </div>
+                <div className="contact-field">
+                  <label htmlFor="inst-city">City / State</label>
+                  <input
+                    id="inst-city"
+                    type="text"
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    placeholder="Hyderabad, Pune, etc."
+                  />
+                </div>
               </div>
             </fieldset>
 
@@ -106,7 +108,7 @@ export function ContactPage() {
                 <label htmlFor="inst-goals">What would you like to improve? *</label>
                 <textarea
                   id="inst-goals"
-                  rows={4}
+                  rows={2}
                   value={form.goals}
                   onChange={(e) => setForm({ ...form, goals: e.target.value })}
                   placeholder="Admissions growth, 240-hour campus training, or EdTech deployment"
@@ -126,25 +128,27 @@ export function ContactPage() {
                   placeholder="Principal / Director / TPO"
                 />
               </div>
-              <div className="contact-field">
-                <label htmlFor="contact-email">Institutional email *</label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="you@institution.edu"
-                />
-              </div>
-              <div className="contact-field">
-                <label htmlFor="contact-phone">Phone number</label>
-                <input
-                  id="contact-phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="+91"
-                />
+              <div className="contact-row-2">
+                <div className="contact-field">
+                  <label htmlFor="contact-email">Institutional email *</label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="you@institution.edu"
+                  />
+                </div>
+                <div className="contact-field">
+                  <label htmlFor="contact-phone">Phone number</label>
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    placeholder="+91"
+                  />
+                </div>
               </div>
             </fieldset>
 

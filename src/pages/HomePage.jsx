@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ColorSweepSection } from '../components/ColorSweepSection';
+import { ParticlePyramid } from '../components/ParticlePyramid';
+import ScrollStack, { ScrollStackItem } from '../components/reactbits/ScrollStack';
 import {
   FOUNDER_DATA,
   OFFERINGS,
@@ -24,6 +26,9 @@ export function HomePage({ introActive = false }) {
   const rootRef = useRef(null);
   const heroMediaRef = useRef(null);
   const buildRef = useRef(null);
+  const buildBlobRef = useRef(null);
+  const buildLeftRef = useRef(null);
+  const pyramidStageRef = useRef(null);
   const stoneRefs = useRef([]);
   const buildTriggerRef = useRef(null);
   const [activeOffering, setActiveOffering] = useState(0);
@@ -132,6 +137,23 @@ export function HomePage({ introActive = false }) {
           );
         }
 
+        // Scroll-driven organic morphing blob behind the Build section
+        if (buildBlobRef.current) {
+          tl.to(
+            buildBlobRef.current,
+            {
+              xPercent: 18,
+              yPercent: -12,
+              rotation: 135,
+              scale: 1.28,
+              borderRadius: '62% 38% 46% 54% / 41% 59% 41% 59%',
+              ease: 'none',
+              duration: stones.length,
+            },
+            0
+          );
+        }
+
         // Recalculate downstream ScrollTriggers (including ColorSweepSection) after pin spacer is added
         requestAnimationFrame(() => ScrollTrigger.refresh());
       });
@@ -203,6 +225,24 @@ export function HomePage({ introActive = false }) {
     };
   }, []);
 
+  // Animate Build text + blob state when active offering changes during scroll
+  useEffect(() => {
+    if (prefersReducedMotion() || !buildLeftRef.current) return;
+    gsap.fromTo(
+      buildLeftRef.current.querySelectorAll('.build-anim-text'),
+      { y: 16, opacity: 0, filter: 'blur(6px)' },
+      {
+        y: 0,
+        opacity: 1,
+        filter: 'blur(0px)',
+        duration: 0.45,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,filter',
+      }
+    );
+  }, [activeOffering]);
+
   const selectStone = (idx) => {
     setActiveOffering(idx);
     const st = buildTriggerRef.current;
@@ -210,6 +250,24 @@ export function HomePage({ introActive = false }) {
       const targetY = st.start + ((idx + 0.15) / OFFERINGS.length) * (st.end - st.start);
       window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
+  };
+
+  const handlePyramidPointerMove = (e) => {
+    if (prefersReducedMotion() || window.innerWidth < 1024) return;
+    const stage = pyramidStageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    stage.style.setProperty('--pyr-rx', `${(9 - ny * 10).toFixed(2)}deg`);
+    stage.style.setProperty('--pyr-ry', `${(-10 + nx * 14).toFixed(2)}deg`);
+  };
+
+  const handlePyramidPointerLeave = () => {
+    const stage = pyramidStageRef.current;
+    if (!stage) return;
+    stage.style.setProperty('--pyr-rx', '9deg');
+    stage.style.setProperty('--pyr-ry', '-10deg');
   };
 
   const currentOffering = OFFERINGS[activeOffering] || OFFERINGS[0];
@@ -230,6 +288,10 @@ export function HomePage({ introActive = false }) {
               <span className="hero-line-inner">careers.</span>
             </span>
           </h1>
+
+          <div className="home-hero-pyramid home-hero-item">
+            <ParticlePyramid />
+          </div>
 
           <div className="home-hero-subrow pyr-grid">
             <p className="home-hero-promise home-hero-item">
@@ -264,26 +326,35 @@ export function HomePage({ introActive = false }) {
 
       {/* B. THE BUILD (Stepped Pyramid Base -> Apex) */}
       <section ref={buildRef} className="home-build">
+        <div
+          ref={buildBlobRef}
+          aria-hidden="true"
+          className={`build-morph-blob is-tier-${activeOffering + 1}`}
+        />
         <div className="pyr-shell pyr-grid home-build-grid">
-          <div className="home-build-left">
-            <div className="home-build-kicker">Built course by course</div>
-            <div className="home-build-step-num">
-              {currentOffering.num} / 0{OFFERINGS.length}
+          <div ref={buildLeftRef} className="home-build-left">
+            <h2 className="build-anim-text">{currentOffering.name}</h2>
+            <div className="home-build-step-num build-anim-text" style={{ marginTop: '0.5rem' }}>
+              Built course by course · {currentOffering.num} / 0{OFFERINGS.length}
             </div>
-            <h2>{currentOffering.name}</h2>
             <div className="home-build-copy">
-              <div className="home-build-detail">
+              <div className="home-build-detail build-anim-text">
                 <strong>What students get</strong>
                 <p>{currentOffering.studentsGet}</p>
               </div>
-              <div className="home-build-detail">
+              <div className="home-build-detail build-anim-text">
                 <strong>What the college gets</strong>
                 <p>{currentOffering.collegeGets}</p>
               </div>
             </div>
           </div>
 
-          <div className="home-build-right">
+          <div
+            ref={pyramidStageRef}
+            className="home-build-right build-pyramid-stage"
+            onPointerMove={handlePyramidPointerMove}
+            onPointerLeave={handlePyramidPointerLeave}
+          >
             <div className="build-pyramid-stack" role="tablist" aria-label="Pyramid Offerings">
               {OFFERINGS.map((item, idx) => (
                 <button
@@ -310,19 +381,52 @@ export function HomePage({ introActive = false }) {
       {/* C. OUTCOMES ZOOM (Protected) */}
       <ColorSweepSection />
 
-      {/* D. PROOF */}
+      {/* D. PROOF — React Bits ScrollStack 3D Cards */}
       <section className="home-proof">
         <div className="pyr-shell pyr-grid">
           <div className="home-proof-head" data-anim="lead">
             <h2>Verified institutional scale.</h2>
+            <p className="home-proof-sub">
+              Measured across partner campuses, live hiring drives, and hands-on cohorts.
+            </p>
           </div>
-          <div className="home-proof-list" data-anim="group">
-            {PROOF_OUTCOMES.map((row) => (
-              <div key={row.figure} className="home-proof-row" data-anim="item">
-                <span className="home-proof-figure">{row.figure}</span>
-                <p className="home-proof-context">{row.context}</p>
-              </div>
-            ))}
+          <div className="home-proof-deck-wrap">
+            <ScrollStack
+              useWindowScroll
+              smoothScroll={false}
+              itemDistance={72}
+              itemStackDistance={22}
+              stackPosition="16%"
+              itemScale={0.04}
+              baseScale={0.86}
+              dimAmount={0.12}
+              tiltAmount={4}
+              rotationAmount={1.5}
+              holdDistance={120}
+            >
+              {PROOF_OUTCOMES.map((row, idx) => {
+                const themes = [
+                  'is-theme-pine',
+                  'is-theme-teal',
+                  'is-theme-terracotta',
+                  'is-theme-sand',
+                ];
+                return (
+                  <ScrollStackItem
+                    key={row.figure}
+                    itemClassName={`stack3d-card ${themes[idx % themes.length]}`}
+                  >
+                    <div className="stack3d-card-top">
+                      <span className="stack3d-figure">{row.figure}</span>
+                      <span className="stack3d-index">
+                        {String(idx + 1).padStart(2, '0')} / 0{PROOF_OUTCOMES.length}
+                      </span>
+                    </div>
+                    <p className="stack3d-context">{row.context}</p>
+                  </ScrollStackItem>
+                );
+              })}
+            </ScrollStack>
           </div>
         </div>
       </section>

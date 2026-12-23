@@ -26,7 +26,7 @@ export const PyramidLogo = forwardRef(function PyramidLogo(
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={LOGO_VIEWBOX}
+      viewBox="-10 -10 1537 580"
       className={className}
       style={style}
       aria-label="Pyramid Innovations"
