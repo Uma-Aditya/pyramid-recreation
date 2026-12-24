@@ -88,7 +88,7 @@ export function Footer({ introActive = false }) {
       mm.add('(min-width: 768px)', () => {
         gsap.fromTo(
           innerRef.current,
-          { yPercent: -24 },
+          { yPercent: -10 },
           {
             yPercent: 0,
             ease: 'none',
@@ -99,7 +99,7 @@ export function Footer({ introActive = false }) {
 
         gsap.fromTo(
           wordmarkRef.current,
-          { yPercent: 38 },
+          { yPercent: 14 },
           {
             yPercent: 0,
             ease: 'none',
@@ -157,7 +157,7 @@ export function Footer({ introActive = false }) {
                 Education technology, institutional intelligence, industry-aligned training, and
                 placement transformation for colleges and universities.
               </p>
-              <div style={{ marginTop: '1.25rem' }}>
+              <div style={{ marginTop: '1rem' }}>
                 <Link to="/contact" className="pyr-btn pyr-btn-apex">
                   Book an institutional audit
                 </Link>

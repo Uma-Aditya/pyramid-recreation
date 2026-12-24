@@ -4,7 +4,7 @@ import { PyramidLogo } from './PyramidLogo';
 
 const STROKE_ORDER = ['P', 'y', 'r', 'a', 'm', 'i', 'd', 'i-dot'];
 
-export function Preloader({ navLogoRef, pageRef, onComplete, slow = false }) {
+export function Preloader({ navLogoRef, pageRef, onRevealStart, onComplete, slow = false }) {
   const overlayRef = useRef(null);
   const ringRef = useRef(null);
   const wrapRef = useRef(null);
@@ -305,9 +305,13 @@ export function Preloader({ navLogoRef, pageRef, onComplete, slow = false }) {
           2.55
         );
 
-        // Hold 0.3s -> Iris, flight, and cinematic hero zoom-in reveal start together at 3.60s
+        // Hold 0.3s -> Iris, flight, and hero reveal start together once at 3.60s
         const revealAt = 3.6;
         const revealDur = 1.3;
+
+        if (typeof onRevealStart === 'function') {
+          tl.call(onRevealStart, null, revealAt);
+        }
 
         const heroInner = pageRef.current?.querySelector('.fly-hero-inner');
         if (heroInner) {
@@ -392,7 +396,7 @@ export function Preloader({ navLogoRef, pageRef, onComplete, slow = false }) {
         pageRef.current.inert = false;
       }
     };
-  }, [navLogoRef, pageRef, onComplete, slow]);
+  }, [navLogoRef, pageRef, onRevealStart, onComplete, slow]);
 
   return (
     <>

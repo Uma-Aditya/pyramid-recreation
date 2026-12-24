@@ -348,24 +348,170 @@ export const FOUNDER_DATA = {
   ],
 };
 
+// NOTE: `courses` and `improvement` below are mapped from Pyramid Innovations'
+// existing program offerings and institutional outcomes (OFFERINGS, METHOD_PHASES,
+// SYLLABUS_TRACKS, PLATFORMS) because per-college records are not yet in this repo.
+// Replace individual entries when institution-specific data is finalized.
 export const PARTNER_INSTITUTIONS = [
-  { short: 'CMR', name: 'CMR Group of Institutions', city: 'Hyderabad' },
-  { short: 'CVR', name: 'CVR College of Engineering', city: 'Hyderabad' },
-  { short: 'KITS', name: 'Kakatiya Inst. of Tech & Sciences', city: 'Warangal' },
-  { short: 'NIET', name: 'Noida Inst. of Engg & Tech', city: 'Greater Noida' },
-  { short: 'AU', name: 'Annamacharya University', city: 'Rajampet' },
-  { short: 'KU', name: 'Kalasalingam University', city: 'Madurai' },
-  { short: 'GNU', name: 'Gurunanak University', city: 'Hyderabad' },
-  { short: 'SJ', name: "St. Joseph's Engineering College", city: 'Chennai' },
-  { short: 'RK', name: 'Ramakrishna Group', city: 'Trichy' },
-  { short: 'KSR', name: 'KSR Group of Institutions', city: 'Tamil Nadu' },
-  { short: 'MKC', name: 'M. Kumaraswamy College', city: 'Karur' },
-  { short: 'CEC', name: 'Crescent Engineering College', city: 'Chennai' },
-  { short: 'SIT', name: 'Scient Institute of Technology', city: 'Hyderabad' },
-  { short: 'NCE', name: 'Nagarjuna College of Engineering', city: 'Bengaluru' },
-  { short: 'RKG', name: 'RKGIT', city: 'Ghaziabad' },
-  { short: 'DU', name: 'Dhanalakshmi University', city: 'Trichy' },
-  { short: 'SU', name: 'Sharnbasva University', city: 'Gulbarga' },
+  {
+    short: 'CMR',
+    name: 'CMR Group of Institutions',
+    city: 'Hyderabad',
+    courses: ['Product-Based Track', 'Service-Based Track', '240h Campus Training'],
+    improvement:
+      'Stronger technical foundations and higher placement readiness through branch-specific hands-on training and structured interview prep.',
+  },
+  {
+    short: 'CVR',
+    name: 'CVR College of Engineering',
+    city: 'Hyderabad',
+    logo: '/images/institutions/cvr-college-of-engineering.png',
+    courses: ['DSA & System Design', 'Service-Based Track', 'PlaceeaZee'],
+    improvement:
+      'Improved coding-round conversion and company-specific placement preparation with weekly cohort readiness tracking.',
+  },
+  {
+    short: 'KITS',
+    name: 'Kakatiya Inst. of Tech & Sciences',
+    city: 'Warangal',
+    courses: ['240h Campus Training', 'CompetenZee', 'FluenZee'],
+    improvement:
+      'Earlier identification of student skill gaps alongside structured spoken fluency drills ahead of campus hiring drives.',
+  },
+  {
+    short: 'NIET',
+    name: 'Noida Inst. of Engg & Tech',
+    city: 'Greater Noida',
+    logo: '/images/institutions/niet.jpg',
+    courses: ['Elite AI Batch', 'Product-Based Track', 'PlaceeaZee'],
+    improvement:
+      'Expanded career readiness for software engineering and AI-focused roles through applied builds and AI mock interviews.',
+  },
+  {
+    short: 'AU',
+    name: 'Annamacharya University',
+    city: 'Rajampet',
+    courses: ['Service-Based Track', 'Edvanta LMS', 'CampusEZee'],
+    improvement:
+      'More unified digital learning, continuous assessment visibility, and smoother coordination across academic and placement workflows.',
+  },
+  {
+    short: 'KU',
+    name: 'Kalasalingam University',
+    city: 'Madurai',
+    courses: ['240h Campus Training', 'CompetenZee', 'Corporate Training'],
+    improvement:
+      'Stronger alignment between campus curricula, industry-expected skill diagnostics, and recruiter-ready technical depth.',
+  },
+  {
+    short: 'KLU',
+    name: 'KL University',
+    city: 'Deemed to be University',
+    logo: '/images/institutions/klu.png',
+    courses: ['240h Campus Training', 'Product-Based Track', 'CompetenZee'],
+    improvement:
+      'Strengthened technical depth and placement readiness through structured hands-on tracks and diagnostic skill assessments.',
+  },
+  {
+    short: 'GNU',
+    name: 'Guru Nanak University',
+    city: 'Hyderabad',
+    logo: '/images/institutions/guru-nanak-university.jpg',
+    courses: ['Admissions & Placements', 'CampusEZee', 'FluenZee'],
+    improvement:
+      'Clearer visibility from enrolment through placement readiness, paired with guided communication and interview confidence building.',
+  },
+  {
+    short: 'SJ',
+    name: 'St. Joseph Engineering College',
+    city: 'Mangaluru',
+    logo: '/images/institutions/st-joseph-engineering-college.jpeg',
+    courses: ['Product-Based Track', 'Service-Based Track', 'Interview Mastery'],
+    improvement:
+      'Structured five-stage readiness from aptitude reset to mock panels, strengthening offer conversion during live drives.',
+  },
+  {
+    short: 'RK',
+    name: 'Sri Ramakrishna Group',
+    city: 'Trichy',
+    logo: '/images/institutions/ramakrishna-group.png',
+    courses: ['240h Campus Training', 'CompetenZee', 'PlaceeaZee'],
+    improvement:
+      'Actionable placement-cell visibility into cohort readiness paired with targeted company-pattern interview simulations.',
+  },
+  {
+    short: 'KSR',
+    name: 'KSR Group of Institutions',
+    city: 'Tamil Nadu',
+    courses: ['Service-Based Track', 'Edvanta LMS', 'FluenZee'],
+    improvement:
+      'Consistent digital coursework tracking and improved spoken clarity for group discussions and HR interview rounds.',
+  },
+  {
+    short: 'KSSEM',
+    name: 'K.S. School of Engg & Mgmt',
+    city: 'Bengaluru',
+    logo: '/images/institutions/kssem.png',
+    courses: ['240h Campus Training', 'Service-Based Track', 'PlaceeaZee'],
+    improvement:
+      'Stronger placement readiness through branch-specific technical training, communication drills, and AI interview simulations.',
+  },
+  {
+    short: 'MKC',
+    name: 'M. Kumaraswamy College',
+    city: 'Karur',
+    courses: ['Employability Reset', 'Technical Depth', 'PlaceeaZee'],
+    improvement:
+      'Stronger core programming habits, quantitative speed, and role-aligned resumes built ahead of campus recruitment.',
+  },
+  {
+    short: 'CEC',
+    name: 'Crescent Engineering College',
+    city: 'Chennai',
+    courses: ['Product-Based Track', 'Cloud & DevOps', 'CompetenZee'],
+    improvement:
+      'Greater exposure to practical full-stack and cloud workflows backed by diagnostic competency-gap mapping.',
+  },
+  {
+    short: 'SIT',
+    name: 'Scient Institute of Technology',
+    city: 'Hyderabad',
+    courses: ['240h Campus Training', 'Service-Based Track', 'FluenZee'],
+    improvement:
+      'Improved student confidence across aptitude screenings, technical assessments, and structured HR communication rounds.',
+  },
+  {
+    short: 'NCE',
+    name: 'Nagarjuna College of Engineering',
+    city: 'Bengaluru',
+    courses: ['Product-Based Track', 'Elite AI Batch', 'PlaceeaZee'],
+    improvement:
+      'Sharper alignment with product and enterprise hiring expectations through hands-on capstone reviews and AI mock interviews.',
+  },
+  {
+    short: 'RKG',
+    name: 'RKGIT',
+    city: 'Ghaziabad',
+    courses: ['Service-Based Track', 'CompetenZee', 'Interview Mastery'],
+    improvement:
+      'Measured weekly progress across technical fundamentals and mock assessments to lift overall drive readiness.',
+  },
+  {
+    short: 'DU',
+    name: 'Dhanalakshmi University',
+    city: 'Trichy',
+    courses: ['CampusEZee', 'Edvanta LMS', '240h Campus Training'],
+    improvement:
+      'Streamlined academic and placement operations connected directly to continuous digital learning and skill practice.',
+  },
+  {
+    short: 'SU',
+    name: 'Sharnbasva University',
+    city: 'Gulbarga',
+    courses: ['Admissions & Placements', 'FluenZee', 'Service-Based Track'],
+    improvement:
+      'Strengthened employability pathways linking prospective-student engagement, practical labs, and placement-drive preparation.',
+  },
 ];
 
 export const RECRUITER_PARTNERS = [

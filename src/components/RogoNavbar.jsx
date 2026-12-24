@@ -27,6 +27,52 @@ const RESOURCES_MENU = [
   { label: 'Contact Us', to: '/contact' },
 ];
 
+const CONTACT_FLIGHT_PATH = 'M 6,27 C 24,10 42,34 64,19 C 86,5 102,31 124,15';
+
+function ContactButtonContent() {
+  return (
+    <>
+      <span className="rogo-contact-label">Contact Us</span>
+      <span className="rogo-plane-wrap" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          className="rogo-plane-icon"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M22 2L11 13" />
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+        </svg>
+      </span>
+      <svg
+        viewBox="0 0 132 36"
+        className="rogo-flight-svg"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+      >
+        <path
+          className="rogo-flight-trail"
+          d={CONTACT_FLIGHT_PATH}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeDasharray="4 4"
+        />
+        <g className="rogo-flight-runner">
+          <path
+            d="M 8,0 L -6,-5 L -3,0 L -6,5 Z"
+            fill="currentColor"
+          />
+        </g>
+      </svg>
+    </>
+  );
+}
+
 export function RogoNavbar({ navLogoRef, introActive }) {
   const [bannerOpen, setBannerOpen] = useState(true);
   const [scrolled, setScrolled] = useState(false);
@@ -207,8 +253,8 @@ export function RogoNavbar({ navLogoRef, introActive }) {
             >
               Founder
             </Link>
-            <Link to="/contact" className="rogo-cta-pill rogo-hide-mobile">
-              Transform Institution
+            <Link to="/contact" className="rogo-cta-pill rogo-contact-cta rogo-hide-mobile">
+              <ContactButtonContent />
             </Link>
 
             <button
@@ -298,10 +344,10 @@ export function RogoNavbar({ navLogoRef, introActive }) {
           <div className="rogo-mobile-footer">
             <Link
               to="/contact"
-              className="rogo-cta-pill rogo-cta-full"
+              className="rogo-cta-pill rogo-contact-cta rogo-cta-full"
               onClick={() => setMobileOpen(false)}
             >
-              Transform Your Institution →
+              <ContactButtonContent />
             </Link>
           </div>
         </div>

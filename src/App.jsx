@@ -50,12 +50,19 @@ function ScrollToTopOnRoute() {
 function AppShell() {
   const location = useLocation();
   const [{ play, slow }] = useState(getIntroFlags);
-  const [introActive, setIntroActive] = useState(() => play && location.pathname === '/');
+  const [introPhase, setIntroPhase] = useState(() =>
+    play && location.pathname === '/' ? 'playing' : 'done'
+  );
+  const introActive = introPhase !== 'done';
   const navLogoRef = useRef(null);
   const pageRef = useRef(null);
 
+  const handleRevealStart = useCallback(() => {
+    setIntroPhase((prev) => (prev === 'playing' ? 'revealing' : prev));
+  }, []);
+
   const handleComplete = useCallback(() => {
-    setIntroActive(false);
+    setIntroPhase('done');
   }, []);
 
   return (
@@ -70,12 +77,12 @@ function AppShell() {
           <main className="pyr-main">
             <Suspense fallback={<div className="pyr-route-fallback" aria-hidden="true" />}>
               <Routes>
-                <Route path="/" element={<HomePage introActive={introActive} />} />
+                <Route path="/" element={<HomePage introPhase={introPhase} />} />
                 <Route path="/programs" element={<ProgramsPage />} />
                 <Route path="/platforms" element={<PlatformsPage />} />
                 <Route path="/founder" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
-                <Route path="*" element={<HomePage introActive={introActive} />} />
+                <Route path="*" element={<HomePage introPhase={introPhase} />} />
               </Routes>
             </Suspense>
           </main>
@@ -103,6 +110,7 @@ function AppShell() {
           navLogoRef={navLogoRef}
           pageRef={pageRef}
           slow={slow}
+          onRevealStart={handleRevealStart}
           onComplete={handleComplete}
         />
       )}
