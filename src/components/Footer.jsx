@@ -15,6 +15,7 @@ const FOOTER_GROUPS = [
       { label: 'Home', to: '/' },
       { label: 'Programs & 240h Method', to: '/programs' },
       { label: 'EdTech Platforms', to: '/platforms' },
+      { label: 'Partner Testimonials', to: '/testimonials' },
     ],
   },
   {

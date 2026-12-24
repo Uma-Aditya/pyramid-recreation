@@ -23,7 +23,7 @@ const PROGRAMS_MENU = [
 
 const RESOURCES_MENU = [
   { label: 'Founder · Ram S Jeevan', to: '/founder' },
-  { label: 'EdTech Platforms', to: '/platforms' },
+  { label: 'Testimonials', to: '/testimonials' },
   { label: 'Contact Us', to: '/contact' },
 ];
 

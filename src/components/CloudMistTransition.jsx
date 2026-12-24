@@ -1,18 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../lib/motion';
 
-gsap.registerPlugin(ScrollTrigger);
-
 /**
- * Single configuration object for the scroll-driven cloud mist transition.
- * Tweak duration (pin distance), colours, density, resolution, and drift speed here.
+ * Single configuration object for the scroll-triggered cloud mist transition.
+ * Tweak duration, colours, density, resolution, and drift speed here.
  */
 export const CLOUD_CONFIG = {
-  pinDistanceDesktop: '200vh',
-  pinDistanceMobile: '130vh',
-  scrub: 1,
+  duration: 0.75, // Total automatic playback duration (seconds) once triggered
+  reverseDurationScale: 1.0, // Matching brisk reverse duration
+  cooldownMs: 180, // Prevents immediate re-trigger from trailing inertial scroll
   mobileBreakpoint: 768,
   resolutionScale: 0.5, // Half resolution, smoothly upscaled for 60fps soft mist
   driftSpeed: 0.045, // Slight constant drift even when scrolling pauses
@@ -25,11 +22,13 @@ export const CLOUD_CONFIG = {
     sage: [0.761, 0.808, 0.749], // #C2CEBF faint sage shadow
   },
   timeline: {
+    startProgress: 0.13,
     holdEnd: 0.15,
     enterEnd: 0.50,
     swapPoint: 0.55,
     coverEnd: 0.60,
     partEnd: 0.90,
+    endProgress: 0.93,
   },
 };
 
@@ -306,14 +305,15 @@ export function CloudMistTransition({ firstSection, secondSection, secondId }) {
     if (ro) ro.observe(stageEl);
     window.addEventListener('resize', resizeCanvas);
 
-    // Pause render loop completely whenever the transition is off-screen
+    // Pause render loop when off-screen unless actively animating
     let isInView = false;
+    let isAnimating = false;
     let rafId = 0;
-    let startTime = performance.now();
+    const startTime = performance.now();
 
     const renderFrame = (now) => {
       rafId = 0;
-      if (!isInView || document.hidden) return;
+      if ((!isInView && !isAnimating) || document.hidden) return;
 
       const elapsed = (now - startTime) * 0.001 * CLOUD_CONFIG.driftSpeed;
       gl.clearColor(0, 0, 0, 0);
@@ -326,7 +326,7 @@ export function CloudMistTransition({ firstSection, secondSection, secondId }) {
     };
 
     const startLoop = () => {
-      if (!rafId && isInView && !document.hidden) {
+      if (!rafId && (isInView || isAnimating) && !document.hidden) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
@@ -348,109 +348,294 @@ export function CloudMistTransition({ firstSection, secondSection, secondId }) {
       ([entry]) => {
         isInView = entry.isIntersecting;
         if (isInView) startLoop();
-        else stopLoop();
+        else if (!isAnimating) stopLoop();
       },
       { rootMargin: '200px 0px' }
     );
     io.observe(wrapEl);
 
-    // One unified GSAP ScrollTrigger timeline controls clouds + first section + second section
-    const { holdEnd, enterEnd, swapPoint, partEnd } = CLOUD_CONFIG.timeline;
-    const isMobile = () => window.innerWidth < CLOUD_CONFIG.mobileBreakpoint;
+    // Single-scroll pinned timeline: plays automatically from start to finish in one viewport
+    const { startProgress, enterEnd, swapPoint, partEnd, endProgress } = CLOUD_CONFIG.timeline;
+    const span = endProgress - startProgress;
+    const dur = CLOUD_CONFIG.duration;
+    const toTime = (p) => ((p - startProgress) / span) * dur;
 
-    const mm = gsap.matchMedia();
+    let phase = 'first'; // 'first' | 'to-second' | 'second' | 'to-first'
+    let activeLockY = 0;
+    let lastScrollY = window.scrollY;
+    let cooldownUntil = 0;
+    let touchStartY = 0;
+
+    const applyPaneSwap = (p) => {
+      progressRef.current = p;
+      if (p < swapPoint) {
+        firstEl.style.visibility = 'visible';
+        firstEl.style.pointerEvents = p < 0.48 ? 'auto' : 'none';
+        secondEl.style.visibility = 'hidden';
+        secondEl.style.pointerEvents = 'none';
+      } else {
+        firstEl.style.visibility = 'hidden';
+        firstEl.style.pointerEvents = 'none';
+        secondEl.style.visibility = 'visible';
+        secondEl.style.pointerEvents = p > 0.62 ? 'auto' : 'none';
+      }
+    };
+
+    const setToFirstInstant = () => {
+      phase = 'first';
+      progressRef.current = 0;
+      gsap.set(firstEl, {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        pointerEvents: 'auto',
+        transformOrigin: 'center center',
+      });
+      gsap.set(secondEl, {
+        autoAlpha: 0,
+        y: 40,
+        pointerEvents: 'none',
+      });
+      firstEl.style.visibility = 'visible';
+      secondEl.style.visibility = 'hidden';
+    };
+
+    const setToSecondInstant = () => {
+      phase = 'second';
+      progressRef.current = 1;
+      gsap.set(firstEl, {
+        autoAlpha: 0,
+        y: -60,
+        scale: 0.97,
+        pointerEvents: 'none',
+        transformOrigin: 'center center',
+      });
+      gsap.set(secondEl, {
+        autoAlpha: 1,
+        y: 0,
+        pointerEvents: 'auto',
+      });
+      firstEl.style.visibility = 'hidden';
+      secondEl.style.visibility = 'visible';
+    };
+
+    const pinStage = (lockY) => {
+      const h = stageEl.offsetHeight;
+      wrapEl.style.height = `${h}px`;
+      stageEl.style.height = `${h}px`;
+      stageEl.classList.add('is-pinned');
+      activeLockY = lockY;
+      lastScrollY = lockY;
+      window.scrollTo({ top: lockY, behavior: 'auto' });
+    };
+
+    const unpinStage = (lockY) => {
+      stageEl.classList.remove('is-pinned');
+      stageEl.style.height = '';
+      wrapEl.style.height = '';
+      lastScrollY = lockY;
+      window.scrollTo({ top: lockY, behavior: 'auto' });
+    };
+
+    const proxy = { p: startProgress };
+    let tl = null;
+
     const ctx = gsap.context(() => {
-      const setupTimeline = (pinDistance) => {
-        gsap.set(firstEl, {
-          autoAlpha: 1,
+      setToFirstInstant();
+
+      tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          applyPaneSwap(proxy.p);
+        },
+        onComplete: () => {
+          isAnimating = false;
+          setToSecondInstant();
+          unpinStage(activeLockY);
+          cooldownUntil = performance.now() + CLOUD_CONFIG.cooldownMs;
+          if (!isInView) stopLoop();
+        },
+        onReverseComplete: () => {
+          isAnimating = false;
+          setToFirstInstant();
+          unpinStage(activeLockY);
+          cooldownUntil = performance.now() + CLOUD_CONFIG.cooldownMs;
+          if (!isInView) stopLoop();
+        },
+      });
+
+      // Drive shader progress cleanly from startProgress -> endProgress
+      tl.fromTo(
+        proxy,
+        { p: startProgress },
+        { p: endProgress, duration: dur, ease: 'none' },
+        0
+      );
+
+      // Enter: First section drifts up 60px, fades out, and scales to 0.97
+      tl.fromTo(
+        firstEl,
+        { y: 0, opacity: 1, scale: 1 },
+        {
+          y: -60,
+          opacity: 0,
+          scale: 0.97,
+          duration: toTime(enterEnd),
+          ease: 'power2.inOut',
+        },
+        0
+      );
+
+      // Part: Second section fades in and rises gently 40px into place
+      tl.fromTo(
+        secondEl,
+        { y: 40, opacity: 0 },
+        {
           y: 0,
-          scale: 1,
-          pointerEvents: 'auto',
-          transformOrigin: 'center center',
-        });
-        gsap.set(secondEl, {
-          autoAlpha: 0,
-          y: 40,
-          pointerEvents: 'none',
-        });
-
-        const proxy = { p: 0 };
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: wrapEl,
-            start: 'top top',
-            end: () => `+=${Math.round(window.innerHeight * (parseFloat(pinDistance) / 100))}`,
-            pin: stageEl,
-            scrub: CLOUD_CONFIG.scrub,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              progressRef.current = self.progress;
-              // Clean deterministic swap inside 100% cloud coverage window (0.50-0.60)
-              if (self.progress < swapPoint) {
-                firstEl.style.visibility = 'visible';
-                firstEl.style.pointerEvents = self.progress < 0.48 ? 'auto' : 'none';
-                secondEl.style.visibility = 'hidden';
-                secondEl.style.pointerEvents = 'none';
-              } else {
-                firstEl.style.visibility = 'hidden';
-                firstEl.style.pointerEvents = 'none';
-                secondEl.style.visibility = 'visible';
-                secondEl.style.pointerEvents = self.progress > 0.62 ? 'auto' : 'none';
-              }
-            },
-          },
-        });
-
-        // Drive shader progress 0 -> 1 cleanly across the full timeline
-        tl.to(proxy, { p: 1, duration: 1, ease: 'none' }, 0);
-
-        // 0.15 - 0.50: First section drifts up 60px, fades out, and scales to 0.97
-        tl.to(
-          firstEl,
-          {
-            y: -60,
-            opacity: 0,
-            scale: 0.97,
-            duration: enterEnd - holdEnd,
-            ease: 'power2.inOut',
-          },
-          holdEnd
-        );
-
-        // 0.60 - 0.90: Second section fades in and rises gently 40px into place
-        tl.to(
-          secondEl,
-          {
-            y: 0,
-            opacity: 1,
-            duration: partEnd - 0.60,
-            ease: 'power2.out',
-          },
-          0.60
-        );
-
-        // Guarantee refresh after pin spacer mounts
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      };
-
-      mm.add(`(min-width: ${CLOUD_CONFIG.mobileBreakpoint}px)`, () => {
-        setupTimeline(CLOUD_CONFIG.pinDistanceDesktop);
-      });
-
-      mm.add(`(max-width: ${CLOUD_CONFIG.mobileBreakpoint - 1}px)`, () => {
-        setupTimeline(CLOUD_CONFIG.pinDistanceMobile);
-      });
+          opacity: 1,
+          duration: toTime(partEnd) - toTime(0.60),
+          ease: 'power2.out',
+        },
+        toTime(0.60)
+      );
     }, wrapRef);
+
+    const playForward = (lockY) => {
+      if (isAnimating || phase !== 'first' || !tl) return;
+      phase = 'to-second';
+      isAnimating = true;
+      pinStage(lockY);
+      startLoop();
+      tl.timeScale(1).play(0);
+    };
+
+    const playReverse = (lockY) => {
+      if (isAnimating || phase !== 'second' || !tl) return;
+      phase = 'to-first';
+      isAnimating = true;
+      pinStage(lockY);
+      startLoop();
+      tl.timeScale(CLOUD_CONFIG.reverseDurationScale).reverse(dur);
+    };
+
+    // If page initially loads scrolled past the transition, start in second state
+    const initRect = wrapEl.getBoundingClientRect();
+    if (initRect.bottom <= 0) {
+      setToSecondInstant();
+      tl?.progress(1);
+    }
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      if (isAnimating) {
+        if (Math.abs(currentY - activeLockY) > 0.5) {
+          window.scrollTo({ top: activeLockY, behavior: 'auto' });
+        }
+        lastScrollY = activeLockY;
+        return;
+      }
+
+      const scrollingDown = currentY > lastScrollY;
+      const scrollingUp = currentY < lastScrollY;
+      lastScrollY = currentY;
+
+      const rect = wrapEl.getBoundingClientRect();
+      const lockY = Math.round(currentY + rect.top);
+
+      if (phase === 'first') {
+        if (scrollingDown && rect.top <= 0 && rect.bottom > 0) {
+          playForward(lockY);
+        } else if (rect.bottom <= 0) {
+          setToSecondInstant();
+          tl?.progress(1);
+        }
+      } else if (phase === 'second' && performance.now() >= cooldownUntil) {
+        if (scrollingUp && rect.top >= 0 && rect.top < window.innerHeight * 0.6) {
+          playReverse(lockY);
+        }
+      }
+    };
+
+    const onWheel = (e) => {
+      if (isAnimating) {
+        e.preventDefault();
+        return;
+      }
+      const rect = wrapEl.getBoundingClientRect();
+      if (Math.abs(rect.top) > 2) return;
+
+      const lockY = Math.round(window.scrollY + rect.top);
+      if (phase === 'first' && e.deltaY > 0) {
+        e.preventDefault();
+        playForward(lockY);
+      } else if (phase === 'second' && e.deltaY < 0 && performance.now() >= cooldownUntil) {
+        e.preventDefault();
+        playReverse(lockY);
+      }
+    };
+
+    const onTouchStart = (e) => {
+      if (e.touches && e.touches.length > 0) {
+        touchStartY = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchMove = (e) => {
+      if (isAnimating) {
+        e.preventDefault();
+        return;
+      }
+      if (!e.touches || e.touches.length === 0) return;
+
+      const rect = wrapEl.getBoundingClientRect();
+      if (Math.abs(rect.top) > 2) return;
+
+      const deltaY = touchStartY - e.touches[0].clientY;
+      const lockY = Math.round(window.scrollY + rect.top);
+
+      if (phase === 'first' && deltaY > 6) {
+        e.preventDefault();
+        playForward(lockY);
+      } else if (phase === 'second' && deltaY < -6 && performance.now() >= cooldownUntil) {
+        e.preventDefault();
+        playReverse(lockY);
+      }
+    };
+
+    const SCROLL_KEYS = new Set([
+      'ArrowDown',
+      'ArrowUp',
+      'PageDown',
+      'PageUp',
+      'Space',
+      ' ',
+      'Home',
+      'End',
+    ]);
+    const onKeyDown = (e) => {
+      if (isAnimating && (SCROLL_KEYS.has(e.key) || SCROLL_KEYS.has(e.code))) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKeyDown, { passive: false });
 
     // Handle direct anchor links targeting secondId so it lands fully revealed
     const scrollToSecondAnchor = () => {
       if (!secondId || window.location.hash !== `#${secondId}`) return;
-      const st = ScrollTrigger.getAll().find((t) => t.trigger === wrapEl);
-      if (st) {
-        const targetScroll = st.start + (st.end - st.start) * (isMobile() ? 0.96 : 0.96);
-        window.scrollTo({ top: targetScroll, behavior: 'auto' });
-      }
+      isAnimating = false;
+      stageEl.classList.remove('is-pinned');
+      stageEl.style.height = '';
+      wrapEl.style.height = '';
+      setToSecondInstant();
+      tl?.progress(1);
+      const targetY = Math.round(window.scrollY + wrapEl.getBoundingClientRect().top);
+      lastScrollY = targetY;
+      window.scrollTo({ top: targetY, behavior: 'auto' });
     };
     window.addEventListener('hashchange', scrollToSecondAnchor);
     if (secondId && window.location.hash === `#${secondId}`) {
@@ -462,9 +647,16 @@ export function CloudMistTransition({ firstSection, secondSection, secondId }) {
       io.disconnect();
       if (ro) ro.disconnect();
       window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('hashchange', scrollToSecondAnchor);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      mm.revert();
+      stageEl.classList.remove('is-pinned');
+      stageEl.style.height = '';
+      wrapEl.style.height = '';
       ctx.revert();
       gl.deleteBuffer(quadBuffer);
       gl.deleteProgram(program);

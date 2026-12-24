@@ -17,6 +17,9 @@ const PlatformsPage = lazy(() =>
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
+const TestimonialsPage = lazy(() =>
+  import('./pages/TestimonialsPage').then((m) => ({ default: m.TestimonialsPage }))
+);
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
@@ -81,6 +84,7 @@ function AppShell() {
                 <Route path="/programs" element={<ProgramsPage />} />
                 <Route path="/platforms" element={<PlatformsPage />} />
                 <Route path="/founder" element={<AboutPage />} />
+                <Route path="/testimonials" element={<TestimonialsPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="*" element={<HomePage introPhase={introPhase} />} />
               </Routes>
