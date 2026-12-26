@@ -169,18 +169,20 @@ export function Footer({ introActive = false }) {
               const isOpen = openGroup === group.id;
               return (
                 <div key={group.id} className={`pyr-footer-col ${isOpen ? 'is-open' : ''}`}>
-                  <button
-                    type="button"
-                    className="pyr-footer-col-btn"
-                    aria-expanded={isOpen}
-                    onClick={() => toggleGroup(group.id)}
-                  >
-                    <span>{group.title}</span>
-                    <span className="pyr-footer-plus" aria-hidden="true">
-                      {isOpen ? '−' : '+'}
-                    </span>
-                  </button>
-                  <h4 className="pyr-footer-col-title">{group.title}</h4>
+                  <h2 className="pyr-footer-heading">
+                    <button
+                      type="button"
+                      className="pyr-footer-col-btn"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleGroup(group.id)}
+                    >
+                      <span>{group.title}</span>
+                      <span className="pyr-footer-plus" aria-hidden="true">
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </button>
+                    <span className="pyr-footer-col-title">{group.title}</span>
+                  </h2>
                   <ul className="pyr-footer-list" role="list">
                     {group.links.map((item) => (
                       <li key={item.to}>
@@ -193,18 +195,20 @@ export function Footer({ introActive = false }) {
             })}
 
             <div className={`pyr-footer-col ${openGroup === 'reach' ? 'is-open' : ''}`}>
-              <button
-                type="button"
-                className="pyr-footer-col-btn"
-                aria-expanded={openGroup === 'reach'}
-                onClick={() => toggleGroup('reach')}
-              >
-                <span>Reach Us</span>
-                <span className="pyr-footer-plus" aria-hidden="true">
-                  {openGroup === 'reach' ? '−' : '+'}
-                </span>
-              </button>
-              <h4 className="pyr-footer-col-title">Reach Us</h4>
+              <h2 className="pyr-footer-heading">
+                <button
+                  type="button"
+                  className="pyr-footer-col-btn"
+                  aria-expanded={openGroup === 'reach'}
+                  onClick={() => toggleGroup('reach')}
+                >
+                  <span>Reach Us</span>
+                  <span className="pyr-footer-plus" aria-hidden="true">
+                    {openGroup === 'reach' ? '−' : '+'}
+                  </span>
+                </button>
+                <span className="pyr-footer-col-title">Reach Us</span>
+              </h2>
               <ul className="pyr-footer-list" role="list">
                 <li>
                   <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>

@@ -113,7 +113,7 @@ export function AboutPage() {
 
           <div className="founder-text-col">
             <h1 className="pyr-display founder-page-h1 founder-story-item">
-              Company Story
+              Our founder, {FOUNDER_DATA.name}
             </h1>
             <p className="founder-page-sub founder-story-item">
               Built course by course to connect campus learning, skill intelligence, and

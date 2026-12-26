@@ -120,11 +120,11 @@ export function PhotoStack({ cards = [], className = '' }) {
               />
               <div className="rb-photostack-scrim" aria-hidden="true" />
               <div className="rb-photostack-meta">
-                {card.tag && <span className="rb-photostack-tag">{card.tag}</span>}
                 <strong className="rb-photostack-title">{card.title}</strong>
                 {card.caption && (
                   <span className="rb-photostack-caption">{card.caption}</span>
                 )}
+                {card.tag && <span className="rb-photostack-tag">{card.tag}</span>}
               </div>
             </div>
           );

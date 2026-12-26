@@ -129,11 +129,11 @@ export function CollegePhotoStack({ college, institution }) {
             </span>
           )}
           <div>
-            <span className="college-stack-kicker">{renderedCollege.metric}</span>
             <h3 className="college-stack-name">
               {renderedInst?.name || renderedCollege.short}
             </h3>
             <span className="college-stack-role">{renderedCollege.role}</span>
+            <span className="college-stack-kicker">{renderedCollege.metric}</span>
           </div>
         </div>
 

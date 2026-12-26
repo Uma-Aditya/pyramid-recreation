@@ -5,7 +5,6 @@ import { BlurText } from '../components/reactbits/BlurText';
 import { TypingHeadline } from '../components/reactbits/TypingHeadline';
 import { CountUp } from '../components/reactbits/CountUp';
 import { PhotoStack } from '../components/reactbits/PhotoStack';
-import { SpotlightCard } from '../components/reactbits/SpotlightCard';
 import { OptionWheel } from '../components/reactbits/OptionWheel';
 import { CollegePhotoStack } from '../components/reactbits/CollegePhotoStack';
 import { initSectionAnimations, prefersReducedMotion } from '../lib/motion';
@@ -219,6 +218,32 @@ function classifyPartner(inst) {
   return tags;
 }
 
+function PartnerOutcome({ institution }) {
+  const { name, logo, short, city, improvement, courses } = institution;
+
+  return (
+    <>
+      <div className="testimonials-voice-head">
+        <span className={`home-partner-logo ${logo ? 'has-image' : ''}`} aria-hidden="true">
+          {logo ? (
+            <img src={logo} alt="" className="home-partner-logo-img" loading="lazy" decoding="async" />
+          ) : short}
+        </span>
+        <div className="testimonials-voice-title-wrap">
+          <h3>{name}</h3>
+          <span>{city}</span>
+        </div>
+      </div>
+      <p className="testimonials-voice-desc">{improvement}</p>
+      <div className="testimonials-voice-tags">
+        {courses.map((course) => (
+          <span key={course} className="testimonials-voice-tag">{course}</span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function TestimonialsPage() {
   const rootRef = useRef(null);
   const storiesTrackRef = useRef(null);
@@ -227,8 +252,9 @@ export function TestimonialsPage() {
 
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
   const [activeFilter, setActiveFilter] = useState('all');
-  const [viewMode, setViewMode] = useState('grid');
-  const [sliderPaused, setSliderPaused] = useState(false);
+  const [viewMode, setViewMode] = useState('stack');
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [deckDirection, setDeckDirection] = useState(1);
 
   useDocumentMeta(
     'Partner Testimonials & Campus Outcomes | Pyramid Innovations',
@@ -341,6 +367,14 @@ export function TestimonialsPage() {
     );
   }, [activeFilter]);
 
+  const deckSize = filteredInstitutions.length;
+  const deckInstitution = filteredInstitutions[deckIndex];
+
+  const stepDeck = (direction) => {
+    setDeckDirection(direction);
+    setDeckIndex((index) => (index + direction + deckSize) % deckSize);
+  };
+
   const activeStory = FEATURED_STORIES[activeStoryIdx] || FEATURED_STORIES[0];
   const activeInst = instByShort.get(activeStory.short);
 
@@ -350,7 +384,6 @@ export function TestimonialsPage() {
       <section className="pyr-section pyr-dark testimonials-hero">
         <div className="pyr-shell pyr-grid testimonials-hero-grid">
           <div className="testimonials-hero-copy">
-            <span className="pyr-eyebrow">Partner Testimonials</span>
             <h1 className="testimonials-hero-title">
               <BlurText
                 text="Campus voices on"
@@ -421,7 +454,6 @@ export function TestimonialsPage() {
             <div className="testimonials-wheel-layout">
               <div className="testimonials-wheel-col">
                 <div className="testimonials-index-head" data-anim="lead">
-                  <span className="pyr-eyebrow">Institutional Stories</span>
                   <h2>Measured impact, campus by campus.</h2>
                   <p className="testimonials-section-sub">
                     Scroll, drag, or click the wheel to inspect each campus&rsquo;s three-photo
@@ -456,188 +488,99 @@ export function TestimonialsPage() {
       </section>
 
       {/* C. FILTERABLE PARTNER OUTCOMES — Grid & Stream Views */}
-      <section className="pyr-section pyr-sand testimonials-voices-section">
-        <div className="pyr-shell pyr-grid">
-          <div className="testimonials-voices-head" data-anim="lead">
-            <div>
-              <span className="pyr-eyebrow">All Partner Outcomes</span>
-              <h2>Every campus partnership, documented.</h2>
-            </div>
-            <div className="testimonials-voices-controls">
-              <div
-                className="testimonials-filter-row"
-                role="tablist"
-                aria-label="Filter partner outcomes"
-              >
-                {FILTER_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilter === opt.id}
-                    onClick={() => setActiveFilter(opt.id)}
-                    className={`testimonials-filter-btn ${
-                      activeFilter === opt.id ? 'is-active' : ''
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              <div className="testimonials-view-controls">
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'stream'}
-                  onClick={() =>
-                    setViewMode((prev) => (prev === 'grid' ? 'stream' : 'grid'))
-                  }
-                  className="testimonials-filter-btn"
-                >
-                  {viewMode === 'grid' ? 'Stream view' : 'Grid view'}
-                </button>
-                {viewMode === 'stream' && (
-                  <button
-                    type="button"
-                    aria-pressed={sliderPaused}
-                    onClick={() => setSliderPaused((p) => !p)}
-                    className="testimonials-filter-btn"
-                  >
-                    {sliderPaused ? 'Resume stream' : 'Pause stream'}
-                  </button>
-                )}
-              </div>
-            </div>
+      <section className="pyr-section pyr-sand testimonials-voices-section" aria-labelledby="partner-outcomes-title">
+        <div className="pyr-shell">
+          <div className="partner-deck-heading" data-anim="lead">
+            <h2 id="partner-outcomes-title">What changed on campus.</h2>
           </div>
-        </div>
-
-        {viewMode === 'grid' ? (
-          <div className="pyr-shell">
-            <div className="testimonials-bento-grid">
-              {filteredInstitutions.map((inst) => (
-                <SpotlightCard
-                  key={inst.short}
-                  className="testimonials-voice-card"
-                  spotlightColor="rgba(21, 61, 45, 0.08)"
+          <div className="partner-deck-toolbar">
+            <div className="testimonials-filter-row" role="group" aria-label="Filter partner outcomes">
+              {FILTER_OPTIONS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={activeFilter === id}
+                  className={`testimonials-filter-btn ${activeFilter === id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setActiveFilter(id);
+                    setDeckIndex(0);
+                    setDeckDirection(1);
+                  }}
                 >
-                  <div className="testimonials-voice-head">
-                    <span
-                      className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
-                      aria-hidden={inst.logo ? undefined : 'true'}
-                    >
-                      {inst.logo ? (
-                        <img
-                          src={inst.logo}
-                          alt={`${inst.name} logo`}
-                          className="home-partner-logo-img"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        inst.short
-                      )}
-                    </span>
-                    <div className="testimonials-voice-title-wrap">
-                      <h3>{inst.name}</h3>
-                      <span>{inst.city}</span>
-                    </div>
-                  </div>
-                  <p className="testimonials-voice-desc">{inst.improvement}</p>
-                  <div className="testimonials-voice-tags">
-                    {inst.courses.map((course) => (
-                      <span key={course} className="testimonials-voice-tag">
-                        {course}
-                      </span>
-                    ))}
-                  </div>
-                </SpotlightCard>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="testimonials-view-controls" role="group" aria-label="Partner outcome view">
+              {['stack', 'grid'].map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={viewMode === mode}
+                  className={`testimonials-filter-btn ${viewMode === mode ? 'is-active' : ''}`}
+                  onClick={() => setViewMode(mode)}
+                >
+                  {mode === 'stack' ? 'Stack' : 'Directory'}
+                </button>
               ))}
             </div>
           </div>
-        ) : (
-          <div
-            className={`testimonials-slider-wrap ${sliderPaused ? 'is-paused' : ''}`}
-            aria-label="Partner outcomes infinite slider"
-          >
-            {[0, 1].map((rowIdx) => {
-              const half = Math.ceil(filteredInstitutions.length / 2);
-              const rowItems =
-                filteredInstitutions.length <= 4
-                  ? rowIdx === 0
-                    ? filteredInstitutions
-                    : []
-                  : rowIdx === 0
-                  ? filteredInstitutions.slice(0, half)
-                  : filteredInstitutions.slice(half);
 
-              if (!rowItems.length) return null;
-
-              return (
-                <div key={`${activeFilter}-${rowIdx}`} className="testimonials-slider-viewport">
-                  <div
-                    className={`testimonials-slider-track ${
-                      rowIdx === 1 ? 'is-reverse' : ''
-                    }`}
-                  >
-                    {[0, 1].map((dupIdx) => (
-                      <div
-                        key={dupIdx}
-                        className="testimonials-slider-group"
-                        aria-hidden={dupIdx === 1 ? 'true' : undefined}
-                        inert={dupIdx === 1 ? '' : undefined}
-                      >
-                        {rowItems.map((inst) => (
-                          <SpotlightCard
-                            key={`${dupIdx}-${inst.short}`}
-                            className="testimonials-voice-card testimonials-slider-card"
-                            spotlightColor="rgba(21, 61, 45, 0.08)"
-                          >
-                            <div className="testimonials-voice-head">
-                              <span
-                                className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
-                                aria-hidden={inst.logo ? undefined : 'true'}
-                              >
-                                {inst.logo ? (
-                                  <img
-                                    src={inst.logo}
-                                    alt={`${inst.name} logo`}
-                                    className="home-partner-logo-img"
-                                    loading="lazy"
-                                    decoding="async"
-                                  />
-                                ) : (
-                                  inst.short
-                                )}
-                              </span>
-                              <div className="testimonials-voice-title-wrap">
-                                <h3>{inst.name}</h3>
-                                <span>{inst.city}</span>
-                              </div>
-                            </div>
-                            <p className="testimonials-voice-desc">{inst.improvement}</p>
-                            <div className="testimonials-voice-tags">
-                              {inst.courses.map((course) => (
-                                <span key={course} className="testimonials-voice-tag">
-                                  {course}
-                                </span>
-                              ))}
-                            </div>
-                          </SpotlightCard>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
+          {deckSize === 0 ? (
+            <p role="status">No partner outcomes match this filter.</p>
+          ) : viewMode === 'grid' ? (
+            <div className="testimonials-bento-grid partner-directory">
+              {filteredInstitutions.map((inst) => (
+                <article key={inst.short} className="testimonials-voice-card">
+                  <PartnerOutcome institution={inst} />
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="partner-deck">
+              <div className="partner-deck-nav">
+                <label htmlFor="partner-deck-select">Partner institution</label>
+                <select
+                  id="partner-deck-select"
+                  value={deckIndex}
+                  onChange={(event) => {
+                    const index = Number(event.target.value);
+                    setDeckDirection(index < deckIndex ? -1 : 1);
+                    setDeckIndex(index);
+                  }}
+                >
+                  {filteredInstitutions.map(({ short, name }, index) => (
+                    <option key={short} value={index}>{name}</option>
+                  ))}
+                </select>
+                <div className="partner-deck-pagination">
+                  <span aria-live="polite">{deckIndex + 1} / {deckSize}</span>
+                  <button type="button" onClick={() => stepDeck(-1)} disabled={deckSize < 2} aria-label="Previous institution">
+                    <span aria-hidden="true">&larr;</span>
+                  </button>
+                  <button type="button" onClick={() => stepDeck(1)} disabled={deckSize < 2} aria-label="Next institution">
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>
                 </div>
-              );
-            })}
-          </div>
-        )}
+              </div>
+              <div className="partner-deck-stack" data-layered={deckSize > 1} aria-live="polite" aria-atomic="true">
+                <article
+                  key={deckInstitution.short}
+                  className="testimonials-voice-card partner-deck-card"
+                  style={{ '--deck-enter-x': `${deckDirection * 22}px`, '--deck-enter-tilt': `${deckDirection * 3}deg` }}
+                >
+                  <PartnerOutcome institution={deckInstitution} />
+                </article>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* D. HIRING ENTERPRISES NETWORK */}
       <section className="pyr-section pyr-light testimonials-recruiters-section">
         <div className="pyr-shell">
           <div className="testimonials-recruiters-head" data-anim="lead">
-            <span className="pyr-eyebrow">Recruiter Ecosystem</span>
             <h2>Hiring benchmarks aligned to 16+ enterprises.</h2>
           </div>
           <ul className="testimonials-recruiters-grid" role="list">

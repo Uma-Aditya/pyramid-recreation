@@ -3,13 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AiBrain01Icon,
   Briefcase02Icon,
-  Building03Icon,
   CodeIcon,
   Layers01Icon,
   Rocket01Icon,
-  Settings02Icon,
   UserCircleIcon,
-  Mail01Icon,
+  Message01Icon,
 } from '@hugeicons/core-free-icons';
 import BranchedMenu from './BranchedMenu';
 import { PyramidLogo } from './PyramidLogo';
@@ -332,7 +330,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
             accentColor="#a7e3be"
             lineColor="#3b614b"
             width={340}
-            rowHeight={40}
+            rowHeight={46}
             fontSize={15}
             defaultOpen={[0, 1]}
             defaultActive={location.pathname}
@@ -346,21 +344,13 @@ export function RogoNavbar({ navLogoRef, introActive }) {
                   { value: '/programs#elite', label: 'Elite AI Batch', icon: AiBrain01Icon },
                 ],
               },
-              {
-                label: 'Platforms',
-                children: [
-                  { value: '/platforms', label: 'EdTech Stack Overview', icon: Layers01Icon },
-                  { value: '/platforms#campusezee', label: 'CampusEZee & Edvanta', icon: Building03Icon },
-                  { value: '/platforms#employability', label: 'CompetenZee · FluenZee · PlaceeaZee', icon: Settings02Icon },
-                ],
-              },
+              { value: '/platforms', label: 'Platforms', icon: Layers01Icon },
+              { value: '/testimonials', label: 'Testimonials', icon: Message01Icon },
               { value: '/founder', label: 'Founder · Ram S Jeevan', icon: UserCircleIcon },
-              { value: '/contact', label: 'Contact Us', icon: Mail01Icon },
             ]}
             onSelect={(value) => {
-              const path = value.split('#')[0];
               setMobileOpen(false);
-              navigate(path);
+              navigate(value);
             }}
           />
 

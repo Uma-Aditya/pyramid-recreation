@@ -139,7 +139,7 @@ export function ProgramsPage() {
       <section className="sub-hero pyr-light">
         <div className="pyr-shell pyr-grid">
           <h1 className="pyr-display sub-hero-title" data-anim="lead">
-            From potential to placement.
+            Campus placement training.
           </h1>
           <p className="sub-hero-lead" data-anim="lead">
             The 240-Hour Method moves cohorts through five structured phases—combining 60%

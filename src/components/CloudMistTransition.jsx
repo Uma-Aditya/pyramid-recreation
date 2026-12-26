@@ -194,8 +194,17 @@ export function CloudMistTransition({ firstSection, secondSection, secondId }) {
   const secondRef = useRef(null);
   const progressRef = useRef(0);
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [compact, setCompact] = useState(() => window.innerWidth < CLOUD_CONFIG.mobileBreakpoint);
 
   useEffect(() => {
+    const media = window.matchMedia(`(max-width: ${CLOUD_CONFIG.mobileBreakpoint - 1}px)`);
+    const update = () => setCompact(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (compact) return;
     const reduced = prefersReducedMotion();
     if (reduced) {
       setFallbackMode(true);
@@ -557,10 +566,10 @@ export function CloudMistTransition({ firstSection, secondSection, secondId }) {
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [secondId]);
+  }, [secondId, compact]);
 
   // Fallback for prefers-reduced-motion or no WebGL: simple crossfade, no pinning
-  if (fallbackMode) {
+  if (compact || fallbackMode) {
     return (
       <div className="cloud-mist-fallback">
         <div className="cloud-mist-fallback-pane">{firstSection}</div>

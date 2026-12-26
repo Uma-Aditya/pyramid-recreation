@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { SideScrollbar } from './components/SideScrollbar';
 import { Preloader } from './components/Preloader';
 import { RogoNavbar } from './components/RogoNavbar';
 import { Footer } from './components/Footer';
@@ -57,6 +58,13 @@ function AppShell() {
     play && location.pathname === '/' ? 'playing' : 'done'
   );
   const introActive = introPhase !== 'done';
+  const isContact = /^\/contact\/?$/i.test(location.pathname);
+  const reserveFooterArch = isContact || /^\/platforms\/?$/i.test(location.pathname);
+  const curtainClass = [
+    'page-content-curtain',
+    isContact && 'page-content-curtain--contact',
+    reserveFooterArch && 'page-content-curtain--footer-arch-in-flow',
+  ].filter(Boolean).join(' ');
   const navLogoRef = useRef(null);
   const pageRef = useRef(null);
 
@@ -71,10 +79,11 @@ function AppShell() {
   return (
     <>
       <ScrollToTopOnRoute />
+      {!introActive && <SideScrollbar />}
       <MaskedWindowTransition pageRef={pageRef} />
 
       <div ref={pageRef} className="page-shell">
-        <div className="page-content-curtain">
+        <div className={curtainClass}>
           <RogoNavbar navLogoRef={navLogoRef} introActive={introActive} />
 
           <main className="pyr-main">

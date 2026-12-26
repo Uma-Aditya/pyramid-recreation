@@ -5,6 +5,7 @@ import './styles/preloader.css';
 import './styles/navbar.css';
 import './styles/outcomes.css';
 import './styles.css';
+import './styles/platforms-and-partners.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

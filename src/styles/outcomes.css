@@ -1,13 +1,13 @@
-/* Protected OUTCOMES Color Sweep Typography Transition */
+/* Scroll transition into the institutional proof section */
 .color-sweep-track {
   position: relative;
-  height: 140svh;
+  height: 128svh;
   background: var(--limestone, #e9e7dc);
 }
 
 @media (min-width: 768px) {
   .color-sweep-track {
-    height: 185svh;
+    height: 142svh;
   }
 }
 
@@ -18,14 +18,13 @@
   height: 100svh;
   width: 100%;
   overflow: clip;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   background: var(--limestone, #e9e7dc);
 }
 
 .color-sweep-word {
+  position: relative;
   font-family: 'Bricolage Grotesque', 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(3.4rem, 14vw, 13rem);
   font-weight: 800;
@@ -34,5 +33,17 @@
   color: var(--ink, #17201b);
   transform-origin: center center;
   user-select: none;
-  will-change: transform, color, opacity;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-sweep-track,
+  .color-sweep-stage {
+    height: auto;
+  }
+
+  .color-sweep-stage {
+    position: relative;
+    padding-block: clamp(3rem, 8vw, 7rem);
+  }
 }

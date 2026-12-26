@@ -46,26 +46,62 @@ html {
   scroll-padding-top: var(--nav-height, 104px);
   -webkit-text-size-adjust: 100%;
   scrollbar-width: thin;
-  scrollbar-color: var(--pine) var(--limestone);
+  scrollbar-color: var(--pine) var(--sand);
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+.side-scroll {
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--limestone);
-}
+/* Keep the hit area fixed while the painted thumb grows in both directions. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  @supports (scrollbar-width: none) and selector(html:has(.side-scroll)) {
+    html:has(.side-scroll) {
+      scrollbar-width: none;
+    }
 
-::-webkit-scrollbar-thumb {
-  background: var(--pine);
-  border-radius: 999px;
-  border: 2px solid var(--limestone);
-}
+    .side-scroll {
+      display: block;
+      position: fixed;
+      inset: 4px 0 4px auto;
+      width: 14px;
+      z-index: 9999;
+      background: linear-gradient(var(--clay), var(--clay)) center / 1px 100% no-repeat;
+      touch-action: none;
+      user-select: none;
+    }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--terracotta);
+    .side-scroll-thumb {
+      display: grid;
+      justify-items: center;
+    }
+
+    .side-scroll-thumb::before {
+      content: '';
+      width: 6px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 1px var(--sand);
+      background:
+        repeating-linear-gradient(var(--apex) 0 2px, transparent 2px 5px)
+        center / 4px 12px no-repeat var(--pine);
+      transition: width 240ms var(--ease-ui), background-color 200ms ease;
+    }
+
+    .side-scroll:is(:hover, :active) .side-scroll-thumb::before {
+      width: 10px;
+      background-color: var(--sage);
+    }
+
+    .side-scroll:active .side-scroll-thumb::before {
+      background-color: var(--pine-deep);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .side-scroll-thumb::before {
+        transition: none;
+      }
+    }
+  }
 }
 
 html,
@@ -317,7 +353,8 @@ body {
   flex-direction: column;
   align-items: flex-start;
   align-self: center;
-  padding-block: clamp(0.5rem, 1.5vw, 1.25rem);
+  padding-top: clamp(1.15rem, 2vw, 1.75rem);
+  padding-bottom: clamp(0.5rem, 1.5vw, 1.25rem);
 }
 
 .home-hero-title {
@@ -326,145 +363,95 @@ body {
 
 .home-hero-pyramid {
   grid-column: 1 / -1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 1.5rem;
+  min-width: 0;
 }
 
 .particle-pyramid-track {
+  --stage-height: clamp(390px, calc(100svh - var(--nav-height, 104px) - 2rem), 580px);
   position: relative;
   width: 100%;
-  height: 165vh;
-  height: 165svh;
+  height: calc(var(--stage-height) + clamp(10rem, 50svh, 25rem));
 }
 
 .particle-pyramid-wrap {
   position: sticky;
   top: var(--nav-height, 104px);
-  width: 100%;
-  max-width: 440px;
-  height: clamp(280px, 54vw, 360px);
-  transform: none;
-  transform-origin: center center;
-  will-change: transform, opacity;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(112px, 36%, 208px);
+  gap: clamp(6px, 1.2vw, 16px);
+  height: var(--stage-height);
+  max-width: 680px;
+  margin-inline: auto;
 }
 
 .particle-pyramid-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.pyr-stage-svg {
+.pyr-stage-arrows {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  color: #8f651f;
   fill: none;
-  stroke: #7a5a2e;
-  stroke-width: 1.25;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.pyr-stage-guide {
+  stroke-dasharray: 2 3;
+}
+
+.pyr-stage-arrow-tip {
+  fill: currentColor;
+  stroke: none;
+}
+
+.pyr-stage-rail {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-evenly;
+  gap: 5px;
+  padding-block: 12px;
 }
 
 .pyr-stage-lab {
-  position: absolute;
-  left: 61%;
-  width: min(39%, 220px);
   opacity: 0;
-  pointer-events: none;
   color: #2b2013;
-  font: 11px/1.35 'Instrument Sans', system-ui, sans-serif;
-  transform: translateY(-50%);
-  box-sizing: border-box;
-  padding: 6px 9px;
-  background: #f7f5ee;
-  border: 1px solid #d6ccb4;
-  border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(59, 42, 23, 0.08);
-  transition: border-color 220ms ease, box-shadow 220ms ease;
+  font: 11px/1.25 'Instrument Sans', system-ui, sans-serif;
+  padding: 5px clamp(5px, 0.7vw, 10px);
+  border-left: 1px solid #b8a682;
+  transition: border-color 220ms ease, background-color 220ms ease;
 }
 
 .pyr-stage-lab.now {
-  border-color: #c58a14;
-  box-shadow: inset 3px 0 #c58a14, 0 6px 18px rgba(59, 42, 23, 0.14);
+  border-color: #a67018;
+  background: #f7f5ee;
 }
 
 .pyr-stage-lab b {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  align-items: baseline;
   gap: 2px 8px;
-  font-size: 11.5px;
+  font-size: clamp(11px, 1vw, 13px);
   text-transform: uppercase;
-  line-height: 1.2;
 }
 
 .pyr-stage-lab b i {
   font-style: normal;
-  color: #8a5f1c;
+  color: #785019;
 }
 
 .pyr-stage-lab small {
   display: block;
   margin-top: 3px;
-  padding-top: 3px;
-  border-top: 1px solid #e3dcc9;
-  font-size: 10px;
+  font-size: clamp(10px, 0.9vw, 12px);
   color: #5d5241;
-}
-
-@media (max-width: 639px) {
-  .pyr-stage-lab {
-    left: 60%;
-    width: 40%;
-    padding: 4px 6px;
-    font-size: 9.5px;
-  }
-
-  .pyr-stage-lab b {
-    font-size: 9.5px;
-  }
-
-  .pyr-stage-lab small {
-    display: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-hero-left {
-    grid-column: 1 / 7;
-    padding-right: clamp(1rem, 2vw, 2.5rem);
-    align-self: start;
-    position: sticky;
-    top: calc(var(--nav-height, 104px) + clamp(1.25rem, 3vh, 2.5rem));
-    z-index: 3;
-  }
-
-  .home-hero-title {
-    font-size: clamp(3.25rem, 6.8vw, 6.75rem);
-  }
-
-  .home-hero-pyramid {
-    grid-column: 7 / 13;
-    margin-top: 0;
-    align-self: stretch;
-    justify-content: flex-end;
-    overflow: visible;
-  }
-
-  .particle-pyramid-wrap {
-    top: var(--nav-height, 104px);
-    max-width: none;
-    width: calc(100% + clamp(48px, 5vw, 84px));
-    height: calc(100svh - var(--nav-height, 104px));
-    margin-left: clamp(0px, 1vw, 16px);
-  }
-
-  .pyr-stage-lab {
-    left: 72%;
-    width: min(28%, 225px);
-  }
 }
 
 .hero-line-mask {
@@ -472,34 +459,21 @@ body {
   overflow: hidden;
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
-  .home-hero-shell {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    align-items: start;
-  }
-
+@media (min-width: 1024px) {
   .home-hero-left {
-    grid-column: 1 / 4;
+    grid-column: 1 / 6;
     align-self: start;
     position: sticky;
-    top: calc(var(--nav-height, 104px) + 1rem);
+    top: calc(var(--nav-height, 104px) + clamp(2rem, 4.5vh, 3.25rem));
     z-index: 3;
-    padding-right: 0.5rem;
+  }
+
+  .home-hero-title {
+    font-size: clamp(3.25rem, 6.1vw, 6.4rem);
   }
 
   .home-hero-pyramid {
-    grid-column: 4 / 7;
-    align-self: stretch;
-    justify-content: flex-start;
-    margin-top: 0;
-    overflow: visible;
-  }
-
-  .particle-pyramid-wrap {
-    top: var(--nav-height, 104px);
-    width: calc(100% + clamp(20px, 4vw, 40px));
-    max-width: none;
-    height: calc(100svh - var(--nav-height, 104px));
+    grid-column: 6 / -1;
   }
 }
 
@@ -661,9 +635,9 @@ body {
   max-width: 48ch;
 }
 
-.home-build-detail strong {
-  display: block;
-  font-size: 0.85rem;
+.home-build-detail h3 {
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.2;
   font-weight: 600;
   color: var(--mint);
   margin-bottom: 0.35rem;
@@ -838,7 +812,7 @@ body {
 }
 
 /* ============================================================
-   HOME — D. Proof (3D Stacking Cards Deck)
+   HOME — D. Proof
    ============================================================ */
 .home-proof {
   background: var(--pine);
@@ -846,26 +820,152 @@ body {
   padding-block: clamp(4rem, 7vw, 6.5rem);
 }
 
-.home-proof-head {
+.home-proof-head,
+.home-proof-metrics {
   grid-column: 1 / -1;
-  position: sticky;
-  top: clamp(6.75rem, 12vh, 7.75rem);
-  z-index: 20;
-  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
-  padding-top: 1.25rem;
-  padding-bottom: 1.5rem;
-  background: linear-gradient(to bottom, var(--pine) 78%, rgba(36, 66, 49, 0));
+}
+
+.home-proof-head h2 {
+  max-width: 12ch;
+  text-wrap: balance;
 }
 
 .home-proof-sub {
   margin: 0.65rem 0 0;
   color: rgba(233, 231, 220, 0.82);
   font-size: clamp(1rem, 1.3vw, 1.15rem);
-  max-width: 52ch;
+  max-width: 35ch;
 }
 
-.home-proof-deck-wrap {
-  grid-column: 1 / -1;
+.home-proof-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(4px, 0.65vw, 10px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-proof-metric {
+  --proof-fold-size: 33.696px;
+  --proof-card-surface: color-mix(in srgb, var(--pine), var(--limestone) 7%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(7rem, 12vw, 11.5rem);
+  padding: clamp(0.75rem, 2vw, 1.65rem);
+}
+
+.home-proof-metric::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--proof-card-surface);
+  transition: background-color 420ms ease;
+}
+
+.home-proof-fold {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-proof-metric::before {
+    clip-path: polygon(0 0, calc(100% - var(--proof-fold-size)) 0, 100% var(--proof-fold-size), 100% 100%, 0 100%);
+  }
+
+  .home-proof-fold {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--proof-fold-size);
+    aspect-ratio: 1;
+    pointer-events: none;
+    perspective: 170px;
+    perspective-origin: center;
+    filter: drop-shadow(-2px 4px 3px rgb(9 22 15 / 0%));
+    transition: filter 420ms ease;
+  }
+
+  .home-proof-fold-paper {
+    position: absolute;
+    inset: 0;
+    background: var(--proof-card-surface);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    /* The paper turns around the diagonal edge shared with the card. */
+    transform-origin: 0 0;
+    transform: rotate3d(1, 1, 0, 0deg);
+    transition:
+      transform 460ms cubic-bezier(0.22, 0.68, 0.28, 1),
+      background-color 420ms ease;
+  }
+
+  .home-proof-fold-paper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, #e9c7778c 1px, transparent 1px) 0 0 / 5px 5px,
+      linear-gradient(to bottom, #e9c7778c 1px, transparent 1px) 0 0 / 5px 5px,
+      #3d5642;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .home-proof-metric:hover {
+    --proof-card-surface: color-mix(in srgb, var(--pine), var(--limestone) 12%);
+  }
+
+  .home-proof-metric:hover .home-proof-fold {
+    filter: drop-shadow(-2px 4px 3px rgb(9 22 15 / 55%));
+  }
+
+  .home-proof-metric:hover .home-proof-fold-paper {
+    transform: rotate3d(1, 1, 0, -146deg);
+  }
+
+  .home-proof-metric:hover .home-proof-fold-paper::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-proof-metric::before,
+  .home-proof-fold,
+  .home-proof-fold-paper,
+  .home-proof-fold-paper::after {
+    transition: none;
+  }
+}
+
+.home-proof-metric h3 {
+  display: grid;
+  gap: clamp(0.4rem, 1vw, 0.8rem);
+  margin: 0;
+  font-size: clamp(1rem, 1.75vw, 1.4rem);
+  line-height: 1.2;
+}
+
+.home-proof-figure {
+  color: var(--apex);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-size: clamp(2rem, 5.5vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .home-proof-head {
+    grid-column: 1 / 6;
+  }
+
+  .home-proof-metrics {
+    grid-column: 6 / -1;
+  }
 }
 
 .stack3d-deck {
@@ -1790,9 +1890,15 @@ body {
   }
 }
 
+.home-founder-quote-col h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.03;
+}
+
 .home-founder-quote {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(1.5rem, 2.5vw, 2.35rem);
+  font-size: clamp(1.25rem, 2vw, 1.85rem);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -1873,14 +1979,14 @@ body {
   }
 }
 
-.sub-hero-lead {
+.pyr-main .sub-hero-lead {
   grid-column: 1 / -1;
   margin-top: 1.5rem;
   color: var(--ink-muted);
 }
 
 @media (min-width: 1024px) {
-  .sub-hero-lead {
+  .pyr-main .sub-hero-lead {
     grid-column: 1 / 7;
   }
 }
@@ -2448,9 +2554,9 @@ body {
   transition: color 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.srg-details-sub {
-  margin: 0 0 1.05rem;
-  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+.pyr-main .srg-details-sub {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.08rem, 1.4vw, 1.3rem);
   font-weight: 600;
   line-height: 1.4;
   color: var(--sage);
@@ -2760,6 +2866,12 @@ body {
 }
 
 /* Contact Page */
+.pyr-main .contact-left h1 {
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
 .contact-left {
   grid-column: 1 / -1;
 }
@@ -2924,6 +3036,14 @@ body {
   overflow: hidden;
 }
 
+.page-content-curtain--contact .pyr-main {
+  min-height: calc(100svh - var(--nav-height, 104px));
+}
+
+.page-content-curtain--footer-arch-in-flow .pyr-footer-arch-wrap {
+  position: relative;
+}
+
 .pyr-footer-arch-svg {
   width: 100%;
   height: 100%;
@@ -3000,6 +3120,11 @@ body {
   line-height: 1.48;
   max-width: 38ch;
   margin: 0;
+}
+
+.pyr-footer-heading {
+  margin: 0;
+  line-height: 1.3;
 }
 
 .pyr-footer-col-title {
@@ -3215,8 +3340,8 @@ body {
 
 .founder-page-sub {
   margin: 0;
-  font-size: clamp(0.95rem, 1.15vw, 1.06rem);
-  font-weight: 500;
+  font-size: clamp(1.08rem, 1.35vw, 1.25rem);
+  font-weight: 600;
   line-height: 1.38;
   color: var(--pine);
   max-width: 68ch;
@@ -3506,20 +3631,6 @@ body {
     line-height: 1.02;
   }
 
-  .home-hero-pyramid {
-    margin-top: 0.75rem;
-  }
-
-  .particle-pyramid-wrap {
-    max-width: 270px;
-    top: 80px;
-    height: calc(100svh - 80px);
-  }
-
-  .particle-pyramid-track {
-    height: 200vh;
-  }
-
   .home-hero-actions .pyr-btn-group {
     flex-direction: column;
     align-items: stretch;
@@ -3558,116 +3669,6 @@ body {
 
   .build-stone[data-tier='4'] {
     width: 82%;
-  }
-
-  .srg-page-head {
-    padding-top: 1.5rem;
-  }
-
-  .srg-cell {
-    min-height: auto;
-    padding-block: 1.75rem;
-  }
-
-  .srg-details-title {
-    font-size: 1.65rem;
-  }
-
-  .founder-portrait-compact {
-    max-height: 300px;
-    aspect-ratio: 4 / 3;
-  }
-
-  .rb-pcarousel-slide {
-    width: clamp(240px, 82vw, 330px);
-  }
-
-  .contact-sec {
-    min-height: auto;
-    padding-block: 1.5rem 2.5rem;
-  }
-
-  .contact-form {
-    padding: 1.15rem;
-  }
-
-  .pyr-footer {
-    position: relative;
-    padding-top: 2.5rem;
-  }
-
-  .pyr-footer-arch-wrap {
-    height: 44px;
-  }
-}
-
-
-/* ============================================================
-   MOBILE-ONLY OPTIMIZATIONS (< 768px) — Desktop Untouched
-   ============================================================ */
-@media (max-width: 767px) {
-  .home-hero {
-    min-height: auto;
-    padding-top: 1rem;
-    padding-bottom: 2rem;
-  }
-
-  .home-hero-title {
-    font-size: clamp(2.15rem, 10.5vw, 3.2rem);
-    line-height: 1.02;
-  }
-
-  .home-hero-pyramid {
-    margin-top: 0.75rem;
-  }
-
-  .particle-pyramid-wrap {
-    max-width: 270px;
-    height: 185px;
-  }
-
-  .home-hero-actions .pyr-btn-group {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .home-hero-actions .pyr-btn {
-    width: 100%;
-    text-align: center;
-  }
-
-  .home-hero-media {
-    height: 210px;
-  }
-
-  .home-build {
-    min-height: auto;
-    padding-block: 3rem;
-  }
-
-  .build-stone {
-    padding: 15px 16px;
-    gap: 10px;
-  }
-
-  .build-stone[data-tier='1'] {
-    width: 100%;
-  }
-
-  .build-stone[data-tier='2'] {
-    width: 94%;
-  }
-
-  .build-stone[data-tier='3'] {
-    width: 88%;
-  }
-
-  .build-stone[data-tier='4'] {
-    width: 82%;
-  }
-
-  .srg-page-head {
-    padding-top: 1.5rem;
   }
 
   .srg-cell {
@@ -3864,7 +3865,7 @@ body {
 }
 
 .testimonials-hero-title {
-  margin-top: 0.5rem;
+  margin-top: 0;
   font-size: clamp(2.2rem, 4.1vw, 3.65rem);
   line-height: 1.04;
   letter-spacing: -0.028em;
@@ -4482,6 +4483,7 @@ body {
 
 .college-stack-kicker {
   display: block;
+  margin-top: 0.35rem;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4489,7 +4491,7 @@ body {
   color: #8f6814;
 }
 
-.college-stack-name {
+.pyr-main .college-stack-name {
   margin: 0.1rem 0 0;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: clamp(1.25rem, 2vw, 1.55rem);
@@ -4678,35 +4680,4 @@ body {
   color: var(--pine);
   font-size: 0.76rem;
   font-weight: 600;
-}
-
-@media (min-width: 640px) and (max-width: 767px) {
-  .home-hero-shell {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .home-hero-left {
-    grid-column: 1 / 4;
-    align-self: start;
-    position: sticky;
-    top: calc(var(--nav-height, 104px) + 1rem);
-    z-index: 3;
-    padding-right: 0.5rem;
-  }
-
-  .home-hero-pyramid {
-    grid-column: 4 / 7;
-    align-self: stretch;
-    justify-content: flex-start;
-    margin-top: 0;
-    overflow: visible;
-  }
-
-  .particle-pyramid-wrap {
-    top: var(--nav-height, 104px);
-    width: calc(100% + clamp(20px, 4vw, 40px));
-    max-width: none;
-    height: calc(100svh - var(--nav-height, 104px));
-  }
 }

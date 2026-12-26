@@ -95,19 +95,23 @@ const STAGES = [
 /**
  * 3D Three.js Particle Pyramid:
  * 5-layer sandstone & gold particle pyramid with interior drifting particles,
- * animated SVG stage arrows & callouts, pointer hover dispersion, tap ripple,
+ * animated stage callouts, pointer hover dispersion, tap ripple,
  * and drag-to-spin interaction.
  */
 export function ParticlePyramid({ className = '' }) {
   const trackRef = useRef(null);
   const wrapRef = useRef(null);
-  const svgRef = useRef(null);
+  const canvasRef = useRef(null);
+  const labelsRef = useRef(null);
+  const arrowsRef = useRef(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     const track = trackRef.current;
-    const svg = svgRef.current;
-    if (!wrap || !track || !svg) return undefined;
+    const canvas = canvasRef.current;
+    const labelRail = labelsRef.current;
+    const arrows = arrowsRef.current;
+    if (!wrap || !track || !canvas || !labelRail || !arrows) return undefined;
 
     const calm = prefersReducedMotion();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -117,7 +121,7 @@ export function ParticlePyramid({ className = '' }) {
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.touchAction = 'pan-y';
     renderer.domElement.style.cursor = 'grab';
-    wrap.prepend(renderer.domElement);
+    canvas.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -237,7 +241,7 @@ export function ParticlePyramid({ className = '' }) {
     geo.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1));
 
     const U = {
-      uP: { value: calm ? 1 : 0.34 },
+      uP: { value: calm ? 1 : 0 },
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(9, 9) },
       uTap: { value: new THREE.Vector2() },
@@ -265,90 +269,76 @@ export function ParticlePyramid({ className = '' }) {
     scene.add(pyramid);
 
     const resize = () => {
-      const w = Math.max(1, wrap.clientWidth);
-      const h = Math.max(1, wrap.clientHeight);
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       U.uAspect.value = w / h;
-      const wide = w >= 480;
-      const far = Math.max(wide ? 9.4 : 10.0, (wide ? 10.2 : 11.0) / Math.max(0.8, camera.aspect));
+      const far = Math.max(9.4, 10.8 / camera.aspect);
       camera.position.set(0, far * 0.12, far);
       camera.lookAt(0, 0, 0);
-      camera.setViewOffset(w, h, w * 0.15, 0, w, h);
-      camera.updateProjectionMatrix();
+
+      // Reframe inside the canvas so the label rail and its guide stay fixed.
+      const framing = THREE.MathUtils.clamp(w / 440, 0.45, 1);
+      camera.zoom = 1 + 0.14 * framing;
+      camera.setViewOffset(w, h, w * 0.06 * framing, 0, w, h);
       U.uScale.value =
-        (h * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360));
+        (h * renderer.getPixelRatio() * camera.zoom) /
+        (2 * Math.tan((camera.fov * Math.PI) / 360));
     };
 
     resize();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
-    if (ro) ro.observe(wrap);
+    if (ro) ro.observe(canvas);
     window.addEventListener('resize', resize);
 
-    /* Stage labels & SVG arrow callouts, base (01) to peak (05) */
     const labels = STAGES.map(([name, hours, text], i) => {
-      const d = document.createElement('div');
-      d.className = 'pyr-stage-lab';
-      d.innerHTML = `<b><span>0${i + 1} ${name}</span><i>${hours}</i></b><small>${text}</small>`;
-      wrap.appendChild(d);
-
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      const head = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      head.setAttribute('d', 'M-7 -4L1 0L-7 4z');
-      head.setAttribute('fill', '#7a5a2e');
-      svg.appendChild(line);
-      svg.appendChild(head);
-      return { d, line, head, g: calm ? 1 : 0 };
+      const element = document.createElement('div');
+      element.className = 'pyr-stage-lab';
+      element.innerHTML = `<b><span>0${i + 1} ${name}</span><i>${hours}</i></b><small>${text}</small>`;
+      labelRail.appendChild(element);
+      const group = document.createElementNS(arrows.namespaceURI, 'g');
+      const line = document.createElementNS(arrows.namespaceURI, 'path');
+      const tip = document.createElementNS(arrows.namespaceURI, 'path');
+      tip.setAttribute('d', 'M-7 -3.5 0 0 -7 3.5Z');
+      tip.classList.add('pyr-stage-arrow-tip');
+      group.append(line, tip);
+      arrows.appendChild(group);
+      return { element, group, line, tip, visibility: calm ? 1 : 0 };
     });
 
-    const point = new THREE.Vector3();
-    const restMatrix = new THREE.Matrix4().makeRotationY(0.5);
-    const placeLabels = () => {
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      if (!w || !h) return;
-
+    const guide = document.createElementNS(arrows.namespaceURI, 'path');
+    guide.classList.add('pyr-stage-guide');
+    arrows.prepend(guide);
+    const updateLabels = (dt) => {
       const built = U.uP.value * 1.18;
-      const wide = w >= 480;
-      camera.updateMatrixWorld();
+      const activeStage = Math.min(labels.length - 1, Math.floor((built - 0.25) * labels.length));
 
-      labels.forEach((item, b) => {
-        const { d, line, head } = item;
-        const lv = b / 5 + 0.09;
-        let x = -1e9;
-        let y = 0;
+      const labelX = labelRail.offsetLeft - 4;
+      const guideX = labelX - Math.min(35, canvas.clientWidth * 0.12);
+      const centerY = ({ element }) => element.offsetTop + element.offsetHeight / 2;
+      const top = centerY(labels[labels.length - 1]) - 8;
+      const bottom = centerY(labels[0]) + 8;
+      guide.setAttribute('d', `M${guideX - 5} ${top} H${guideX} V${bottom} H${guideX - 5}`);
+      guide.style.opacity = String(Math.max(...labels.map(({ visibility }) => visibility)) * 0.35);
 
-        corners.forEach((c) => {
-          point
-            .set(c[0] * BASE * (1 - lv), lv * H - H / 2 + (b - 2) * GAP, c[1] * BASE * (1 - lv))
-            .applyMatrix4(restMatrix)
-            .project(camera);
-          const px = ((point.x + 1) / 2) * w;
-          if (px > x) {
-            x = px;
-            y = ((1 - point.y) / 2) * h;
-          }
-        });
+      labels.forEach((label, index) => {
+        const visible = index <= activeStage ? 1 : 0;
+        label.visibility = calm
+          ? visible
+          : THREE.MathUtils.lerp(label.visibility, visible, 1 - Math.exp(-dt * 8));
+        const progress = label.visibility;
+        const active = index === activeStage;
+        label.element.classList.toggle('now', active);
+        label.element.style.opacity = String(progress);
+        label.group.style.display = progress < 0.015 ? 'none' : '';
+        if (progress < 0.015) return;
 
-        item.g += ((built >= b / 5 + 0.25 ? 1 : 0) - item.g) * 0.08;
-        const g = item.g;
-        const tx = w * (wide ? 0.72 : 0.61) - 6;
-        const ty = h / 2 + (2 - b) * Math.min(h * 0.165, wide ? 68 : 50);
-
-        d.style.top = `${ty}px`;
-        d.classList.toggle('now', b === Math.min(4, Math.max(0, Math.floor((built - 0.25) * 5))));
-        d.style.opacity = String(Math.max(0, (g - 0.55) / 0.45));
-        d.style.marginLeft = `${(1 - g) * 18}px`;
-
-        line.style.display = 'none';
-        const showHead = g > 0.05;
-        head.style.display = showHead ? '' : 'none';
-
-        if (showHead) {
-          const headX = tx - 4 + (1 - g) * 18;
-          head.setAttribute('transform', `translate(${headX} ${ty})`);
-          head.style.opacity = String(Math.max(0, (g - 0.4) / 0.6));
-        }
+        const y = centerY(label);
+        const tipX = THREE.MathUtils.lerp(guideX, labelX, Math.min(1, progress * 1.25));
+        label.line.setAttribute('d', `M${guideX} ${y} H${tipX}`);
+        label.tip.setAttribute('transform', `translate(${tipX} ${y})`);
+        label.group.style.opacity = String(progress * (active ? 0.9 : 0.46));
       });
     };
 
@@ -415,21 +405,29 @@ export function ParticlePyramid({ className = '' }) {
     let rafId = 0;
     const clock = new THREE.Clock();
 
+    const phone = window.matchMedia('(max-width: 767px)');
     const loop = () => {
       rafId = 0;
       if (!isVisible || document.hidden) return;
 
       const dt = Math.min(clock.getDelta(), 0.05);
-      // Reveal the five layers as the pinned stage moves through its scroll track.
-      // Starts visibly formed at base (0.34) on initial load, then builds to apex (1.0).
-      const navH =
-        parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue('--nav-height')
-        ) || 104;
+      const stickyTop = parseFloat(getComputedStyle(wrap).top) || 0;
       const trackRect = track.getBoundingClientRect();
-      const scrollRange = Math.max(1, track.offsetHeight - (window.innerHeight - navH));
-      const scrollProgress = Math.max(0, Math.min(1, (navH - trackRect.top) / scrollRange));
-      const targetProgress = 0.34 + 0.66 * Math.min(1, scrollProgress / 0.82);
+      const scrollRange = phone.matches
+        ? Math.max(240, trackRect.top + window.scrollY - stickyTop)
+        : Math.max(1, track.offsetHeight - wrap.offsetHeight);
+      // On phones the canvas sits below the copy. Build as it enters the screen.
+      const advance = phone.matches
+        ? window.scrollY
+        : window.scrollY > 0 ? Math.max(0, stickyTop + 24 - trackRect.top) : 0;
+      const showHint = phone.matches && !calm && advance < 8;
+      if (wrap.classList.contains('show-scroll-hint') !== showHint) {
+        wrap.classList.toggle('show-scroll-hint', showHint);
+      }
+      const baseDistance = Math.min(48, scrollRange * 0.2);
+      const base = Math.min(1, advance / baseDistance);
+      const tiers = Math.min(1, Math.max(0, (advance - baseDistance) / (scrollRange * 0.78)));
+      const targetProgress = calm ? 1 : 0.3 * base + 0.7 * tiers;
       U.uP.value += (targetProgress - U.uP.value) * Math.min(1, dt * 4.5);
       if (!calm) U.uTime.value += dt;
       if (!calm) pyramid.rotation.y += dt * 0.18;
@@ -440,7 +438,7 @@ export function ParticlePyramid({ className = '' }) {
       U.uAct.value = Math.min(4, Math.max(0, Math.ceil((U.uP.value * 1.18 - 0.18) * 5) - 1));
 
       renderer.render(scene, camera);
-      placeLabels();
+      updateLabels(dt);
       rafId = requestAnimationFrame(loop);
     };
 
@@ -490,12 +488,12 @@ export function ParticlePyramid({ className = '' }) {
       geo.dispose();
       mat.dispose();
       renderer.dispose();
-      labels.forEach(({ d, line, head }) => {
-        if (d.parentNode === wrap) wrap.removeChild(d);
-        if (line.parentNode === svg) svg.removeChild(line);
-        if (head.parentNode === svg) svg.removeChild(head);
+      labels.forEach(({ element, group }) => {
+        element.remove();
+        group.remove();
       });
-      if (el.parentNode === wrap) wrap.removeChild(el);
+      guide.remove();
+      el.remove();
     };
   }, []);
 
@@ -506,7 +504,21 @@ export function ParticlePyramid({ className = '' }) {
         className={`particle-pyramid-wrap ${className}`.trim()}
         aria-hidden="true"
       >
-        <svg ref={svgRef} className="pyr-stage-svg" aria-hidden="true" />
+        <div ref={canvasRef} className="particle-pyramid-canvas">
+          <div className="pyramid-scroll-hint">
+            <svg width="150" height="104" viewBox="0 0 150 104" fill="none" stroke="currentColor">
+              {[0, 1, 2, 3, 4].map(i => {
+                const x = 12 + i * 14;
+                const y = 9 + i * 16;
+                return <path key={i} opacity={1 - i * 0.14}
+                  d={`M75 ${y} l${x} ${x * 0.36} L75 ${y + x * 0.72} l${-x} ${-x * 0.36} Z`} />;
+              })}
+            </svg>
+            Scroll to build the pyramid &darr;
+          </div>
+        </div>
+        <svg ref={arrowsRef} className="pyr-stage-arrows" aria-hidden="true" />
+        <div ref={labelsRef} className="pyr-stage-rail" />
       </div>
     </div>
   );

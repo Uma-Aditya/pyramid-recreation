@@ -36,18 +36,22 @@ export const OFFERINGS = [
 export const PROOF_OUTCOMES = [
   {
     figure: '100K+',
+    label: 'Students',
     context: 'Students trained and assessed across engineering and degree campuses.',
   },
   {
     figure: '400+',
+    label: 'Hiring companies',
     context: 'Hiring companies covered across structured campus placement drives.',
   },
   {
     figure: '60+',
+    label: 'College partners',
     context: 'Partner colleges and training-and-placement networks across India.',
   },
   {
     figure: '200+',
+    label: 'Subject-matter experts',
     context: 'Subject-matter experts delivering branch-specific, practice-first instruction.',
   },
 ];

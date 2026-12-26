@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ColorSweepSection } from '../components/ColorSweepSection';
 import { CloudMistTransition } from '../components/CloudMistTransition';
 import { ParticlePyramid } from '../components/ParticlePyramid';
-import ScrollStack, { ScrollStackItem } from '../components/reactbits/ScrollStack';
 import {
   FOUNDER_DATA,
   OFFERINGS,
@@ -521,8 +520,34 @@ export function HomePage({ introPhase = 'done' }) {
           );
         }
 
-        // Recalculate downstream ScrollTriggers (including ColorSweepSection) after pin spacer is added
+        // Recalculate downstream ScrollTriggers after the pin spacer is added
         requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
+
+      gsap.utils.toArray('.home-proof-metric').forEach((metric, index) => {
+        const reveal = gsap.timeline({
+          delay: (index % 2) * 0.12,
+          scrollTrigger: {
+            trigger: metric,
+            start: 'top 87%',
+            once: true,
+          },
+        });
+
+        reveal.from(metric, {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+        reveal.from(metric.querySelector('.home-proof-figure'), {
+          y: 20,
+          clipPath: 'inset(100% 0 0 0)',
+          duration: 0.72,
+          ease: 'power4.out',
+          clearProps: 'transform,clipPath',
+        }, 0.08);
       });
 
       // Scroll-triggered editorial reveals across Home sections
@@ -679,11 +704,11 @@ export function HomePage({ introPhase = 'done' }) {
             </div>
             <div className="home-build-copy">
               <div className="home-build-detail build-anim-text">
-                <strong>What students get</strong>
+                <h3>What students get</h3>
                 <p>{currentOffering.studentsGet}</p>
               </div>
               <div className="home-build-detail build-anim-text">
-                <strong>What the college gets</strong>
+                <h3>What the college gets</h3>
                 <p>{currentOffering.collegeGets}</p>
               </div>
             </div>
@@ -718,56 +743,30 @@ export function HomePage({ introPhase = 'done' }) {
         </div>
       </section>
 
-      {/* C. OUTCOMES ZOOM (Protected) */}
+      {/* C. OUTCOMES TRANSITION */}
       <ColorSweepSection />
 
-      {/* D. PROOF — React Bits ScrollStack 3D Cards */}
-      <section className="home-proof">
+      <section className="home-proof" aria-labelledby="home-proof-title">
         <div className="pyr-shell pyr-grid">
           <div className="home-proof-head" data-anim="lead">
-            <h2>Verified institutional scale.</h2>
+            <h2 id="home-proof-title">Verified institutional scale.</h2>
             <p className="home-proof-sub">
               Measured across partner campuses, live hiring drives, and hands-on cohorts.
             </p>
           </div>
-          <div className="home-proof-deck-wrap">
-            <ScrollStack
-              useWindowScroll
-              smoothScroll={false}
-              itemDistance={72}
-              itemStackDistance={22}
-              stackPosition="34%"
-              itemScale={0.04}
-              baseScale={0.86}
-              dimAmount={0.12}
-              tiltAmount={4}
-              rotationAmount={1.5}
-              holdDistance={120}
-            >
-              {PROOF_OUTCOMES.map((row, idx) => {
-                const themes = [
-                  'is-theme-pine',
-                  'is-theme-teal',
-                  'is-theme-terracotta',
-                  'is-theme-sand',
-                ];
-                return (
-                  <ScrollStackItem
-                    key={row.figure}
-                    itemClassName={`stack3d-card ${themes[idx % themes.length]}`}
-                  >
-                    <div className="stack3d-card-top">
-                      <span className="stack3d-figure">{row.figure}</span>
-                      <span className="stack3d-index">
-                        {String(idx + 1).padStart(2, '0')} / 0{PROOF_OUTCOMES.length}
-                      </span>
-                    </div>
-                    <p className="stack3d-context">{row.context}</p>
-                  </ScrollStackItem>
-                );
-              })}
-            </ScrollStack>
-          </div>
+          <ul className="home-proof-metrics">
+            {PROOF_OUTCOMES.map(({ figure, label }) => (
+              <li key={label} className="home-proof-metric">
+                <span className="home-proof-fold" aria-hidden="true">
+                  <span className="home-proof-fold-paper" />
+                </span>
+                <h3>
+                  <span className="home-proof-figure">{figure}</span>{' '}
+                  <span>{label}</span>
+                </h3>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -1050,6 +1049,7 @@ export function HomePage({ introPhase = 'done' }) {
           <section className="pyr-section pyr-light home-founder">
             <div className="pyr-shell pyr-grid">
               <div className="home-founder-quote-col">
+                <h2>From our founder</h2>
                 <blockquote className="home-founder-quote" style={{ margin: 0 }}>
                   &ldquo;{FOUNDER_DATA.quote}&rdquo;
                 </blockquote>

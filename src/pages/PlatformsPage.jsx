@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PLATFORMS } from '../data/pyramidData';
 import { BlurHighlight } from '../components/reactbits/BlurHighlight';
@@ -21,25 +21,19 @@ const PLATFORM_TONES = {
   placeeazee: 'terracotta',
 };
 
-// Full-width 8-column editorial rows (one platform per viewport, alternating origin)
-const GRID_SLOTS = [
-  { col: '1 / span 8', row: 1, origin: '0% 0%', initialRevealed: true, accent: '#244231' },
-  { col: '1 / span 8', row: 2, origin: '100% 0%', initialRevealed: false, accent: '#355c47' },
-  { col: '1 / span 8', row: 3, origin: '0% 0%', initialRevealed: false, accent: '#1d3528' },
-  { col: '1 / span 8', row: 4, origin: '100% 0%', initialRevealed: false, accent: '#44795b' },
-  { col: '1 / span 8', row: 5, origin: '0% 0%', initialRevealed: false, accent: '#17201b' },
-];
-
 export function PlatformsPage() {
   useDocumentMeta(
     'EdTech Platforms | Pyramid Innovations',
     'Five connected platforms by GrayMatter Technologies: CampusEZee, Edvanta, CompetenZee, FluenZee, and PlaceeaZee.'
   );
 
-  const cellRefs = useRef([]);
+  const [activePlatform, setActivePlatform] = useState(0);
+  const selected = PLATFORMS[activePlatform];
+
+  const platformDetailsRef = useRef(null);
 
   useEffect(() => {
-    const cells = cellRefs.current.filter(Boolean);
+    const cells = Array.from(platformDetailsRef.current?.querySelectorAll('.srg-cell') ?? []);
     if (!cells.length) return;
 
     const reduced = prefersReducedMotion();
@@ -48,7 +42,7 @@ export function PlatformsPage() {
       const outer = cell.querySelector('[data-srg-outer]');
       const inner = cell.querySelector('[data-srg-inner]');
       const details = cell.querySelector('[data-srg-caption]');
-      const origin = cell.dataset.origin || '0% 0%';
+      const origin = cell.dataset.previewSide + ' top';
 
       if (outer) {
         outer.style.transformOrigin = origin;
@@ -72,21 +66,14 @@ export function PlatformsPage() {
       return;
     }
 
-    const state = cells.map((_, idx) => {
-      const initial = GRID_SLOTS[idx]?.initialRevealed ? 1 : 0;
-      return { current: initial, target: initial };
-    });
+    const state = cells.map(() => ({ current: 0, target: 0 }));
 
     const computeTargets = () => {
       const vh = window.innerHeight || 900;
-      const startY = vh * 0.92;
+      const startY = vh * 1.1;
       const endY = vh * 0.25;
 
       cells.forEach((cell, idx) => {
-        if (GRID_SLOTS[idx]?.initialRevealed) {
-          state[idx].target = 1;
-          return;
-        }
         const rect = cell.getBoundingClientRect();
         const raw = (startY - rect.top) / (startY - endY);
         state[idx].target = Math.max(0, Math.min(1, raw));
@@ -141,45 +128,53 @@ export function PlatformsPage() {
 
   return (
     <div className="srg-page">
-      {/* 8-Column Architectural Hairline Grid Overlay */}
-      <div className="srg-guides" aria-hidden="true">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="srg-guide-col" />
-        ))}
-      </div>
-
-      {/* Full-Viewport Heading-First Hero + Interactive 5-Platform Architecture Strip */}
-      <header className="srg-page-head">
-        <div className="srg-page-head-inner">
-          <span className="pyr-eyebrow srg-eyebrow">Connected EdTech Ecosystem</span>
-          <h1 className="pyr-display srg-page-title">Five connected platforms.</h1>
-          <p className="srg-page-sub">
-            One unified technology stack for admissions, digital learning, skill intelligence,
-            spoken fluency, and placement readiness.
+      <header className="pyr-shell platform-intro">
+        <div className="platform-intro-copy">
+          <h1>Five connected <em>platforms.</em></h1>
+          <p className="platform-lead">
+            One technology stack for admissions, learning, skills, communication, and placements.
           </p>
-
-          <nav className="srg-pipeline" aria-label="Jump to platform">
-            {PLATFORMS.map((platform, idx) => (
-              <a
-                key={platform.id}
-                href={`#${platform.id}`}
-                className="srg-pipeline-node"
-              >
-                <span className="srg-pipeline-num">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <strong className="srg-pipeline-name">{platform.name}</strong>
-                <span className="srg-pipeline-cat">{platform.category}</span>
-              </a>
-            ))}
-          </nav>
+          <a className="pyr-btn pyr-btn-primary" href="#platform-explorer">
+            Explore the platforms{' '}<span aria-hidden="true">&darr;</span>
+          </a>
         </div>
+
+        <section id="platform-explorer" className="platform-console" aria-label="Platform explorer">
+          <div className="platform-tree">
+            <div className="platform-tree-root">
+              <span className="platform-tree-mark" aria-hidden="true" />
+              <span>EdTech<br />ecosystem</span>
+            </div>
+            <ul className="platform-tree-branches" aria-label="Platforms in the ecosystem">
+              {PLATFORMS.map(({ id, name }, index) => (
+                <li key={id} className={activePlatform === index ? 'is-active' : undefined}>
+                  <button
+                    type="button"
+                    aria-pressed={activePlatform === index}
+                    aria-controls="platform-readout"
+                    onClick={() => setActivePlatform(index)}
+                  >
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div id="platform-readout" className="platform-readout">
+            <div aria-live="polite" aria-atomic="true">
+              <h2>{selected.name}</h2>
+              <p className="platform-kicker">{selected.category}</p>
+              <p>{selected.summary}</p>
+            </div>
+            <a className="platform-readout-link" href={`#${selected.id}`} aria-label={`View ${selected.name} details`}>
+              Details{' '}<span aria-hidden="true">&darr;</span>
+            </a>
+          </div>
+        </section>
       </header>
 
-      {/* Scroll Reveal Grid */}
-      <section className="srg-grid" aria-label="EdTech Platforms Showcase">
+      <section ref={platformDetailsRef} className="srg-grid" aria-label="EdTech Platforms Showcase">
         {PLATFORMS.map((platform, idx) => {
-          const slot = GRID_SLOTS[idx] || GRID_SLOTS[0];
           const domainLabel = platform.href
             ? platform.href.replace(/^https?:\/\//, '').replace(/\/$/, '')
             : 'Internal Campus Suite';
@@ -192,25 +187,17 @@ export function PlatformsPage() {
             <article
               key={platform.id}
               id={platform.id}
-              ref={(el) => {
-                cellRefs.current[idx] = el;
-              }}
-              data-origin={slot.origin}
+              data-preview-side={idx % 2 === 0 ? 'left' : 'right'}
               style={{
-                '--srg-col': slot.col,
-                '--srg-row': slot.row,
-                '--srg-accent': slot.accent,
+                '--srg-col': '1 / -1',
+                '--srg-row': idx + 1,
               }}
               className="srg-cell"
             >
               <div className="srg-split">
                 {/* Website Preview Cover (no 3-dot browser bar, no dark overlay hiding the UI) */}
                 <div className="srg-cover-col">
-                  <div
-                    data-srg-outer
-                    className="srg-outer"
-                    style={{ transformOrigin: slot.origin }}
-                  >
+                  <div data-srg-outer className="srg-outer">
                     <CardWrap
                       {...wrapProps}
                       aria-label={
@@ -221,14 +208,12 @@ export function PlatformsPage() {
                       className="srg-inner srg-preview-card"
                     >
                       <img
-                        data-srg-inner
                         src={platform.preview || platform.image}
                         alt={`${platform.name} website preview`}
                         width="1440"
                         height="900"
                         loading={idx === 0 ? 'eager' : 'lazy'}
-                        className="srg-preview-img"
-                        style={{ transformOrigin: slot.origin }}
+                        data-srg-inner className="srg-preview-img"
                       />
                     </CardWrap>
                   </div>
@@ -236,16 +221,16 @@ export function PlatformsPage() {
 
                 {/* Compact Platform Details Beside the Cover (Heading-First Hierarchy + BlurHighlight) */}
                 <div data-srg-caption className="srg-details">
+                  <h2 className="srg-details-title">
+                    <span className="srg-details-title-accent">{platform.name}</span>
+                  </h2>
+                  <p className="srg-details-sub">{platform.forWho}</p>
                   <span className="srg-details-kicker">
                     <span className="srg-details-idx">
                       {String(idx + 1).padStart(2, '0')} / 0{PLATFORMS.length}
                     </span>
                     <span className="srg-details-cat">{platform.category}</span>
                   </span>
-                  <h2 className="srg-details-title">
-                    <span className="srg-details-title-accent">{platform.name}</span>
-                  </h2>
-                  <p className="srg-details-sub">{platform.forWho}</p>
                   <BlurHighlight
                     text={platform.problem}
                     highlights={PLATFORM_HIGHLIGHTS[platform.id] || []}
