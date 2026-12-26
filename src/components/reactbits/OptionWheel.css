@@ -1,0 +1,108 @@
+.rb-option-wheel {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 28svh, 260px);
+  display: flex;
+  align-items: center;
+  user-select: none;
+  touch-action: pan-x;
+  cursor: grab;
+  outline: none;
+  overflow-y: clip;
+  overflow-x: visible;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.rb-option-wheel:active {
+  cursor: grabbing;
+}
+
+.rb-option-wheel:focus-visible .rb-option-wheel-item.is-selected {
+  outline: 2px solid var(--pine);
+  outline-offset: 4px;
+}
+
+.rb-option-wheel-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.rb-option-wheel.is-side-left .rb-option-wheel-stage {
+  justify-content: flex-start;
+  padding-left: clamp(2.25rem, 4.5vw, 3.75rem);
+}
+
+.rb-option-wheel.is-side-right .rb-option-wheel-stage {
+  justify-content: flex-end;
+  padding-right: clamp(2.25rem, 4.5vw, 3.75rem);
+}
+
+.rb-option-wheel.is-side-center .rb-option-wheel-stage {
+  justify-content: center;
+}
+
+.rb-option-wheel-item {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-size: var(--wheel-font-size, 28px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: rgba(23, 32, 27, 0.56);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transform-origin: left center;
+  will-change: transform, opacity, filter;
+  transition:
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+.rb-option-wheel-item.is-selected {
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom-color: var(--pi-gold, #c99a32);
+}
+
+.rb-option-wheel-item:hover:not(.is-selected) {
+  color: var(--pine);
+}
+
+@media (max-width: 767px) {
+  .rb-option-wheel {
+    height: 300px;
+  }
+
+  .rb-option-wheel.is-side-left .rb-option-wheel-stage {
+    padding-left: 1.25rem;
+  }
+
+  .rb-option-wheel-item {
+    font-size: 20px;
+    padding: 4px 2px;
+  }
+}

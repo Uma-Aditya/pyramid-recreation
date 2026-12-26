@@ -79,11 +79,11 @@ export function PhotoStack({ cards = [], className = '' }) {
           const baseRotate =
             depthFromTop === 0
               ? 0
-              : (depthFromTop % 2 === 1 ? -1 : 1) * Math.min(8, depthFromTop * 2.4);
-          const translateY = depthFromTop * 10;
+              : (depthFromTop % 2 === 1 ? -1 : 1) * Math.min(6, depthFromTop * 2);
+          const translateY = depthFromTop * 7;
           const translateX =
-            depthFromTop === 0 ? 0 : (depthFromTop % 2 === 1 ? -1 : 1) * depthFromTop * 6;
-          const scale = Math.max(0.84, 1 - depthFromTop * 0.045);
+            depthFromTop === 0 ? 0 : (depthFromTop % 2 === 1 ? -1 : 1) * depthFromTop * 5;
+          const scale = Math.max(0.86, 1 - depthFromTop * 0.045);
           const dragRotate = isTop && isDragging ? dragOffset.x * 0.06 : 0;
 
           const transform = isTop && isDragging

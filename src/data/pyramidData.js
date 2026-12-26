@@ -515,22 +515,22 @@ export const PARTNER_INSTITUTIONS = [
 ];
 
 export const RECRUITER_PARTNERS = [
-  'Cognizant',
-  'Capgemini',
-  'LTTS',
-  'Tata Elxsi',
-  'Texas Instruments',
-  'Honeywell',
-  'Adani Green',
-  'L&T',
-  'TCS',
-  'Infosys',
-  'Wipro',
-  'Accenture',
-  'Intel',
-  'Qualcomm',
-  'NVIDIA',
-  'Adobe',
+  { name: 'Cognizant', logo: '/images/recruiters/cognizant.png' },
+  { name: 'Capgemini', logo: '/images/recruiters/capgemini.png' },
+  { name: 'LTTS', logo: '/images/recruiters/ltts.png' },
+  { name: 'Tata Elxsi', logo: '/images/recruiters/tata-elxsi.png' },
+  { name: 'Texas Instruments', logo: '/images/recruiters/texas-instruments.png' },
+  { name: 'Honeywell', logo: '/images/recruiters/honeywell.png' },
+  { name: 'Adani Green', logo: '/images/recruiters/adani-green.png' },
+  { name: 'L&T', logo: '/images/recruiters/lt.png' },
+  { name: 'TCS', logo: '/images/recruiters/tcs.png' },
+  { name: 'Infosys', logo: '/images/recruiters/infosys.png' },
+  { name: 'Wipro', logo: '/images/recruiters/wipro.png' },
+  { name: 'Accenture', logo: '/images/recruiters/accenture.png' },
+  { name: 'Intel', logo: '/images/recruiters/intel.png' },
+  { name: 'Qualcomm', logo: '/images/recruiters/qualcomm.png' },
+  { name: 'NVIDIA', logo: '/images/recruiters/nvidia.png' },
+  { name: 'Adobe', logo: '/images/recruiters/adobe.png' },
 ];
 
 export const CONTACT_INFO = {

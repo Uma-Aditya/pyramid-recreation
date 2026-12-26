@@ -158,7 +158,7 @@ export function AboutPage() {
       </section>
 
       {/* Horizontal S-Curve Institutional Milestones */}
-      <section className="pyr-section pyr-dark">
+      <section className="pyr-section pyr-dark founder-milestones-sec">
         <div className="pyr-shell">
           <div className="s-timeline-head" data-anim="lead">
             <h2>Institutional milestones.</h2>

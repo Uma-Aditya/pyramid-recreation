@@ -1,8 +1,25 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { PLATFORMS } from '../data/pyramidData';
+import { BlurHighlight } from '../components/reactbits/BlurHighlight';
 import { prefersReducedMotion } from '../lib/motion';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+
+const PLATFORM_HIGHLIGHTS = {
+  campusezee: ['fragmented', 'admissions', 'placement'],
+  edvanta: ['digital learning', 'continuous assessment'],
+  competenzee: ['skill gaps', 'recruitment drives'],
+  fluenzee: ['spoken clarity', 'confidence', 'structured expression'],
+  placeeazee: ['assessment patterns', 'product and enterprise recruiters'],
+};
+
+const PLATFORM_TONES = {
+  campusezee: 'sage',
+  edvanta: 'gold',
+  competenzee: 'sage',
+  fluenzee: 'gold',
+  placeeazee: 'terracotta',
+};
 
 // Full-width 8-column editorial rows (one platform per viewport, alternating origin)
 const GRID_SLOTS = [
@@ -131,14 +148,31 @@ export function PlatformsPage() {
         ))}
       </div>
 
-      {/* Heading-First Page Header (One H1 per page) */}
+      {/* Full-Viewport Heading-First Hero + Interactive 5-Platform Architecture Strip */}
       <header className="srg-page-head">
         <div className="srg-page-head-inner">
+          <span className="pyr-eyebrow srg-eyebrow">Connected EdTech Ecosystem</span>
           <h1 className="pyr-display srg-page-title">Five connected platforms.</h1>
           <p className="srg-page-sub">
             One unified technology stack for admissions, digital learning, skill intelligence,
             spoken fluency, and placement readiness.
           </p>
+
+          <nav className="srg-pipeline" aria-label="Jump to platform">
+            {PLATFORMS.map((platform, idx) => (
+              <a
+                key={platform.id}
+                href={`#${platform.id}`}
+                className="srg-pipeline-node"
+              >
+                <span className="srg-pipeline-num">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <strong className="srg-pipeline-name">{platform.name}</strong>
+                <span className="srg-pipeline-cat">{platform.category}</span>
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
 
@@ -200,13 +234,24 @@ export function PlatformsPage() {
                   </div>
                 </div>
 
-                {/* Compact Platform Details Beside the Cover (Heading-First Hierarchy) */}
+                {/* Compact Platform Details Beside the Cover (Heading-First Hierarchy + BlurHighlight) */}
                 <div data-srg-caption className="srg-details">
-                  <h2 className="srg-details-title">{platform.name}</h2>
-                  <p className="srg-details-sub">
-                    {platform.category} · {platform.forWho}
-                  </p>
-                  <p className="srg-details-problem">{platform.problem}</p>
+                  <span className="srg-details-kicker">
+                    <span className="srg-details-idx">
+                      {String(idx + 1).padStart(2, '0')} / 0{PLATFORMS.length}
+                    </span>
+                    <span className="srg-details-cat">{platform.category}</span>
+                  </span>
+                  <h2 className="srg-details-title">
+                    <span className="srg-details-title-accent">{platform.name}</span>
+                  </h2>
+                  <p className="srg-details-sub">{platform.forWho}</p>
+                  <BlurHighlight
+                    text={platform.problem}
+                    highlights={PLATFORM_HIGHLIGHTS[platform.id] || []}
+                    tone={PLATFORM_TONES[platform.id] || 'gold'}
+                    className="srg-details-problem"
+                  />
 
                   <ul className="srg-details-caps" role="list">
                     {platform.capabilities.map((cap) => (

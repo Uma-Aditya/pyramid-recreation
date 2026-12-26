@@ -90,6 +90,29 @@ export function RogoNavbar({ navLogoRef, introActive }) {
   }, [location.pathname]);
 
   useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof document === 'undefined') return undefined;
+
+    const updateNavHeight = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--nav-height', `${h}px`);
+      }
+    };
+
+    updateNavHeight();
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateNavHeight) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', updateNavHeight, { passive: true });
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateNavHeight);
+    };
+  }, [bannerOpen]);
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

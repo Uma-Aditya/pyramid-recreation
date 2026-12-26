@@ -615,28 +615,25 @@ export function HomePage({ introPhase = 'done' }) {
     <div ref={rootRef}>
       {/* A. HERO */}
       <section className={`home-hero pyr-light ${introPhase === 'playing' ? 'is-hero-waiting' : ''}`}>
-        <div className="pyr-shell pyr-grid">
-          <h1 className="pyr-display home-hero-title">
-            <span className="hero-line-mask">
-              <span className="hero-line-inner">Campuses</span>
-            </span>
-            <span className="hero-line-mask">
-              <span className="hero-line-inner">that build</span>
-            </span>
-            <span className="hero-line-mask">
-              <span className="hero-line-inner">careers.</span>
-            </span>
-          </h1>
+        <div className="pyr-shell pyr-grid home-hero-shell">
+          <div className="home-hero-left">
+            <h1 className="pyr-display home-hero-title">
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">Campuses</span>
+              </span>
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">that build</span>
+              </span>
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">careers.</span>
+              </span>
+            </h1>
 
-          <div className="home-hero-pyramid home-hero-item">
-            <ParticlePyramid />
-          </div>
-
-          <div className="home-hero-subrow pyr-grid">
             <p className="home-hero-promise home-hero-item">
               We partner with colleges and universities to align admissions, campus readiness,
               and recruiter outcomes.
             </p>
+
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
                 <Link to="/contact" className="pyr-btn pyr-btn-primary">
@@ -647,6 +644,10 @@ export function HomePage({ introPhase = 'done' }) {
                 </Link>
               </div>
             </div>
+          </div>
+
+          <div className="home-hero-pyramid home-hero-item">
+            <ParticlePyramid />
           </div>
         </div>
 
@@ -804,9 +805,9 @@ export function HomePage({ introPhase = 'done' }) {
                 style={
                   popout && popout.open
                     ? {
-                        '--shift-left': `-${popout.targetRect.shiftLeft}px`,
-                        '--shift-right': `${popout.targetRect.shiftRight}px`,
-                      }
+                      '--shift-left': `-${popout.targetRect.shiftLeft}px`,
+                      '--shift-right': `${popout.targetRect.shiftRight}px`,
+                    }
                     : undefined
                 }
                 onMouseEnter={() => {
@@ -833,10 +834,10 @@ export function HomePage({ introPhase = 'done' }) {
                           partState === 'left'
                             ? 'is-parted-left'
                             : partState === 'right'
-                            ? 'is-parted-right'
-                            : partState === 'self'
-                            ? 'is-parted-self'
-                            : '';
+                              ? 'is-parted-right'
+                              : partState === 'self'
+                                ? 'is-parted-self'
+                                : '';
                         return (
                           <button
                             key={tileKey}
@@ -845,9 +846,8 @@ export function HomePage({ introPhase = 'done' }) {
                             }}
                             type="button"
                             tabIndex={groupIdx === 1 ? -1 : undefined}
-                            className={`home-partner-tile ${partClass} ${
-                              mobilePartner?.short === inst.short ? 'is-active' : ''
-                            }`}
+                            className={`home-partner-tile ${partClass} ${mobilePartner?.short === inst.short ? 'is-active' : ''
+                              }`}
                             aria-expanded={
                               (popout?.tileKey === tileKey && popout.open) ||
                               mobilePartner?.short === inst.short
@@ -941,16 +941,34 @@ export function HomePage({ introPhase = 'done' }) {
               <div className="home-marquee-viewport home-marquee-secondary">
                 <div className="home-marquee-track is-reverse">
                   <div className="home-marquee-group">
-                    {RECRUITER_PARTNERS.map((name) => (
-                      <div key={name} className="home-recruiter-tile">
-                        {name}
+                    {RECRUITER_PARTNERS.map((recruiter) => (
+                      <div key={recruiter.name} className="home-recruiter-tile">
+                        <span className="home-recruiter-logo">
+                          <img
+                            src={recruiter.logo}
+                            alt={`${recruiter.name} logo`}
+                            className="home-recruiter-logo-img"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </span>
+                        <span className="home-recruiter-name">{recruiter.name}</span>
                       </div>
                     ))}
                   </div>
                   <div className="home-marquee-group" aria-hidden="true">
-                    {RECRUITER_PARTNERS.map((name) => (
-                      <div key={`${name}-clone`} className="home-recruiter-tile">
-                        {name}
+                    {RECRUITER_PARTNERS.map((recruiter) => (
+                      <div key={`${recruiter.name}-clone`} className="home-recruiter-tile">
+                        <span className="home-recruiter-logo">
+                          <img
+                            src={recruiter.logo}
+                            alt=""
+                            className="home-recruiter-logo-img"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </span>
+                        <span className="home-recruiter-name">{recruiter.name}</span>
                       </div>
                     ))}
                   </div>
