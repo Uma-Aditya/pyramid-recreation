@@ -137,6 +137,7 @@ export function ParallaxCarousel({ items = [], speed = 0.45, className = '' }) {
               <div className="rb-pcarousel-media">
                 <img
                   src={item.src}
+                  style={{ objectPosition: item.position }}
                   alt={item.alt}
                   width="1200"
                   height="750"
@@ -162,6 +163,7 @@ export function ParallaxCarousel({ items = [], speed = 0.45, className = '' }) {
               <div className="rb-pcarousel-media">
                 <img
                   src={item.src}
+                  style={{ objectPosition: item.position }}
                   alt=""
                   width="1200"
                   height="750"

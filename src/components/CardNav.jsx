@@ -127,7 +127,6 @@ const contrastInk = color => {
 };
 
 const CardNav = ({
-  secondary,
   logo,
   logoAlt = 'Logo',
   logoHref = '#',
@@ -476,7 +475,6 @@ const CardNav = ({
           )}
 
           <div className="card-nav__end">
-            <div className="card-nav__shortcuts">{secondary}</div>
             {cta && ctaButton(cta)}
           </div>
         </div>

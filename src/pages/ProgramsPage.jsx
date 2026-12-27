@@ -250,7 +250,7 @@ export function ProgramsPage() {
           </div>
 
           <div style={{ marginTop: '3rem' }}>
-            <Link to="/contact" className="pyr-btn pyr-btn-primary">
+            <Link to="/contact" className="pyr-btn pyr-btn-primary audit-link">
               Book an institutional audit
             </Link>
           </div>

@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { OfferingArt } from '../components/OfferingArt';
+import { SectionCurve } from '../components/SectionCurve';
+import { Services } from '../components/Services';
 import { ParticlePyramid } from '../components/ParticlePyramid';
 import {
   FOUNDER_DATA,
-  OFFERINGS,
   PARTNER_INSTITUTIONS,
   PROOF_OUTCOMES,
   RECRUITER_PARTNERS,
@@ -454,20 +454,6 @@ export function HomePage({ introPhase = 'done' }) {
       // Scroll-triggered editorial reveals across Home sections
       const cleanupSections = initSectionAnimations(rootRef.current);
 
-      gsap.from('.home-audit', {
-        y: 28,
-        opacity: 0,
-        duration: 0.7,
-        delay: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.home-closing',
-          start: 'top 80%',
-          once: true,
-        },
-      });
-
       return () => cleanupSections();
     }, rootRef);
 
@@ -477,7 +463,7 @@ export function HomePage({ introPhase = 'done' }) {
   }, []);
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="home-page">
       <section className={`home-hero pyr-light ${introPhase === 'playing' ? 'is-hero-waiting' : ''}`}>
         <div className="pyr-shell pyr-grid home-hero-shell">
           <div className="home-hero-left">
@@ -489,7 +475,7 @@ export function HomePage({ introPhase = 'done' }) {
                 <span className="hero-line-inner">that build</span>
               </span>
               <span className="hero-line-mask">
-                <span className="hero-line-inner">careers.</span>
+                <span className="hero-line-inner">careers<span className="hero-period">.</span></span>
               </span>
             </h1>
 
@@ -499,7 +485,7 @@ export function HomePage({ introPhase = 'done' }) {
 
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
-                <ActionLink variant="primary" to="/contact">Book an institutional audit</ActionLink>
+                <Link to="/contact" className="pyr-btn pyr-btn-primary audit-link">Book an institutional audit</Link>
                 <Link to="/programs" className="pyr-text-action">
                   See the programs
                 </Link>
@@ -513,28 +499,10 @@ export function HomePage({ introPhase = 'done' }) {
         </div>
       </section>
 
-      <section className="home-services" aria-labelledby="services-title">
-        <div className="pyr-shell">
-          <h2 id="services-title">Our services</h2>
-          <ol className="service-list">
-            {OFFERINGS.map(({ num, name, studentsGet, collegeGets }) => (
-              <li key={num} className="service-row">
-                <div className="service-heading">
-                  <span aria-hidden="true">{num}</span>
-                  <h3>{name}</h3>
-                </div>
-                <OfferingArt number={num} />
-                <dl>
-                  <div><dt>For students</dt><dd>{studentsGet}</dd></div>
-                  <div><dt>For colleges</dt><dd>{collegeGets}</dd></div>
-                </dl>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Services />
 
       <section className="home-proof" aria-labelledby="home-proof-title">
+        <SectionCurve fill="var(--pine-deep)" />
         <div className="pyr-shell">
           <div className="home-section-heading">
             <h2 id="home-proof-title">Training and placement outcomes</h2>
@@ -555,6 +523,7 @@ export function HomePage({ introPhase = 'done' }) {
       </section>
 
       <section ref={partnerSectionRef} className="pyr-section pyr-light home-partners">
+        <SectionCurve fill="var(--pi-ivory)" />
         <div className="pyr-shell home-section-heading">
           <div className="home-partners-head">
             <h2>Colleges we work with</h2>
@@ -826,14 +795,15 @@ export function HomePage({ introPhase = 'done' }) {
       </section>
 
       <section id="founder" className="pyr-section pyr-light home-founder">
+        <SectionCurve fill="var(--limestone)" />
         <div className="pyr-shell founder-note">
           <h2>From our founder</h2>
           <div className="home-founder-by">
             <img
-              src="/images/founder.png"
+              src={FOUNDER_DATA.portrait}
               alt={FOUNDER_DATA.name}
-              width="100"
-              height="100"
+              width="756"
+              height="1448"
               loading="lazy"
               className="home-founder-portrait"
             />
@@ -848,14 +818,6 @@ export function HomePage({ introPhase = 'done' }) {
           <Link to="/founder" className="pyr-text-action">
             Read the company story
           </Link>
-        </div>
-      </section>
-
-      {/* G. CLOSING CTA */}
-      <section className="home-closing">
-        <div className="pyr-shell home-audit">
-          <h2>How ready are your students for placement season?</h2>
-          <ActionLink variant="apex" to="/contact">Book an institutional audit</ActionLink>
         </div>
       </section>
     </div>

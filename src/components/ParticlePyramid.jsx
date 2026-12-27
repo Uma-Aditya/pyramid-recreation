@@ -14,10 +14,12 @@ const VERTEX_SHADER = `
 
   void main() {
     float a = smoothstep(0., 1., clamp((uP * 1.18 - lvl - seed * .06) / .12, 0., 1.));
-    // Keep the edges in place while the faces build on scroll.
-    float edge = step(2.5, free) * uPreview;
-    float visibility = max(a, edge * .68);
-    a = max(a, edge);
+    // Show a stable lattice on all five tiers before the remaining points gather.
+    float edge = step(2.5, free);
+    float lattice = (1. - step(.5, free)) * step(.28, seed);
+    float preview = max(edge, lattice) * uPreview;
+    float visibility = max(a, preview * .75);
+    a = max(a, preview);
     vec3 p = position;
     p.xz *= 1. + (1. - a) * (.5 + seed);      /* gathers inward */
     p.y -= (1. - a) * (.5 + seed * .6);       /* rises from below */
@@ -133,7 +135,11 @@ export function ParticlePyramid({ className = '' }) {
     /* Pyramid size & 5-layer geometry */
     const BASE = 2.1;
     const H = 3.2;
-    const LAYERS = 40;
+    // Keep whole rows per tier, with a smaller vertex budget for phones.
+    const compact = canvas.clientWidth < 320;
+    const LAYERS = compact ? 90 : 105;
+    const faceDensity = compact ? 52 : 60;
+    const interiorCount = compact ? 10000 : 12000;
     const GAP = 0.14;
     const band = [];
     const free = [];
@@ -165,16 +171,16 @@ export function ParticlePyramid({ className = '' }) {
     for (let i = 0; i < LAYERS; i++) {
       const h = i / LAYERS;
       const w = BASE * (1 - h);
-      const n = Math.max(1, Math.round(w * 24));
+      const n = Math.max(1, Math.round(w * faceDensity));
       corners.forEach((a, k) => {
         const b = corners[(k + 1) % 4];
         for (let j = 0; j < n; j++) {
-          const t = j / n;
+          const t = (j + (i % 2) * 0.5) / n;
           add(
             (a[0] + (b[0] - a[0]) * t) * w,
             h,
             (a[1] + (b[1] - a[1]) * t) * w,
-            0.028
+            0.025
           );
         }
       });
@@ -182,8 +188,9 @@ export function ParticlePyramid({ className = '' }) {
 
     /* Interior particles: drift freely */
     loose = 1;
-    for (let i = 0; i < 4000; i++) {
-      const h = 1 - Math.cbrt(Math.random());
+    for (let i = 0; i < interiorCount; i++) {
+      // Reserve a fifth of the fill for even coverage near the narrow apex.
+      const h = i % 5 === 0 ? Math.random() : 1 - Math.cbrt(Math.random());
       const w = BASE * (1 - h) * 0.94;
       add(
         (Math.random() * 2 - 1) * w,
@@ -212,7 +219,7 @@ export function ParticlePyramid({ className = '' }) {
           [corner(k, lo), corner(k, hi)],
         ].forEach(([p, q]) => {
           const steps = Math.ceil(
-            Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.03
+            Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.016
           );
           for (let j = 0; j < steps; j++) {
             const t = j / steps;
@@ -316,8 +323,7 @@ export function ParticlePyramid({ className = '' }) {
     guide.classList.add('pyr-stage-guide');
     arrows.prepend(guide);
     const updateLabels = (dt) => {
-      const built = U.uP.value * 1.18;
-      const activeStage = Math.min(labels.length - 1, Math.floor((built - 0.25) * labels.length));
+      const activeStage = phone.matches && U.uP.value < 0.08 ? -1 : U.uAct.value;
 
       const labelX = labelRail.offsetLeft - 4;
       const guideX = labelX - Math.min(35, canvas.clientWidth * 0.12);
@@ -335,6 +341,7 @@ export function ParticlePyramid({ className = '' }) {
         const progress = label.visibility;
         const active = index === activeStage;
         label.element.classList.toggle('now', active);
+        label.group.classList.toggle('now', active);
         label.element.style.opacity = String(progress);
         label.group.style.display = progress < 0.015 ? 'none' : '';
         if (progress < 0.015) return;

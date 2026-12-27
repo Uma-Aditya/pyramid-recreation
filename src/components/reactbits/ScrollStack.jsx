@@ -48,6 +48,7 @@ const ScrollStack = ({
   smoothScroll = true,
   snap = false,
   useWindowScroll = false,
+  onActiveChange,
   onStackComplete
 }) => {
   const rootRef = useRef(null);
@@ -71,6 +72,7 @@ const ScrollStack = ({
       holdDistance,
       smoothScroll,
       snap,
+      onActiveChange,
       onStackComplete
     };
     scheduleRef.current?.();
@@ -122,18 +124,25 @@ const ScrollStack = ({
 
       const viewHeight = windowed ? window.innerHeight : root.clientHeight;
       const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
-      const stackTop = fitViewport
-        ? parseFloat(getComputedStyle(root).getPropertyValue('--nav-height')) || 0
-        : resolveOffset(settings.stackPosition, viewHeight);
       const offset = settings.itemStackDistance;
       const heights = slots.map(slot => slot.offsetHeight);
-      // Long cards scroll through their full content before they stick.
-      const pins = heights.map((height, i) => {
-        const top = stackTop + i * offset;
-        return fitViewport ? Math.min(top, viewHeight - height - 12) : top;
-      });
+      // Resolve responsive CSS offsets on the slots, including the mobile guide.
+      // A tall card must scroll up far enough to show its final line before pinning.
+      if (fitViewport) {
+        heights.forEach((height, i) => {
+          write(`limit${i}`, viewHeight - height - 12, value => {
+            slots[i].style.setProperty('--stack-limit', `${value}px`);
+          });
+        });
+      }
+      const pins = slots.map((slot, i) =>
+        windowed || fitViewport
+          ? parseFloat(getComputedStyle(slot).top)
+          : resolveOffset(settings.stackPosition, viewHeight) + i * offset
+      );
+      const stackTop = pins[0];
       const tops = slots.map(slot => slot.getBoundingClientRect().top);
-      const lastPin = stackTop + (slots.length - 1) * offset;
+      const lastPin = pins[pins.length - 1];
       const padTop = windowed ? 0 : stackTop;
       const endHeight =
         settings.holdDistance + (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
@@ -156,22 +165,23 @@ const ScrollStack = ({
 
       const depths = slots.map(() => 0);
       let lastCover = 0;
+      let active = 0;
       for (let j = 1; j < slots.length; j++) {
         const pinBefore = viewTop + pins[j - 1];
         const start = pinBefore + heights[j - 1];
         const span = Math.max(1, start - viewTop - pins[j]);
         const cover = Math.min(1, Math.max(0, (start - tops[j]) / span));
         for (let i = 0; i < j; i++) depths[i] += cover;
+        if (cover >= 0.45) active = j;
         lastCover = cover;
       }
+
+      write('active', active, index => settings.onActiveChange?.(index));
 
       const dimStep = Math.min(Math.max(settings.dimAmount, 0), 1);
       slots.forEach((slot, i) => {
         const card = slot.firstElementChild;
         if (!card) return;
-        if (fitViewport) {
-          write(`pin${i}`, pins[i], value => { slot.style.top = `${value}px`; });
-        }
         const depth = motion.matches ? 0 : depths[i];
         // Covered controls should not intercept taps or keyboard navigation.
         write(`covered${i}`, depth >= 0.995, covered => { card.inert = covered; });
@@ -323,6 +333,7 @@ const ScrollStack = ({
     >
       <div ref={innerRef} className="scroll-stack__inner">
         {items.map((child, index) => {
+          const pin = `calc(${toLength(stackPosition)} + ${index * itemStackDistance}px)`;
           const gap = itemDistance - (items.length - index) * itemStackDistance;
           return (
             <Fragment key={isValidElement(child) ? (child.key ?? index) : index}>
@@ -333,7 +344,7 @@ const ScrollStack = ({
                 data-stack-slot=""
                 className="scroll-stack__slot"
                 style={{
-                  top: `calc(${toLength(stackPosition)} + ${index * itemStackDistance}px)`,
+                  top: fitViewport ? `min(${pin}, var(--stack-limit, 100vh))` : pin,
                   marginBottom: (items.length - 1 - index) * itemStackDistance,
                   zIndex: index + 1
                 }}

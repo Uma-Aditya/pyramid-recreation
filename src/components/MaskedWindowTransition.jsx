@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
+import { PyramidLogo } from './PyramidLogo';
 import { prefersReducedMotion } from '../lib/motion';
 
 const ROUTE_PRELOADERS = {
@@ -12,7 +13,6 @@ const ROUTE_PRELOADERS = {
 };
 
 const ROUTE_LABELS = {
-  '/': 'Pyramid Innovations',
   '/programs': '240-Hour Programs',
   '/platforms': 'Connected Platforms',
   '/founder': 'Founder & Story',
@@ -77,7 +77,10 @@ export function MaskedWindowTransition({ pageRef }) {
       if (url.origin !== window.location.origin) return;
 
       const current = locationRef.current;
+      const home = url.pathname === '/' && !url.hash;
+      const alreadyHome = home && current.pathname === '/' && !current.hash && url.search === current.search;
       if (
+        !home &&
         url.pathname === current.pathname &&
         url.search === current.search &&
         (url.hash === current.hash || Boolean(url.hash))
@@ -92,15 +95,20 @@ export function MaskedWindowTransition({ pageRef }) {
       }
 
       if (prefersReducedMotion()) {
+        if (alreadyHome) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
         return;
       }
 
+      // Let the nav's own click handler dismiss an open menu.
       e.preventDefault();
-      e.stopPropagation();
+      if (!home) e.stopPropagation();
       isTransitioningRef.current = true;
 
       const label = ROUTE_LABELS[url.pathname] || 'Loading';
-      setOverlayState({ active: true, label });
+      setOverlayState({ active: true, home, label });
 
       const preloadPromise = preloadRoute(url.pathname);
       const isMobile = window.innerWidth < 768;
@@ -115,7 +123,7 @@ export function MaskedWindowTransition({ pageRef }) {
         if (mainEl) gsap.set(mainEl, { clearProps: 'transform' });
         isTransitioningRef.current = false;
         setOverlayState({ active: false, label: '' });
-      }, 2200);
+      }, 3000);
 
       const updateCutout = (l, r, t, b) => {
         const layer = layerRef.current;
@@ -150,13 +158,14 @@ export function MaskedWindowTransition({ pageRef }) {
           if (labelRef.current) {
             tl.fromTo(
               labelRef.current,
-              { opacity: 0, y: 12 },
+              { opacity: 0, y: home ? 0 : 12 },
               { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' },
               0.12
             );
           }
           // Brief shutter close on center slit while swapping route
           tl.to(box, {
+            delay: home ? 0.35 : 0,
             t: 50,
             b: 50,
             duration: 0.16,
@@ -167,7 +176,11 @@ export function MaskedWindowTransition({ pageRef }) {
       });
 
       await preloadPromise;
-      navigate(`${url.pathname}${url.search}${url.hash}`);
+      if (alreadyHome) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        navigate(`${url.pathname}${url.search}${url.hash}`);
+      }
 
       // Phase 2: Blast the masked window open to reveal the incoming page
       requestAnimationFrame(() => {
@@ -231,11 +244,18 @@ export function MaskedWindowTransition({ pageRef }) {
 
   return (
     <div className="masked-transition-root" aria-hidden="true">
+      {overlayState.home && (
+        <div ref={labelRef} className="masked-transition-brand">
+          <PyramidLogo />
+        </div>
+      )}
       <div ref={layerRef} className="masked-transition-layer" />
       <div ref={frameRef} className="masked-transition-frame">
-        <span ref={labelRef} className="masked-transition-label">
-          {overlayState.label}
-        </span>
+        {!overlayState.home && (
+          <span ref={labelRef} className="masked-transition-label">
+            {overlayState.label}
+          </span>
+        )}
       </div>
     </div>
   );

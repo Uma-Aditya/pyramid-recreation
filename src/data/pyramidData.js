@@ -315,6 +315,7 @@ export const SYLLABUS_TRACKS = [
 
 export const FOUNDER_DATA = {
   name: 'Ram S Jeevan',
+  portrait: '/images/founder.jpeg',
   role: 'Founder, Pyramid Innovations · 18 years in education & placements',
   quote:
     'Educational success should be judged by institutional achievements, students’ practical capabilities, and the opportunities they receive—rather than just classrooms, courses, or degrees.',

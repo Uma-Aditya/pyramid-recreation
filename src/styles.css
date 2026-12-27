@@ -15,6 +15,7 @@
   --ink: #17201b;
   --ink-muted: #46534b;
   --apex: #e2b04a;
+  --brick-red: #a33430;
   --terracotta: #c85a32;
   --terracotta-deep: #8c3a1d;
   --hairline-light: rgba(23, 32, 27, 0.14);
@@ -330,6 +331,37 @@ body {
 /* ============================================================
    HOME — A. Hero (100svh, Limestone)
    ============================================================ */
+.home-page {
+  --curve-height: clamp(38px, 6vw, 104px);
+}
+
+.home-page > section {
+  position: relative;
+}
+
+/* The next section rises into the space reserved below the current one. */
+.home-page > section:not(:last-child) {
+  padding-bottom: calc(var(--curve-height) + clamp(32px, 3vw, 56px));
+}
+
+.home-page > .home-hero:first-child {
+  padding-bottom: calc(var(--curve-height) + 12px);
+}
+
+.home-page > section + section {
+  padding-top: clamp(28px, 3vw, 54px);
+}
+
+.section-curve {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: var(--curve-height);
+  pointer-events: none;
+}
+
 .home-hero {
   position: relative;
   min-height: calc(100svh - var(--nav-height));
@@ -358,6 +390,16 @@ body {
 
 .home-hero-title {
   width: 100%;
+}
+
+.hero-period,
+.home-hero-actions .pyr-text-action:hover,
+.home-partners-testimonials-link .home-partners-testimonials-arrow {
+  color: var(--brick-red);
+}
+
+.home-hero-actions .pyr-text-action {
+  border-bottom-color: var(--brick-red);
 }
 
 .home-hero-pyramid {
@@ -424,12 +466,36 @@ body {
   font: 11px/1.25 'Instrument Sans', system-ui, sans-serif;
   padding: 5px clamp(5px, 0.7vw, 10px);
   border-left: 1px solid #b8a682;
-  transition: border-color 220ms ease, background-color 220ms ease;
+  border-radius: 0 6px 6px 0;
+  transition: background-color 240ms ease, box-shadow 240ms ease, color 180ms ease, border-color 240ms ease;
 }
 
 .pyr-stage-lab.now {
-  border-color: #a67018;
-  background: #f7f5ee;
+  color: #fffdf7;
+  border-color: var(--apex);
+  box-shadow: inset 3px 0 var(--apex), 0 6px 14px -8px rgb(19 36 25 / 40%);
+  background: var(--pine);
+}
+
+.pyr-stage-arrows g.now {
+  color: var(--pine);
+  stroke-width: 1.6;
+}
+
+.pyr-stage-lab small, .pyr-stage-lab b i {
+  transition: color 180ms ease;
+}
+
+.pyr-stage-lab.now small {
+  color: var(--sand);
+}
+
+@media (min-width: 768px) {
+  .pyr-stage-lab { padding-block: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyr-stage-lab, .pyr-stage-lab small, .pyr-stage-lab b i { transition: none; }
 }
 
 .pyr-stage-lab b {
@@ -444,6 +510,10 @@ body {
 .pyr-stage-lab b i {
   font-style: normal;
   color: #785019;
+}
+
+.pyr-stage-lab.now b i {
+  color: #ffcf72;
 }
 
 .pyr-stage-lab small {
@@ -526,6 +596,7 @@ body {
 .audit-link.pyr-btn-apex {
   background: var(--apex);
   --audit-fill: #ce9631;
+  padding-inline: 24px;
 }
 
 .audit-link::before {
@@ -576,19 +647,6 @@ body {
     transition-duration: 100ms;
   }
 
-  .home-hero-actions .audit-link path {
-    stroke-dasharray: 32;
-    animation: audit-arrow 650ms 500ms cubic-bezier(.22, 1, .36, 1) backwards;
-  }
-
-  .is-hero-waiting .audit-link path {
-    animation-play-state: paused;
-  }
-
-  @keyframes audit-arrow {
-    from { stroke-dashoffset: 32; }
-    to { stroke-dashoffset: 0; }
-  }
 }
 
 .home-hero-actions {
@@ -1503,8 +1561,10 @@ body {
 }
 
 .home-founder-portrait {
-  width: 96px;
-  height: 96px;
+  width: 148px;
+  height: 148px;
+  object-fit: cover;
+  object-position: center top;
   border-radius: 50%;
   outline: 1px solid #b5ae92;
   outline-offset: 4px;
@@ -1545,8 +1605,9 @@ body {
   }
 
   .home-founder-portrait {
-    width: 72px;
-    height: 72px;
+    width: clamp(76px, 23vw, 108px);
+    height: auto;
+    aspect-ratio: 1;
   }
 }
 
@@ -1560,18 +1621,7 @@ body {
   padding-bottom: clamp(4rem, 8vw, 7rem);
 }
 
-.home-audit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
 
-.home-audit h2 {
-  max-width: 19ch;
-  text-wrap: balance;
-}
 
 /* ============================================================
    SUBPAGES — Programs / Platforms / Founder / Contact
@@ -2850,10 +2900,30 @@ body {
   pointer-events: all;
 }
 
+.masked-transition-brand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  background: var(--sand);
+}
+
+.masked-transition-brand svg {
+  display: block;
+  width: min(42vw, 48vh, 420px);
+  height: auto;
+}
+
+@media (max-width: 767px) {
+  .masked-transition-brand svg { width: min(62vw, 54vh); }
+}
+
 .masked-transition-layer {
   position: absolute;
   inset: 0;
   background: var(--pine-deep);
+  clip-path: inset(50%);
   will-change: clip-path;
 }
 
@@ -2929,12 +2999,17 @@ body {
 
 .founder-portrait-compact {
   width: 100%;
-  max-height: min(480px, calc(100svh - var(--nav-height, 104px) - 4rem));
+  height: auto;
+  max-height: 590px;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  object-position: center 20%;
-  border-radius: var(--radius-sharp);
+  object-position: center 6%;
+  border-radius: 12px;
   display: block;
+}
+
+@media (max-width: 1023px) {
+  .founder-portrait-compact { max-height: 420px; }
 }
 
 .founder-text-col {
@@ -3318,6 +3393,10 @@ body {
 
 .pyr-section:is(.home-founder, .home-partners) {
   padding-block: clamp(52px, 6vw, 96px);
+}
+
+.pyr-section.home-founder {
+  padding-bottom: clamp(100px, 12vw, 172px);
 }
 
 /* ============================================================

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import CardNav from './CardNav';
 import { PyramidLogo } from './PyramidLogo';
 
@@ -23,7 +23,7 @@ const items = [
   {
     label: 'Resources',
     links: [
-      { label: 'Founder · Ram S Jeevan', href: '/founder' },
+      { label: 'Institutions', href: '/testimonials#institutions' },
       { label: 'Testimonials', href: '/testimonials' },
       { label: 'Home', href: '/' },
     ],
@@ -158,7 +158,6 @@ export function RogoNavbar({ navLogoRef, introActive }) {
           speed={1.25}
           stagger={0.14}
           intro={!introActive}
-          secondary={<NavLink to="/founder">Founder</NavLink>}
         />
       </header>
     </div>

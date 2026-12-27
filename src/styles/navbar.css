@@ -195,7 +195,7 @@
   height: auto;
 }
 
-.card-nav__start, .card-nav__end, .card-nav__shortcuts {
+.card-nav__start, .card-nav__end {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -203,20 +203,6 @@
 
 .card-nav__end {
   justify-self: end;
-}
-
-.card-nav__shortcuts a {
-  padding: 10px 12px;
-  border-radius: 10px;
-  color: var(--green-deep);
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color .2s;
-}
-
-.card-nav__shortcuts a[aria-current],
-.card-nav__shortcuts a:hover {
-  background: var(--cn-hover);
 }
 
 .rogo-header .card-nav__cta {
@@ -283,8 +269,7 @@
 }
 
 @media (max-width: 767px) {
-  .rogo-header .card-nav__logo,
-  .rogo-header .card-nav__shortcuts {
+  .rogo-header .card-nav__logo {
     display: none;
   }
 

@@ -10,10 +10,11 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const FOUNDER_CAROUSEL_ITEMS = [
   {
-    src: '/images/placement-mentorship.jpg',
-    alt: 'Founder Ram S Jeevan mentoring engineering students during a campus session',
-    title: 'Founder-Led Campus Mentorship',
-    caption: 'Direct guidance with engineering cohorts across partner institutions.',
+    src: FOUNDER_DATA.portrait,
+    alt: FOUNDER_DATA.name,
+    position: 'center 4%',
+    title: FOUNDER_DATA.name,
+    caption: FOUNDER_DATA.role,
   },
   {
     src: '/images/campus-collab.jpg',
@@ -102,10 +103,10 @@ export function AboutPage() {
         <div className="pyr-shell founder-story-grid">
           <div className="founder-photo-col">
             <img
-              src="/images/placement-mentorship.jpg"
-              alt="Ram S Jeevan mentoring engineering graduates"
-              width="600"
-              height="660"
+              src={FOUNDER_DATA.portrait}
+              alt={FOUNDER_DATA.name}
+              width="756"
+              height="1448"
               fetchPriority="high"
               className="founder-portrait-compact founder-portrait-anim"
             />
@@ -136,7 +137,7 @@ export function AboutPage() {
             </blockquote>
 
             <div className="founder-story-item founder-cta-row">
-              <Link to="/contact" className="pyr-btn pyr-btn-primary">
+              <Link to="/contact" className="pyr-btn pyr-btn-primary audit-link">
                 Book an institutional audit
               </Link>
             </div>

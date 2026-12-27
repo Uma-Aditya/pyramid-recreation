@@ -616,7 +616,7 @@ export function TestimonialsPage() {
         <div className="pyr-shell">
           <h2>Ready to build your campus outcome story?</h2>
           <div className="pyr-btn-group">
-            <Link to="/contact" className="pyr-btn pyr-btn-apex">
+            <Link to="/contact" className="pyr-btn pyr-btn-apex audit-link">
               Book an institutional audit
             </Link>
             <Link to="/programs" className="pyr-btn pyr-btn-outline-light">

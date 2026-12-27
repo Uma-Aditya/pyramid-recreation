@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { SideScrollbar } from './components/SideScrollbar';
 import { Preloader } from './components/Preloader';
 import { RogoNavbar } from './components/RogoNavbar';
+import { SectionCurve } from './components/SectionCurve';
 import { Footer } from './components/Footer';
 import { MaskedWindowTransition } from './components/MaskedWindowTransition';
 
@@ -102,16 +103,7 @@ function AppShell() {
 
           {/* N-shape arch cap at the footer seam (flattens to straight line on scroll) */}
           <div className="pyr-footer-arch-wrap" aria-hidden="true">
-            <svg
-              viewBox="0 0 1440 120"
-              preserveAspectRatio="none"
-              className="pyr-footer-arch-svg"
-            >
-              <path
-                d="M 0,120 Q 720,-120 1440,120 Z"
-                fill="var(--pine-deep)"
-              />
-            </svg>
+            <SectionCurve footer bellShape={location.pathname === '/'} fill="var(--pine-deep)" />
           </div>
         </div>
 

@@ -159,7 +159,7 @@ export function Footer({ introActive = false }) {
                 placement transformation for colleges and universities.
               </p>
               <div style={{ marginTop: '1rem' }}>
-                <Link to="/contact" className="pyr-btn pyr-btn-apex">
+                <Link to="/contact" className="pyr-btn pyr-btn-apex audit-link">
                   Book an institutional audit
                 </Link>
               </div>

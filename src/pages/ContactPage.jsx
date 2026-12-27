@@ -169,7 +169,7 @@ export function ContactPage() {
               </div>
             )}
 
-            <button type="submit" className="pyr-btn pyr-btn-primary">
+            <button type="submit" className="pyr-btn pyr-btn-primary audit-link">
               Book an institutional audit
             </button>
           </form>
