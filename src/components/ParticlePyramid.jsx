@@ -4,7 +4,7 @@ import { prefersReducedMotion } from '../lib/motion';
 
 const VERTEX_SHADER = `
   attribute float lvl, size, seed, band, free;
-  uniform float uAct;
+  uniform float uAct, uPreview;
   uniform vec3 cAct;
   uniform float uP, uTime, uTapT, uAspect, uScale;
   uniform vec2 uMouse, uTap;
@@ -14,6 +14,10 @@ const VERTEX_SHADER = `
 
   void main() {
     float a = smoothstep(0., 1., clamp((uP * 1.18 - lvl - seed * .06) / .12, 0., 1.));
+    // Keep the edges in place while the faces build on scroll.
+    float edge = step(2.5, free) * uPreview;
+    float visibility = max(a, edge * .68);
+    a = max(a, edge);
     vec3 p = position;
     p.xz *= 1. + (1. - a) * (.5 + seed);      /* gathers inward */
     p.y -= (1. - a) * (.5 + seed * .6);       /* rises from below */
@@ -69,7 +73,7 @@ const VERTEX_SHADER = `
     }
     vC *= .88 + .24 * fract(seed * 7.31);     /* slight variation inside a layer */
     vC = mix(vC, vec3(.95, .66, .14), max(f, ring)); /* hover and tap */
-    vA = a * (.65 + .3 * seed);
+    vA = visibility * (.65 + .3 * seed);
   }
 `;
 
@@ -217,7 +221,7 @@ export function ParticlePyramid({ className = '' }) {
               lo + ((hi - lo) * (p[1] + (q[1] - p[1]) * t - dy - lo * H)) / ((hi - lo) * H)
             );
             const j3 = () => (Math.random() - 0.5) * 0.01;
-            free.push(0);
+            free.push(3); // Outline particle
             band.push(b);
             pos.push(
               p[0] + (q[0] - p[0]) * t + j3(),
@@ -248,6 +252,7 @@ export function ParticlePyramid({ className = '' }) {
       uTapT: { value: 9 },
       uAspect: { value: 1 },
       uScale: { value: 1 },
+      uPreview: { value: 0 },
       uAct: { value: 0 },
       cAct: { value: new THREE.Color('#c58a14') },
       cLow: { value: new THREE.Color('#254333') },
@@ -323,7 +328,7 @@ export function ParticlePyramid({ className = '' }) {
       guide.style.opacity = String(Math.max(...labels.map(({ visibility }) => visibility)) * 0.35);
 
       labels.forEach((label, index) => {
-        const visible = index <= activeStage ? 1 : 0;
+        const visible = index <= activeStage ? 1 : U.uPreview.value * 0.78;
         label.visibility = calm
           ? visible
           : THREE.MathUtils.lerp(label.visibility, visible, 1 - Math.exp(-dt * 8));
@@ -413,11 +418,12 @@ export function ParticlePyramid({ className = '' }) {
       const dt = Math.min(clock.getDelta(), 0.05);
       const stickyTop = parseFloat(getComputedStyle(wrap).top) || 0;
       const trackRect = track.getBoundingClientRect();
+      U.uPreview.value = phone.matches ? 0 : 1;
       const scrollRange = phone.matches
         ? Math.max(240, trackRect.top + window.scrollY - stickyTop)
         : Math.max(1, track.offsetHeight - wrap.offsetHeight);
-      // On phones the canvas sits below the copy. Build as it enters the screen.
-      const advance = phone.matches
+      // On tablets the canvas enters below the copy, so use its local position.
+      const advance = phone.matches || window.innerWidth >= 1024
         ? window.scrollY
         : window.scrollY > 0 ? Math.max(0, stickyTop + 24 - trackRect.top) : 0;
       const showHint = phone.matches && !calm && advance < 8;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { PARTNER_INSTITUTIONS, RECRUITER_PARTNERS } from '../data/pyramidData';
 import { BlurText } from '../components/reactbits/BlurText';
 import { TypingHeadline } from '../components/reactbits/TypingHeadline';
@@ -252,7 +252,16 @@ export function TestimonialsPage() {
 
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
   const [activeFilter, setActiveFilter] = useState('all');
-  const [viewMode, setViewMode] = useState('stack');
+  const { hash } = useLocation();
+  const [viewMode, setViewMode] = useState(hash === '#institutions' ? 'grid' : 'stack');
+
+  // The route can finish loading after the app's initial anchor lookup.
+  useEffect(() => {
+    if (hash !== '#institutions') return;
+    setViewMode('grid');
+    const frame = requestAnimationFrame(() => document.getElementById('institutions')?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
   const [deckIndex, setDeckIndex] = useState(0);
   const [deckDirection, setDeckDirection] = useState(1);
 
@@ -490,7 +499,7 @@ export function TestimonialsPage() {
       {/* C. FILTERABLE PARTNER OUTCOMES — Grid & Stream Views */}
       <section className="pyr-section pyr-sand testimonials-voices-section" aria-labelledby="partner-outcomes-title">
         <div className="pyr-shell">
-          <div className="partner-deck-heading" data-anim="lead">
+          <div id="institutions" className="partner-deck-heading">
             <h2 id="partner-outcomes-title">What changed on campus.</h2>
           </div>
           <div className="partner-deck-toolbar">

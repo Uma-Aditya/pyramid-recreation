@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ColorSweepSection } from '../components/ColorSweepSection';
-import { CloudMistTransition } from '../components/CloudMistTransition';
+import { OfferingArt } from '../components/OfferingArt';
 import { ParticlePyramid } from '../components/ParticlePyramid';
 import {
   FOUNDER_DATA,
@@ -17,6 +16,18 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function ActionLink({ variant, to, children }) {
+  return (
+    <Link to={to} className={`pyr-btn pyr-btn-${variant} audit-link`}>
+      {children}
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+        strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 10h14m-6-6 6 6-6 6" />
+      </svg>
+    </Link>
+  );
+}
+
 export function HomePage({ introPhase = 'done' }) {
   useDocumentMeta(
     'Pyramid Innovations | Built Course by Course for Institutional Outcomes',
@@ -24,13 +35,6 @@ export function HomePage({ introPhase = 'done' }) {
   );
 
   const rootRef = useRef(null);
-  const heroMediaRef = useRef(null);
-  const buildRef = useRef(null);
-  const buildBlobRef = useRef(null);
-  const buildLeftRef = useRef(null);
-  const pyramidStageRef = useRef(null);
-  const stoneRefs = useRef([]);
-  const buildTriggerRef = useRef(null);
   const heroRevealRanRef = useRef(false);
   const heroRevealCtxRef = useRef(null);
   const partnerSectionRef = useRef(null);
@@ -48,8 +52,7 @@ export function HomePage({ introPhase = 'done' }) {
   const hoverIntentTimerRef = useRef(null);
   const popoutRafRef = useRef(null);
   const scrollSpeedRef = useRef(36);
-  const [activeOffering, setActiveOffering] = useState(0);
-  const [partnersPaused, setPartnersPaused] = useState(false);
+  const [partnersPaused, setPartnersPaused] = useState(prefersReducedMotion);
   // Desktop pop-out card state: { tileKey, inst, startRect, targetRect, open, partedMap }
   const [popout, setPopout] = useState(null);
   // Mobile tap-to-expand card state (renders cleanly below the college ribbon)
@@ -436,137 +439,22 @@ export function HomePage({ introPhase = 'done' }) {
   const ribbonPaused = partnersPaused || Boolean(popout) || Boolean(mobilePartner);
   const isParted = Boolean(popout && popout.open);
 
-  // Hero photo inset-to-full-bleed + The Build stepped pyramid scroll
   useEffect(() => {
     if (prefersReducedMotion()) return;
-
-    const mm = gsap.matchMedia();
-
     const ctx = gsap.context(() => {
-      if (heroMediaRef.current) {
-        gsap.fromTo(
-          heroMediaRef.current,
-          { clipPath: 'inset(0 5% 0 5%)' },
-          {
-            clipPath: 'inset(0 0% 0 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroMediaRef.current,
-              start: 'top 85%',
-              end: 'top 25%',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      }
-
-      mm.add('(min-width: 1024px)', () => {
-        const stones = stoneRefs.current.filter(Boolean);
-        if (!buildRef.current || stones.length === 0) return;
-
-        stones.forEach((el, i) => {
-          gsap.set(el, { y: i === 0 ? 0 : 20, opacity: i === 0 ? 1 : 0.28 });
-        });
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: buildRef.current,
-            start: 'top top',
-            end: `+=${stones.length * 420}`,
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const idx = Math.min(
-                stones.length - 1,
-                Math.floor(self.progress * stones.length)
-              );
-              setActiveOffering(idx);
-            },
-          },
-        });
-
-        buildTriggerRef.current = tl.scrollTrigger;
-
-        for (let i = 1; i < stones.length; i++) {
-          tl.to(
-            stones[i],
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.8,
-              ease: 'power2.out',
-            },
-            i - 0.6
-          );
-        }
-
-        // Scroll-driven organic morphing blob behind the Build section
-        if (buildBlobRef.current) {
-          tl.to(
-            buildBlobRef.current,
-            {
-              xPercent: 18,
-              yPercent: -12,
-              rotation: 135,
-              scale: 1.28,
-              borderRadius: '62% 38% 46% 54% / 41% 59% 41% 59%',
-              ease: 'none',
-              duration: stones.length,
-            },
-            0
-          );
-        }
-
-        // Recalculate downstream ScrollTriggers after the pin spacer is added
-        requestAnimationFrame(() => ScrollTrigger.refresh());
+      const reveal = gsap.timeline({
+        scrollTrigger: { trigger: '.home-proof-metrics', start: 'top 84%', once: true },
+        defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
       });
-
-      gsap.utils.toArray('.home-proof-metric').forEach((metric, index) => {
-        const reveal = gsap.timeline({
-          delay: (index % 2) * 0.12,
-          scrollTrigger: {
-            trigger: metric,
-            start: 'top 87%',
-            once: true,
-          },
-        });
-
-        reveal.from(metric, {
-          y: 24,
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        });
-        reveal.from(metric.querySelector('.home-proof-figure'), {
-          y: 20,
-          clipPath: 'inset(100% 0 0 0)',
-          duration: 0.72,
-          ease: 'power4.out',
-          clearProps: 'transform,clipPath',
-        }, 0.08);
-      });
+      reveal
+        .from('.proof-rule', { scaleX: 0, duration: 0.75, stagger: 0.09 })
+        .from('.proof-value', { yPercent: 105, duration: 0.85, stagger: 0.09 }, 0.08)
+        .from('.proof-label', { y: 8, opacity: 0, duration: 0.5, stagger: 0.09 }, 0.3);
 
       // Scroll-triggered editorial reveals across Home sections
       const cleanupSections = initSectionAnimations(rootRef.current);
 
-      gsap.from('.home-closing-step-1', {
-        y: 36,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.home-closing',
-          start: 'top 82%',
-          once: true,
-        },
-      });
-
-      gsap.from('.home-closing-step-2', {
+      gsap.from('.home-audit', {
         y: 28,
         opacity: 0,
         duration: 0.7,
@@ -584,61 +472,12 @@ export function HomePage({ introPhase = 'done' }) {
     }, rootRef);
 
     return () => {
-      mm.revert();
       ctx.revert();
     };
   }, []);
 
-  // Animate Build text + blob state when active offering changes during scroll
-  useEffect(() => {
-    if (prefersReducedMotion() || !buildLeftRef.current) return;
-    gsap.fromTo(
-      buildLeftRef.current.querySelectorAll('.build-anim-text'),
-      { y: 16, opacity: 0, filter: 'blur(6px)' },
-      {
-        y: 0,
-        opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.45,
-        stagger: 0.06,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,filter',
-      }
-    );
-  }, [activeOffering]);
-
-  const selectStone = (idx) => {
-    setActiveOffering(idx);
-    const st = buildTriggerRef.current;
-    if (st && window.innerWidth >= 1024) {
-      const targetY = st.start + ((idx + 0.15) / OFFERINGS.length) * (st.end - st.start);
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-    }
-  };
-
-  const handlePyramidPointerMove = (e) => {
-    if (prefersReducedMotion() || window.innerWidth < 1024) return;
-    const stage = pyramidStageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    stage.style.setProperty('--pyr-rx', `${(9 - ny * 10).toFixed(2)}deg`);
-    stage.style.setProperty('--pyr-ry', `${(-10 + nx * 14).toFixed(2)}deg`);
-  };
-
-  const handlePyramidPointerLeave = () => {
-    const stage = pyramidStageRef.current;
-    if (!stage) return;
-    stage.style.setProperty('--pyr-rx', '9deg');
-    stage.style.setProperty('--pyr-ry', '-10deg');
-  };
-
-  const currentOffering = OFFERINGS[activeOffering] || OFFERINGS[0];
-
   return (
     <div ref={rootRef}>
-      {/* A. HERO */}
       <section className={`home-hero pyr-light ${introPhase === 'playing' ? 'is-hero-waiting' : ''}`}>
         <div className="pyr-shell pyr-grid home-hero-shell">
           <div className="home-hero-left">
@@ -655,15 +494,12 @@ export function HomePage({ introPhase = 'done' }) {
             </h1>
 
             <p className="home-hero-promise home-hero-item">
-              We partner with colleges and universities to align admissions, campus readiness,
-              and recruiter outcomes.
+              We work with colleges to prepare students for campus hiring through 240 hours of coding practice, projects and mock interviews.
             </p>
 
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
-                <Link to="/contact" className="pyr-btn pyr-btn-primary">
-                  Book an institutional audit
-                </Link>
+                <ActionLink variant="primary" to="/contact">Book an institutional audit</ActionLink>
                 <Link to="/programs" className="pyr-text-action">
                   See the programs
                 </Link>
@@ -675,422 +511,351 @@ export function HomePage({ introPhase = 'done' }) {
             <ParticlePyramid />
           </div>
         </div>
+      </section>
 
-        <div className="home-hero-media-wrap">
-          <div ref={heroMediaRef} className="home-hero-media">
-            <img
-              src="/images/architecture-campus.jpg"
-              alt="University campus courtyard in warm daylight"
-              width="1440"
-              height="900"
-              fetchPriority="high"
-            />
-          </div>
+      <section className="home-services" aria-labelledby="services-title">
+        <div className="pyr-shell">
+          <h2 id="services-title">Our services</h2>
+          <ol className="service-list">
+            {OFFERINGS.map(({ num, name, studentsGet, collegeGets }) => (
+              <li key={num} className="service-row">
+                <div className="service-heading">
+                  <span aria-hidden="true">{num}</span>
+                  <h3>{name}</h3>
+                </div>
+                <OfferingArt number={num} />
+                <dl>
+                  <div><dt>For students</dt><dd>{studentsGet}</dd></div>
+                  <div><dt>For colleges</dt><dd>{collegeGets}</dd></div>
+                </dl>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* B. THE BUILD (Stepped Pyramid Base -> Apex) */}
-      <section ref={buildRef} className="home-build">
-        <div
-          ref={buildBlobRef}
-          aria-hidden="true"
-          className={`build-morph-blob is-tier-${activeOffering + 1}`}
-        />
-        <div className="pyr-shell pyr-grid home-build-grid">
-          <div ref={buildLeftRef} className="home-build-left">
-            <h2 className="build-anim-text">{currentOffering.name}</h2>
-            <div className="home-build-step-num build-anim-text" style={{ marginTop: '0.5rem' }}>
-              Built course by course · {currentOffering.num} / 0{OFFERINGS.length}
-            </div>
-            <div className="home-build-copy">
-              <div className="home-build-detail build-anim-text">
-                <h3>What students get</h3>
-                <p>{currentOffering.studentsGet}</p>
-              </div>
-              <div className="home-build-detail build-anim-text">
-                <h3>What the college gets</h3>
-                <p>{currentOffering.collegeGets}</p>
-              </div>
-            </div>
+      <section className="home-proof" aria-labelledby="home-proof-title">
+        <div className="pyr-shell">
+          <div className="home-section-heading">
+            <h2 id="home-proof-title">Training and placement outcomes</h2>
+            <ActionLink variant="cream" to="/testimonials">See testimonials</ActionLink>
           </div>
+          <dl className="home-proof-metrics">
+            {PROOF_OUTCOMES.map(({ figure, label }) => (
+              <div key={label} className="home-proof-metric">
+                <dt className="proof-label">{label}</dt>
+                <dd>
+                  <span className="proof-rule" aria-hidden="true" />
+                  <span className="proof-value">{figure.slice(0, -1)}<span>+</span></span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
+      <section ref={partnerSectionRef} className="pyr-section pyr-light home-partners">
+        <div className="pyr-shell home-section-heading">
+          <div className="home-partners-head">
+            <h2>Colleges we work with</h2>
+            <p className="home-partners-lead">
+              Select a college to see the courses we taught and what changed for its students.
+            </p>
+          </div>
+          <ActionLink variant="cream" to="/testimonials#institutions">Institutions we work with</ActionLink>
+        </div>
+
+        <div className={`home-marquee-wrap ${ribbonPaused ? 'is-paused' : ''}`}>
+          {/* Primary infinite scroll bar: All Partner Colleges (dedicated vertical stage
+              so expanded cards never overlap the heading, lead text, or bottom links) */}
           <div
-            ref={pyramidStageRef}
-            className="home-build-right build-pyramid-stage"
-            onPointerMove={handlePyramidPointerMove}
-            onPointerLeave={handlePyramidPointerLeave}
+            ref={collegeViewportRef}
+            className={`home-marquee-viewport home-college-scrollbar ${isParted ? 'is-parted' : ''}`}
+            style={
+              popout && popout.open
+                ? {
+                  '--shift-left': `-${popout.targetRect.shiftLeft}px`,
+                  '--shift-right': `${popout.targetRect.shiftRight}px`,
+                }
+                : undefined
+            }
+            onMouseEnter={() => {
+              collegeHoverRef.current = true;
+            }}
+            onMouseLeave={() => {
+              if (!popoutOpenRef.current) {
+                collegeHoverRef.current = false;
+              }
+            }}
           >
-            <div className="build-pyramid-stack" role="tablist" aria-label="Pyramid Offerings">
-              {OFFERINGS.map((item, idx) => (
-                <button
-                  key={item.num}
-                  ref={(el) => {
-                    stoneRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeOffering === idx}
-                  data-tier={idx + 1}
-                  onClick={() => selectStone(idx)}
-                  className={`build-stone ${activeOffering === idx ? 'is-active' : ''}`}
+            <div className="home-marquee-track-js">
+              {[0, 1].map((groupIdx) => (
+                <div
+                  key={groupIdx}
+                  ref={groupIdx === 0 ? collegeGroupRef : undefined}
+                  className="home-marquee-group"
+                  aria-hidden={groupIdx === 1 ? 'true' : undefined}
                 >
-                  <span className="build-stone-num">{item.num}</span>
-                  <span className="build-stone-label">{item.name}</span>
-                </button>
+                  {PARTNER_INSTITUTIONS.map((inst) => {
+                    const tileKey = `${groupIdx}-${inst.short}`;
+                    const partState = popout && popout.open ? popout.partedMap[tileKey] : null;
+                    const partClass =
+                      partState === 'left'
+                        ? 'is-parted-left'
+                        : partState === 'right'
+                          ? 'is-parted-right'
+                          : partState === 'self'
+                            ? 'is-parted-self'
+                            : '';
+                    return (
+                      <button
+                        key={tileKey}
+                        ref={(el) => {
+                          tileRefs.current[tileKey] = el;
+                        }}
+                        type="button"
+                        tabIndex={groupIdx === 1 ? -1 : undefined}
+                        className={`home-partner-tile ${partClass} ${mobilePartner?.short === inst.short ? 'is-active' : ''
+                          }`}
+                        aria-expanded={
+                          (popout?.tileKey === tileKey && popout.open) ||
+                          mobilePartner?.short === inst.short
+                        }
+                        onMouseEnter={(e) => handleTileEnter(inst, tileKey, e)}
+                        onMouseLeave={() => handleTileLeave(tileKey)}
+                        onClick={(e) => handleTileClick(inst, tileKey, e)}
+                        onFocus={(e) => handleTileFocus(inst, tileKey, e)}
+                        onBlur={() => handleTileBlur(tileKey)}
+                      >
+                        <span
+                          className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
+                          aria-hidden={inst.logo ? undefined : 'true'}
+                        >
+                          {inst.logo ? (
+                            <img
+                              src={inst.logo}
+                              alt={`${inst.name} logo`}
+                              className="home-partner-logo-img"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            inst.short
+                          )}
+                        </span>
+                        <div className="home-partner-meta">
+                          <span className="home-partner-name">{inst.name}</span>
+                          <small className="home-partner-city">{inst.city}</small>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* C. OUTCOMES TRANSITION */}
-      <ColorSweepSection />
-
-      <section className="home-proof" aria-labelledby="home-proof-title">
-        <div className="pyr-shell pyr-grid">
-          <div className="home-proof-head" data-anim="lead">
-            <h2 id="home-proof-title">Verified institutional scale.</h2>
-            <p className="home-proof-sub">
-              Measured across partner campuses, live hiring drives, and hands-on cohorts.
-            </p>
-          </div>
-          <ul className="home-proof-metrics">
-            {PROOF_OUTCOMES.map(({ figure, label }) => (
-              <li key={label} className="home-proof-metric">
-                <span className="home-proof-fold" aria-hidden="true">
-                  <span className="home-proof-fold-paper" />
-                </span>
-                <h3>
-                  <span className="home-proof-figure">{figure}</span>{' '}
-                  <span>{label}</span>
-                </h3>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* D2 -> E: Scroll-driven WebGL Cloud Mist Transition */}
-      <CloudMistTransition
-        secondId="founder"
-        firstSection={
-          <section ref={partnerSectionRef} className="pyr-section pyr-light home-partners">
-            <div className="pyr-shell pyr-grid">
-              <div className="home-partners-head" data-anim="lead">
-                <h2>Partnering with institutions to achieve better outcomes.</h2>
-                <p className="home-partners-lead">
-                  We work with educational institutions to strengthen student capabilities, improve
-                  placement readiness, modernise education processes and support institutional growth.
-                </p>
-              </div>
-              <div className="home-partners-ctrl" data-anim="lead">
+          {/* Mobile tap-to-expand detail panel (renders cleanly below college ribbon) */}
+          {mobilePartner && (
+            <div className="pyr-shell partner-mobile-panel-wrap">
+              <div className="partner-mobile-panel" role="region" aria-label={mobilePartner.name}>
                 <button
                   type="button"
-                  aria-pressed={partnersPaused}
-                  onClick={() => setPartnersPaused((p) => !p)}
-                  className="pyr-btn pyr-btn-outline home-partners-pause-btn"
+                  className="partner-popout-close"
+                  aria-label="Close institution details"
+                  onClick={() => setMobilePartner(null)}
                 >
-                  {partnersPaused ? 'Resume stream' : 'Pause stream'}
+                  ×
                 </button>
-              </div>
-            </div>
-
-            <div className={`home-marquee-wrap ${ribbonPaused ? 'is-paused' : ''}`}>
-              {/* Primary infinite scroll bar: All Partner Colleges (dedicated vertical stage
-                  so expanded cards never overlap the heading, lead text, or bottom links) */}
-              <div
-                ref={collegeViewportRef}
-                className={`home-marquee-viewport home-college-scrollbar ${isParted ? 'is-parted' : ''}`}
-                style={
-                  popout && popout.open
-                    ? {
-                      '--shift-left': `-${popout.targetRect.shiftLeft}px`,
-                      '--shift-right': `${popout.targetRect.shiftRight}px`,
-                    }
-                    : undefined
-                }
-                onMouseEnter={() => {
-                  collegeHoverRef.current = true;
-                }}
-                onMouseLeave={() => {
-                  if (!popoutOpenRef.current) {
-                    collegeHoverRef.current = false;
-                  }
-                }}
-              >
-                <div className="home-marquee-track-js">
-                  {[0, 1].map((groupIdx) => (
-                    <div
-                      key={groupIdx}
-                      ref={groupIdx === 0 ? collegeGroupRef : undefined}
-                      className="home-marquee-group"
-                      aria-hidden={groupIdx === 1 ? 'true' : undefined}
-                    >
-                      {PARTNER_INSTITUTIONS.map((inst) => {
-                        const tileKey = `${groupIdx}-${inst.short}`;
-                        const partState = popout && popout.open ? popout.partedMap[tileKey] : null;
-                        const partClass =
-                          partState === 'left'
-                            ? 'is-parted-left'
-                            : partState === 'right'
-                              ? 'is-parted-right'
-                              : partState === 'self'
-                                ? 'is-parted-self'
-                                : '';
-                        return (
-                          <button
-                            key={tileKey}
-                            ref={(el) => {
-                              tileRefs.current[tileKey] = el;
-                            }}
-                            type="button"
-                            tabIndex={groupIdx === 1 ? -1 : undefined}
-                            className={`home-partner-tile ${partClass} ${mobilePartner?.short === inst.short ? 'is-active' : ''
-                              }`}
-                            aria-expanded={
-                              (popout?.tileKey === tileKey && popout.open) ||
-                              mobilePartner?.short === inst.short
-                            }
-                            onMouseEnter={(e) => handleTileEnter(inst, tileKey, e)}
-                            onMouseLeave={() => handleTileLeave(tileKey)}
-                            onClick={(e) => handleTileClick(inst, tileKey, e)}
-                            onFocus={(e) => handleTileFocus(inst, tileKey, e)}
-                            onBlur={() => handleTileBlur(tileKey)}
-                          >
-                            <span
-                              className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
-                              aria-hidden={inst.logo ? undefined : 'true'}
-                            >
-                              {inst.logo ? (
-                                <img
-                                  src={inst.logo}
-                                  alt={`${inst.name} logo`}
-                                  className="home-partner-logo-img"
-                                  loading="lazy"
-                                  decoding="async"
-                                />
-                              ) : (
-                                inst.short
-                              )}
-                            </span>
-                            <div className="home-partner-meta">
-                              <span className="home-partner-name">{inst.name}</span>
-                              <small className="home-partner-city">{inst.city}</small>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mobile tap-to-expand detail panel (renders cleanly below college ribbon) */}
-              {mobilePartner && (
-                <div className="pyr-shell partner-mobile-panel-wrap">
-                  <div className="partner-mobile-panel" role="region" aria-label={mobilePartner.name}>
-                    <button
-                      type="button"
-                      className="partner-popout-close"
-                      aria-label="Close institution details"
-                      onClick={() => setMobilePartner(null)}
-                    >
-                      ×
-                    </button>
-                    <div className="partner-popout-head">
-                      <span
-                        className={`partner-card-logo ${mobilePartner.logo ? 'has-image' : 'is-filled'}`}
-                        aria-hidden={mobilePartner.logo ? undefined : 'true'}
-                      >
-                        {mobilePartner.logo ? (
-                          <img
-                            src={mobilePartner.logo}
-                            alt={`${mobilePartner.name} logo`}
-                            className="home-partner-logo-img"
-                            decoding="async"
-                          />
-                        ) : (
-                          mobilePartner.short
-                        )}
-                      </span>
-                      <div className="partner-popout-heading">
-                        <h3 className="partner-popout-name">{mobilePartner.name}</h3>
-                        <span className="partner-card-city">{mobilePartner.city}</span>
-                      </div>
-                    </div>
-                    <div className="partner-popout-body">
-                      <div className="partner-card-block">
-                        <span className="partner-card-label">Courses Taught</span>
-                        <ul className="partner-card-courses" role="list">
-                          {mobilePartner.courses.map((course) => (
-                            <li key={course}>{course}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="partner-card-block">
-                        <span className="partner-card-label">Partnership Impact</span>
-                        <p className="partner-card-desc">{mobilePartner.improvement}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Secondary running ribbon: Recruiter Partners */}
-              <div className="home-marquee-viewport home-marquee-secondary">
-                <div className="home-marquee-track is-reverse">
-                  <div className="home-marquee-group">
-                    {RECRUITER_PARTNERS.map((recruiter) => (
-                      <div key={recruiter.name} className="home-recruiter-tile">
-                        <span className="home-recruiter-logo">
-                          <img
-                            src={recruiter.logo}
-                            alt={`${recruiter.name} logo`}
-                            className="home-recruiter-logo-img"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </span>
-                        <span className="home-recruiter-name">{recruiter.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="home-marquee-group" aria-hidden="true">
-                    {RECRUITER_PARTNERS.map((recruiter) => (
-                      <div key={`${recruiter.name}-clone`} className="home-recruiter-tile">
-                        <span className="home-recruiter-logo">
-                          <img
-                            src={recruiter.logo}
-                            alt=""
-                            className="home-recruiter-logo-img"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </span>
-                        <span className="home-recruiter-name">{recruiter.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop floating zoom-out card (fixed predefined dimensions, sole focus while
-                all surrounding cards physically slide off-screen) */}
-            {popout && (
-              <div
-                className={`partner-popout-card ${popout.open ? 'is-open' : ''}`}
-                role="region"
-                aria-label={popout.inst.name}
-                style={{
-                  left: `${popout.open ? popout.targetRect.left : popout.startRect.left}px`,
-                  top: `${popout.open ? popout.targetRect.top : popout.startRect.top}px`,
-                  width: `${popout.open ? popout.targetRect.width : popout.startRect.width}px`,
-                  height: `${popout.open ? popout.targetRect.height : popout.startRect.height}px`,
-                }}
-                onMouseEnter={() => {
-                  collegeHoverRef.current = true;
-                  popoutClosingRef.current = false;
-                  cancelPopoutTimers();
-                  setPopout((prev) => (prev ? { ...prev, open: true } : null));
-                }}
-                onMouseLeave={() => schedulePopoutClose(220)}
-              >
                 <div className="partner-popout-head">
                   <span
-                    className={`partner-card-logo ${popout.inst.logo ? 'has-image' : 'is-filled'}`}
-                    aria-hidden={popout.inst.logo ? undefined : 'true'}
+                    className={`partner-card-logo ${mobilePartner.logo ? 'has-image' : 'is-filled'}`}
+                    aria-hidden={mobilePartner.logo ? undefined : 'true'}
                   >
-                    {popout.inst.logo ? (
+                    {mobilePartner.logo ? (
                       <img
-                        src={popout.inst.logo}
-                        alt={`${popout.inst.name} logo`}
+                        src={mobilePartner.logo}
+                        alt={`${mobilePartner.name} logo`}
                         className="home-partner-logo-img"
                         decoding="async"
                       />
                     ) : (
-                      popout.inst.short
+                      mobilePartner.short
                     )}
                   </span>
                   <div className="partner-popout-heading">
-                    <h3 className="partner-popout-name">{popout.inst.name}</h3>
-                    <span className="partner-card-city">{popout.inst.city}</span>
+                    <h3 className="partner-popout-name">{mobilePartner.name}</h3>
+                    <span className="partner-card-city">{mobilePartner.city}</span>
                   </div>
                 </div>
-
                 <div className="partner-popout-body">
                   <div className="partner-card-block">
                     <span className="partner-card-label">Courses Taught</span>
                     <ul className="partner-card-courses" role="list">
-                      {popout.inst.courses.map((course) => (
+                      {mobilePartner.courses.map((course) => (
                         <li key={course}>{course}</li>
                       ))}
                     </ul>
                   </div>
                   <div className="partner-card-block">
                     <span className="partner-card-label">Partnership Impact</span>
-                    <p className="partner-card-desc">{popout.inst.improvement}</p>
+                    <p className="partner-card-desc">{mobilePartner.improvement}</p>
                   </div>
                 </div>
               </div>
-            )}
-
-            <div className="pyr-shell home-partners-footer">
-              <Link to="/testimonials" className="home-partners-testimonials-link">
-                <span>Explore All Testimonials</span>
-                <span className="home-partners-testimonials-arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
             </div>
-          </section>
-        }
-        secondSection={
-          <section className="pyr-section pyr-light home-founder">
-            <div className="pyr-shell pyr-grid">
-              <div className="home-founder-quote-col">
-                <h2>From our founder</h2>
-                <blockquote className="home-founder-quote" style={{ margin: 0 }}>
-                  &ldquo;{FOUNDER_DATA.quote}&rdquo;
-                </blockquote>
-                <div className="home-founder-by">
-                  <strong>{FOUNDER_DATA.name}</strong>
-                  <span>{FOUNDER_DATA.role}</span>
-                </div>
-                <div style={{ marginTop: '1.75rem' }}>
-                  <Link to="/founder" className="pyr-text-action">
-                    Read the company story
-                  </Link>
-                </div>
-              </div>
-              <div className="home-founder-media-col">
-                <img
-                  src="/images/placement-mentorship.jpg"
-                  alt="Mentorship session with engineering students"
-                  width="600"
-                  height="750"
-                  loading="lazy"
-                  className="home-founder-portrait"
-                />
-              </div>
-            </div>
-          </section>
-        }
-      />
+          )}
 
-      {/* G. CLOSING CTA */}
-      <section className="home-closing">
-        <div className="pyr-shell">
-          <div className="home-closing-step-1">
-            <div className="home-closing-step-2">
-              <h2>Start with an institutional audit.</h2>
-              <div className="pyr-btn-group">
-                <Link to="/contact" className="pyr-btn pyr-btn-apex">
-                  Book an institutional audit
-                </Link>
+          {/* Secondary running ribbon: Recruiter Partners */}
+          <div className="home-marquee-viewport home-marquee-secondary">
+            <div className="home-marquee-track is-reverse">
+              <div className="home-marquee-group">
+                {RECRUITER_PARTNERS.map((recruiter) => (
+                  <div key={recruiter.name} className="home-recruiter-tile">
+                    <span className="home-recruiter-logo">
+                      <img
+                        src={recruiter.logo}
+                        alt={`${recruiter.name} logo`}
+                        className="home-recruiter-logo-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="home-recruiter-name">{recruiter.name}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="home-marquee-group" aria-hidden="true">
+                {RECRUITER_PARTNERS.map((recruiter) => (
+                  <div key={`${recruiter.name}-clone`} className="home-recruiter-tile">
+                    <span className="home-recruiter-logo">
+                      <img
+                        src={recruiter.logo}
+                        alt=""
+                        className="home-recruiter-logo-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="home-recruiter-name">{recruiter.name}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Desktop floating zoom-out card (fixed predefined dimensions, sole focus while
+            all surrounding cards physically slide off-screen) */}
+        {popout && (
+          <div
+            className={`partner-popout-card ${popout.open ? 'is-open' : ''}`}
+            role="region"
+            aria-label={popout.inst.name}
+            style={{
+              left: `${popout.open ? popout.targetRect.left : popout.startRect.left}px`,
+              top: `${popout.open ? popout.targetRect.top : popout.startRect.top}px`,
+              width: `${popout.open ? popout.targetRect.width : popout.startRect.width}px`,
+              height: `${popout.open ? popout.targetRect.height : popout.startRect.height}px`,
+            }}
+            onMouseEnter={() => {
+              collegeHoverRef.current = true;
+              popoutClosingRef.current = false;
+              cancelPopoutTimers();
+              setPopout((prev) => (prev ? { ...prev, open: true } : null));
+            }}
+            onMouseLeave={() => schedulePopoutClose(220)}
+          >
+            <div className="partner-popout-head">
+              <span
+                className={`partner-card-logo ${popout.inst.logo ? 'has-image' : 'is-filled'}`}
+                aria-hidden={popout.inst.logo ? undefined : 'true'}
+              >
+                {popout.inst.logo ? (
+                  <img
+                    src={popout.inst.logo}
+                    alt={`${popout.inst.name} logo`}
+                    className="home-partner-logo-img"
+                    decoding="async"
+                  />
+                ) : (
+                  popout.inst.short
+                )}
+              </span>
+              <div className="partner-popout-heading">
+                <h3 className="partner-popout-name">{popout.inst.name}</h3>
+                <span className="partner-card-city">{popout.inst.city}</span>
+              </div>
+            </div>
+
+            <div className="partner-popout-body">
+              <div className="partner-card-block">
+                <span className="partner-card-label">Courses Taught</span>
+                <ul className="partner-card-courses" role="list">
+                  {popout.inst.courses.map((course) => (
+                    <li key={course}>{course}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="partner-card-block">
+                <span className="partner-card-label">Partnership Impact</span>
+                <p className="partner-card-desc">{popout.inst.improvement}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="pyr-shell home-partners-footer">
+          <button
+            type="button"
+            className="partner-motion"
+            aria-label={partnersPaused ? 'Play partner carousel' : 'Pause partner carousel'}
+            onClick={() => setPartnersPaused(p => !p)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d={partnersPaused ? 'M4 2v12l10-6z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
+            </svg>
+          </button>
+          <Link to="/testimonials" className="home-partners-testimonials-link">
+            <span>Explore All Testimonials</span>
+            <span className="home-partners-testimonials-arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section id="founder" className="pyr-section pyr-light home-founder">
+        <div className="pyr-shell founder-note">
+          <h2>From our founder</h2>
+          <div className="home-founder-by">
+            <img
+              src="/images/founder.png"
+              alt={FOUNDER_DATA.name}
+              width="100"
+              height="100"
+              loading="lazy"
+              className="home-founder-portrait"
+            />
+            <div>
+              <strong>{FOUNDER_DATA.name}</strong>
+              <span>{FOUNDER_DATA.role}</span>
+            </div>
+          </div>
+          <blockquote className="home-founder-quote">
+            &ldquo;{FOUNDER_DATA.quote}&rdquo;
+          </blockquote>
+          <Link to="/founder" className="pyr-text-action">
+            Read the company story
+          </Link>
+        </div>
+      </section>
+
+      {/* G. CLOSING CTA */}
+      <section className="home-closing">
+        <div className="pyr-shell home-audit">
+          <h2>How ready are your students for placement season?</h2>
+          <ActionLink variant="apex" to="/contact">Book an institutional audit</ActionLink>
         </div>
       </section>
     </div>

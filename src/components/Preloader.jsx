@@ -359,6 +359,17 @@ export function Preloader({ navLogoRef, pageRef, onRevealStart, onComplete, slow
           revealAt + revealDur * 0.5
         );
 
+        // The phone header has no landing point for the wordmark.
+        if (!targetRect.width) {
+          tl.to(wrapEl, {
+            opacity: 0,
+            scale: 0.96,
+            duration: revealDur * 0.48,
+            ease: 'power2.inOut',
+          }, revealAt);
+          return;
+        }
+
         // Flight: transform-only (x, y, scale, origin top left) with slight upward arc
         const flightProxy = { p: 0 };
         gsap.set(wrapEl, { transformOrigin: 'top left' });
