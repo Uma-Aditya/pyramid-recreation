@@ -1,7 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import './styles/preloader.css';
 import './styles/navbar.css';
 import './styles/outcomes.css';
 import './styles.css';

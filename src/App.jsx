@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { SideScrollbar } from './components/SideScrollbar';
-import { Preloader } from './components/Preloader';
+import { PaperIntro } from './components/PaperIntro';
 import { RogoNavbar } from './components/RogoNavbar';
 import { SectionCurve } from './components/SectionCurve';
 import { Footer } from './components/Footer';
@@ -111,7 +111,7 @@ function AppShell() {
       </div>
 
       {introActive && (
-        <Preloader
+        <PaperIntro
           navLogoRef={navLogoRef}
           pageRef={pageRef}
           slow={slow}
