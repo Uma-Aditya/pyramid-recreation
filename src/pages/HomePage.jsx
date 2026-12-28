@@ -497,7 +497,7 @@ export function HomePage({ introPhase = 'done' }) {
 
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
-                <Link to="/contact" className="pyr-btn pyr-btn-primary audit-link">Book an institutional audit</Link>
+                <ActionLink variant="primary" to="/contact">Book an institutional audit</ActionLink>
                 <TestSample />
               </div>
             </div>

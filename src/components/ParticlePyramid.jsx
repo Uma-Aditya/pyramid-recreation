@@ -510,6 +510,11 @@ export function ParticlePyramid({ className = '' }) {
         aria-hidden="true"
       >
         <div ref={canvasRef} className="particle-pyramid-canvas" />
+        <span className="pyramid-cue">Scroll to explore the five stages
+          <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M8 2v15m-6-6 6 6 6-6" />
+          </svg>
+        </span>
         <svg ref={arrowsRef} className="pyr-stage-arrows" aria-hidden="true" />
         <div ref={labelsRef} className="pyr-stage-rail" />
       </div>

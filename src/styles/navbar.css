@@ -321,8 +321,8 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.desktop-section button[aria-expanded=true],
-.rogo-header .card-nav__menu[aria-expanded=true] {
+.desktop-section button:is(:hover, :focus-visible, [aria-expanded=true]),
+.rogo-header .card-nav__menu:is(:hover, :focus-visible, [aria-expanded=true]) {
   color: var(--brick-red);
 }
 
@@ -335,7 +335,7 @@
   width: 248px;
   padding: 8px 18px;
   border-radius: 14px;
-  background: var(--pine);
+  background: var(--navy);
   box-shadow: 0 14px 32px -12px #0b193c66;
   transform-origin: top;
   transition: opacity 210ms ease, transform 330ms var(--ease-ui);
@@ -358,7 +358,20 @@
 }
 .desktop-dropdown a + a { border-top: 1px solid var(--hairline-dark); }
 .desktop-dropdown a::after { content: '↗'; color: #ff939d; }
-.desktop-dropdown a:is(:hover,:focus-visible) { color: #ffffff; padding-left: 5px; }
+.desktop-dropdown a:is(:hover, :focus-visible) { padding-left: 5px; }
+.desktop-dropdown a:is(:hover, :focus-visible),
+.rogo-header .card-nav__link:is(:hover, :focus-visible, :active),
+.rogo-header .card-nav__link:is(:hover, :focus-visible, :active) .card-nav__arrow {
+  color: #ff939d;
+  opacity: 1;
+}
+.rogo-header .card-nav__cta:is(:hover, :focus-visible, :active) {
+  background: var(--red);
+  filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-section button, .rogo-header .card-nav__menu { transition: color 180ms ease; }
+}
 @media (max-width: 870px) {
   .desktop-nav { font-size: 13px; padding-left: 10px; }
   .desktop-nav .card-nav__logo { width: 116px; }
@@ -368,4 +381,4 @@
   .desktop-section button svg, .desktop-dropdown, .desktop-dropdown a { transition: none; }
 }
 .desktop-section button:focus:not(:focus-visible) { outline: none; }
-.desktop-section button:focus-visible { outline: 2px solid var(--sage); border-radius: 8px; }
+.desktop-section button:focus-visible { outline: 2px solid var(--red); border-radius: 8px; }
