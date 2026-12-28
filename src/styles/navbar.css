@@ -304,6 +304,7 @@
   box-shadow: 0 8px 28px -12px #19332455, inset 0 0 0 1px #24423112;
   font: 600 14px 'Plus Jakarta Sans', sans-serif;
 }
+.desktop-sections { margin-left: auto; margin-right: clamp(8px, 1.4vw, 20px); }
 .desktop-sections, .desktop-section, .desktop-section button {
   display: flex;
   align-items: center;
