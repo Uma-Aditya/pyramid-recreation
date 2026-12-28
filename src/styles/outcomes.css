@@ -46,7 +46,7 @@
   display: block;
   height: 1px;
   margin-bottom: 20px;
-  background: #ccb884;
+  background: #718edf;
   transform-origin: left;
 }
 
@@ -56,7 +56,7 @@
   letter-spacing: -.05em;
 }
 
-.proof-value span { color: #edce91; }
+.proof-value span { color: #ff858e; }
 .proof-label { font-size: clamp(16px, 1.4vw, 22px); }
 
 @media (max-width: 767px) {

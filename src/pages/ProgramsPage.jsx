@@ -6,38 +6,59 @@ import { prefersReducedMotion } from '../lib/motion';
 import '../styles/programs.css';
 
 const totalHours = METHOD_PHASES.reduce((sum, phase) => sum + phase.hours, 0);
-const longestPhase = Math.max(...METHOD_PHASES.map(phase => phase.hours));
+const stages = METHOD_PHASES.map((phase, index) => ({
+  ...phase,
+  start: METHOD_PHASES.slice(0, index).reduce((sum, item) => sum + item.hours, 0),
+}));
+
+function HourDial({ selected }) {
+  const degrees = 360 / totalHours;
+  return (
+    <svg className="hour-dial" viewBox="-164 -164 328 328" aria-hidden="true">
+      <circle r="124" fill="none" stroke="currentColor" strokeOpacity=".3" />
+      {stages.map(({ stage, start, hours }, i) => {
+        const angle = (start + hours / 2) * degrees * Math.PI / 180;
+        return (
+          <g key={stage} className={selected === i ? 'lit' : ''}>
+            {Array.from({ length: hours }, (_, h) => (
+              <path key={h} transform={`rotate(${(start + h) * degrees})`}
+                d={h === 0 ? 'M0 -125V-162' : h % 10 === 0 ? 'M0 -131V-157' : 'M0 -131V-149'}
+                stroke="currentColor" strokeWidth={h === 0 ? 2 : 1.5} />
+            ))}
+            <text x={102 * Math.sin(angle)} y={-102 * Math.cos(angle)} dy=".35em">{stage}</text>
+          </g>
+        );
+      })}
+      <text className="dial-total" y="10">{totalHours}</text>
+      <text className="dial-unit" y="36">hours</text>
+    </svg>
+  );
+}
 
 function Method() {
   const [selected, setSelected] = useState(0);
-  const phase = METHOD_PHASES[selected];
-  const start = METHOD_PHASES.slice(0, selected).reduce((sum, item) => sum + item.hours, 0);
-
+  const phase = stages[selected];
   return (
     <section id="ruler" className="program-method pyr-dark" aria-labelledby="method-title">
       <div className="pyr-shell program-split">
+        <figure>
+          <HourDial selected={selected} />
+          <figcaption aria-live="polite">Hours {phase.start + 1}–{phase.start + phase.hours} · {phase.name}</figcaption>
+        </figure>
         <div>
           <h2 id="method-title">The {totalHours}&#8209;hour method</h2>
-          <div className="phase-note" aria-live="polite">
-            <div key={phase.stage} className="program-reveal">
-              <strong>Hours {start + 1}–{start + phase.hours}</strong>
-              <p>{phase.outcome}</p>
-            </div>
+          <div className="phase-list" role="group" aria-label="Training stages">
+            {stages.map((item, index) => (
+              <button key={item.stage} type="button" aria-pressed={selected === index}
+                onPointerEnter={event => { if (event.pointerType === 'mouse') setSelected(index); }}
+                onClick={() => setSelected(index)}>
+                <span>{item.stage}</span>
+                <strong>{item.name}</strong>
+                <span>{item.hours} hrs</span>
+                <small>{item.outcome}</small>
+              </button>
+            ))}
           </div>
-        </div>
-        <div className="phase-list" role="group" aria-label="Training stages">
-          {METHOD_PHASES.map((item, index) => (
-            <button key={item.stage} type="button" aria-pressed={selected === index}
-              onPointerEnter={event => { if (event.pointerType === 'mouse') setSelected(index); }}
-              onClick={() => setSelected(index)}>
-              <span>{item.stage}</span>
-              <strong>{item.name}</strong>
-              <span className="phase-bar" aria-hidden="true">
-                <span style={{ width: (100 * item.hours / longestPhase) + '%' }} />
-              </span>
-              <span>{item.hours}h</span>
-            </button>
-          ))}
         </div>
       </div>
     </section>

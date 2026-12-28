@@ -10,7 +10,7 @@
 
 .pyr-main .platform-kicker {
   margin: 0;
-  color: #4c6a54;
+  color: #3d4d79;
   font-size: 0.73rem;
   font-weight: 700;
   line-height: 1.4;
@@ -27,7 +27,7 @@
 
 .platform-intro h1 em {
   display: block;
-  color: #35644c;
+  color: #263a73;
   font: inherit;
 }
 
@@ -42,18 +42,18 @@
   min-width: 0;
   overflow: hidden;
   padding: clamp(0.95rem, 2.6vw, 2rem);
-  border: 1px solid #41634f;
+  border: 1px solid #334371;
   border-radius: 6px;
-  color: #f0eee2;
+  color: #dee4f4;
   background:
-    radial-gradient(ellipse at 22% 35%, #284d3a, transparent 62%),
-    #132920;
-  box-shadow: 0 16px 42px #13292026;
+    radial-gradient(ellipse at 22% 35%, #1c2c59, transparent 62%),
+    #0d1e48;
+  box-shadow: 0 16px 42px #0d1e4826;
 }
 
 .platform-tree {
   --tree-gap: clamp(0.8rem, 2.6vw, 2rem);
-  --tree-line: #759280;
+  --tree-line: #6374a4;
   --node-height: 46px;
   display: grid;
   grid-template-columns: minmax(4.6rem, 0.68fr) minmax(0, 1fr);
@@ -69,11 +69,11 @@
   gap: 0.65rem;
   min-height: clamp(7rem, 12vw, 10rem);
   padding: 0.6rem 0.25rem;
-  border: 1px solid #719078;
+  border: 1px solid #5e70a3;
   border-radius: 4px;
-  background: linear-gradient(145deg, #355a45, #1b382c);
-  box-shadow: 0 6px 0 #0d2018, 0 14px 22px #0d201840;
-  color: #f2efe1;
+  background: linear-gradient(145deg, #283867, #121f41);
+  box-shadow: 0 6px 0 #081025, 0 14px 22px #08102540;
+  color: #dce3f7;
   font-size: clamp(0.85rem, 1.45vw, 1.15rem);
   font-weight: 700;
   line-height: 1.15;
@@ -83,7 +83,7 @@
 .platform-tree-mark {
   width: clamp(1.35rem, 3vw, 2.35rem);
   aspect-ratio: 1;
-  background: conic-gradient(from 45deg, #987945 0 25%, #c9a761 0 50%, #e3ca91 0 75%, #b69454 0);
+  background: conic-gradient(from 45deg, #2d4fb0 0 25%, #4770e3 0 50%, #85a1ef 0 75%, #3961d1 0);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
@@ -134,10 +134,10 @@
   width: 100%;
   min-height: var(--node-height);
   padding: 0.4rem clamp(0.35rem, 1.1vw, 0.85rem);
-  border: 1px solid #8ead956b;
+  border: 1px solid #7e8fbd6b;
   border-radius: 3px;
-  background: #132920;
-  color: #e7ebdc;
+  background: #0d1e48;
+  color: #d7ddf0;
   font: inherit;
   font-size: clamp(0.84rem, 1.4vw, 1.05rem);
   text-align: left;
@@ -151,23 +151,23 @@
   width: 6px;
   height: 6px;
   flex: 0 0 6px;
-  border: 1px solid #a2b9a5;
+  border: 1px solid #95a2c6;
   transform: rotate(45deg);
 }
 
 .platform-tree-branches button:hover,
 .platform-tree-branches .is-active button {
-  border-color: #d6b875;
-  background: #314b3a;
+  border-color: #6185ea;
+  background: #263356;
 }
 
 .platform-tree-branches .is-active {
-  --tree-line: #e4c783;
+  --tree-line: #7998ee;
 }
 
 .platform-tree-branches .is-active button::before {
-  background: #e4c783;
-  border-color: #e4c783;
+  background: #7998ee;
+  border-color: #7998ee;
 }
 
 .platform-readout {
@@ -178,31 +178,31 @@
   align-items: end;
   min-height: 8rem;
   padding-top: 1rem;
-  border-top: 1px solid #8ead954d;
+  border-top: 1px solid #7e8fbd4d;
 }
 
 .pyr-main .platform-readout .platform-kicker {
   margin-bottom: 0.4rem;
-  color: #e1c58a;
+  color: #7d9bee;
 }
 
 .pyr-main .platform-readout h2 {
   margin: 0.15rem 0 0.3rem;
-  color: #f5f0e4;
+  color: #e0e6f9;
   font-size: clamp(1.55rem, 3.2vw, 2.6rem);
 }
 
 .pyr-main .platform-readout p:not(.platform-kicker) {
   max-width: 33ch;
   margin: 0;
-  color: #dce2d6;
+  color: #d0d6e8;
   font-size: 0.92rem;
   line-height: 1.45;
 }
 
 .platform-readout-link {
   padding: 0.25rem 0;
-  color: #efd49b;
+  color: #98b0f2;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -210,14 +210,14 @@
 
 .platform-tree-branches button:focus-visible,
 .platform-readout-link:focus-visible {
-  outline: 2px solid #efd49b;
+  outline: 2px solid #98b0f2;
   outline-offset: 3px;
 }
 
 .srg-cell[id] {
   min-height: auto;
   scroll-margin-top: calc(var(--nav-height, 104px) + 1rem);
-  border-top: 1px solid #24423130;
+  border-top: 1px solid #2045bd30;
 }
 
 @media (min-width: 768px) {
@@ -259,15 +259,15 @@
   gap: clamp(1.25rem, 5vw, 4.5rem);
   align-items: center;
   padding: clamp(1.15rem, 4vw, 3.5rem);
-  border: 1px solid #426451;
+  border: 1px solid #344472;
   border-radius: 6px;
-  background: radial-gradient(ellipse at 85% 10%, #355643, transparent 65%), #182f25;
+  background: radial-gradient(ellipse at 85% 10%, #293862, transparent 65%), #111b36;
 }
 
 .partner-deck-nav {
   display: grid;
   gap: 0.75rem;
-  color: #f3efe1;
+  color: #dce3f8;
 }
 
 .partner-deck-nav label {
@@ -278,10 +278,10 @@
 .partner-deck-nav select,
 .partner-deck-pagination button {
   min-height: 44px;
-  border: 1px solid #91aa96;
+  border: 1px solid #8290b9;
   border-radius: 3px;
-  background: #244235;
-  color: #f3efe1;
+  background: #1a274c;
+  color: #dce3f8;
   font: inherit;
 }
 
@@ -299,7 +299,7 @@
 
 .partner-deck-pagination > span {
   margin-right: auto;
-  color: #d5dfd1;
+  color: #cbd2e5;
   font-variant-numeric: tabular-nums;
 }
 
@@ -310,7 +310,7 @@
 }
 
 .partner-deck-pagination button:hover:not(:disabled) {
-  background: #3a644e;
+  background: #2b3e73;
 }
 
 .partner-deck-pagination button:disabled {
@@ -319,7 +319,7 @@
 }
 
 .partner-deck-nav :focus-visible {
-  outline: 2px solid #efd49b;
+  outline: 2px solid #98b0f2;
   outline-offset: 3px;
 }
 
@@ -336,7 +336,7 @@
   content: '';
   position: absolute;
   inset: 0 0.85rem 1rem 0;
-  border: 1px solid #d5c9a6;
+  border: 1px solid #98ace3;
   border-radius: 4px;
   pointer-events: none;
 }
@@ -344,24 +344,24 @@
 .partner-deck-stack[data-layered='true']::before {
   z-index: -2;
   transform: translate(12px, 14px) rotate(1.3deg);
-  background: #b0ac90;
+  background: #8191bf;
 }
 
 .partner-deck-stack[data-layered='true']::after {
   z-index: -1;
   transform: translate(6px, 7px) rotate(0.6deg);
-  background: #d7cdb5;
+  background: #aab9e2;
 }
 
 .testimonials-voice-card.partner-deck-card {
   min-height: clamp(16.5rem, 23vw, 20rem);
   gap: clamp(0.9rem, 2vw, 1.5rem);
   padding: clamp(1rem, 3vw, 2.25rem);
-  border: 1px solid #d5c9a6;
-  border-top: 4px solid #aa8748;
+  border: 1px solid #98ace3;
+  border-top: 4px solid #2d55c5;
   border-radius: 4px;
-  background: #f8f4e9;
-  box-shadow: 0 12px 24px #0b18132b;
+  background: #e5ebfc;
+  box-shadow: 0 12px 24px #070d1c2b;
   animation: partner-card-enter 370ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -373,7 +373,7 @@
 .pyr-main .partner-deck-card .testimonials-voice-desc {
   max-width: 40ch;
   margin: 0;
-  color: #21362a;
+  color: #19233e;
   font-family: Georgia, serif;
   font-size: clamp(1.2rem, 2.5vw, 1.95rem);
   line-height: 1.26;
@@ -387,7 +387,7 @@
 .partner-directory .testimonials-voice-card {
   gap: 0.85rem;
   border-radius: 4px;
-  background: #f8f4e9;
+  background: #e5ebfc;
 }
 
 @media (max-width: 850px) {

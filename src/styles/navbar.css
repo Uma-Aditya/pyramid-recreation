@@ -8,8 +8,8 @@
 
 .rogo-announcement {
   height: 36px;
-  background: var(--green-deep, #244231);
-  color: #f6f3ec;
+  background: var(--green-deep, #2045bd);
+  color: #f9faff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -39,7 +39,7 @@
   height: 32px;
   border: 0;
   background: transparent;
-  color: #f6f3ec;
+  color: #f9faff;
   font-size: 18px;
   cursor: pointer;
   opacity: 0.75;
@@ -167,22 +167,22 @@
 }
 
 .rogo-header .card-nav__panel {
-  background: rgba(246, 243, 236, .78);
-  box-shadow: 0 6px 24px -12px rgba(25, 51, 36, .28);
+  background: rgba(249, 250, 255, .78);
+  box-shadow: 0 6px 24px -12px rgba(23, 41, 85, .28);
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
 
 .rogo-header.is-scrolled .card-nav__panel {
   background: rgba(255, 255, 255, .82);
-  box-shadow: 0 8px 32px -12px rgba(25, 51, 36, .35);
+  box-shadow: 0 8px 32px -12px rgba(23, 41, 85, .35);
 }
 
 .rogo-header .card-nav[data-shown] .card-nav__panel {
-  background: rgba(246, 243, 236, .38);
+  background: rgba(249, 250, 255, .38);
 }
 
 .rogo-header .card-nav__bar {
-  background: rgba(246, 243, 236, .72);
+  background: rgba(249, 250, 255, .72);
 }
 
 .rogo-header .card-nav__logo {
@@ -209,7 +209,7 @@
   position: relative;
   overflow: hidden;
   gap: 7px;
-  background: var(--green, #44795b);
+  background: var(--green, #214acc);
   color: white;
   border-radius: 999px;
 }
@@ -218,7 +218,7 @@
   padding: 0;
   overflow: hidden;
   border-radius: var(--cn-radius);
-  background: rgba(15, 50, 33, .78);
+  background: rgba(12, 36, 101, .78);
 }
 
 .card-nav__glass {
@@ -233,7 +233,7 @@
 
 .card-nav__scroll {
   position: relative;
-  background: rgba(12, 44, 29, .22);
+  background: rgba(20, 39, 91, .22);
   padding: var(--cn-inset);
   max-height: calc(100dvh - var(--nav-height, 104px) - 12px - env(safe-area-inset-bottom));
   overflow-y: auto;
@@ -251,7 +251,7 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 24px;
   line-height: 1.15;
-  color: #f6f3ec;
+  color: #f9faff;
 }
 
 .rogo-header .card-nav__link {
@@ -261,7 +261,7 @@
 }
 
 .rogo-header .card-nav__arrow {
-  color: #b8edca;
+  color: #c0d4ff;
 }
 
 .card-nav[data-narrow] .card-nav__link {
@@ -298,10 +298,10 @@
   margin: auto;
   height: var(--cn-bar);
   padding: 8px 8px 8px 18px;
-  background: #faf7f1f7;
+  background: #fffffff7;
   backdrop-filter: blur(16px);
   border-radius: var(--cn-radius);
-  box-shadow: 0 8px 28px -12px #19332455, inset 0 0 0 1px #24423112;
+  box-shadow: 0 8px 28px -12px #17295555, inset 0 0 0 1px #2045bd12;
   font: 600 14px 'Plus Jakarta Sans', sans-serif;
 }
 .desktop-sections { margin-left: auto; margin-right: clamp(8px, 1.4vw, 20px); }
@@ -336,7 +336,7 @@
   padding: 8px 18px;
   border-radius: 14px;
   background: var(--pine);
-  box-shadow: 0 14px 32px -12px #13241966;
+  box-shadow: 0 14px 32px -12px #0b193c66;
   transform-origin: top;
   transition: opacity 210ms ease, transform 330ms var(--ease-ui);
   transform: translateX(-50%);
@@ -357,8 +357,8 @@
   transition: color 200ms, padding 240ms ease;
 }
 .desktop-dropdown a + a { border-top: 1px solid var(--hairline-dark); }
-.desktop-dropdown a::after { content: '↗'; color: #e9c37c; }
-.desktop-dropdown a:is(:hover,:focus-visible) { color: #ffdb91; padding-left: 5px; }
+.desktop-dropdown a::after { content: '↗'; color: #ff939d; }
+.desktop-dropdown a:is(:hover,:focus-visible) { color: #ffffff; padding-left: 5px; }
 @media (max-width: 870px) {
   .desktop-nav { font-size: 13px; padding-left: 10px; }
   .desktop-nav .card-nav__logo { width: 116px; }

@@ -87,8 +87,8 @@ export const PyramidLogo = forwardRef(function PyramidLogo(
       )}
 
       <g
-        fill="#44795B"
-        stroke="#44795B"
+        fill="var(--royal)"
+        stroke="var(--royal)"
         strokeWidth="4"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -106,8 +106,8 @@ export const PyramidLogo = forwardRef(function PyramidLogo(
       </g>
 
       <g
-        fill="#734900"
-        stroke="#734900"
+        fill="var(--red)"
+        stroke="var(--red)"
         strokeWidth="2.5"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -139,7 +139,7 @@ export const PyramidLogo = forwardRef(function PyramidLogo(
           cx="0"
           cy="0"
           r="18"
-          fill="#44795B"
+          fill="var(--royal)"
           opacity="0"
           aria-hidden="true"
         />

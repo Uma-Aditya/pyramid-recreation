@@ -500,7 +500,7 @@ const CardNav = ({
               <Suspense fallback={null}>
                 <GlassSurface
                   width="100%" height="100%" borderRadius={18}
-                  tint="#244231" tintOpacity={0.55} frost={14}
+                  tint="#10265c" tintOpacity={0.55} frost={14}
                   interactive={false} adaptive={false} intro={false}
                 />
               </Suspense>

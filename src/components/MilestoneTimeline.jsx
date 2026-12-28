@@ -148,7 +148,7 @@ export function MilestoneTimeline({ milestones = [] }) {
           <path
             d={S_CURVE_PATH}
             fill="none"
-            stroke="rgba(233, 231, 220, 0.2)"
+            stroke="rgba(237, 241, 249, 0.2)"
             strokeWidth="2.5"
             strokeDasharray="6 6"
           />
@@ -157,7 +157,7 @@ export function MilestoneTimeline({ milestones = [] }) {
             ref={progressPathRef}
             d={S_CURVE_PATH}
             fill="none"
-            stroke="#E2B04A"
+            stroke="var(--apex)"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -172,13 +172,13 @@ export function MilestoneTimeline({ milestones = [] }) {
               >
                 <circle
                   r={isActive ? 15 : 9}
-                  fill={isActive ? 'rgba(226, 176, 74, 0.22)' : 'transparent'}
+                  fill={isActive ? 'rgba(172, 203, 255, 0.22)' : 'transparent'}
                   className="s-timeline-halo"
                 />
                 <circle
                   r={isActive ? 7 : 5}
-                  fill={isActive ? '#E2B04A' : '#132419'}
-                  stroke="#E2B04A"
+                  fill={isActive ? 'var(--apex)' : 'var(--navy)'}
+                  stroke="var(--apex)"
                   strokeWidth="2.5"
                 />
               </g>

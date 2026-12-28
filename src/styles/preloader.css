@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--bg, #ebded0);
+  background: var(--bg, #f4f6fc);
   --x: 50vw;
   --y: 50vh;
   --r: 0px;
@@ -28,7 +28,7 @@
   width: 0;
   height: 0;
   border-radius: 50%;
-  border: 1px solid var(--brown, #7b4c2c);
+  border: 1px solid var(--brown, #c5263b);
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
@@ -64,9 +64,9 @@
   z-index: 105;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(115, 73, 0, 0.28);
-  background: rgba(246, 243, 236, 0.92);
-  color: var(--brown, #7b4c2c);
+  border: 1px solid rgba(197, 38, 59, 0.28);
+  background: rgba(249, 250, 255, 0.92);
+  color: var(--brown, #c5263b);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   font-size: 13px;
   font-weight: 600;
@@ -77,5 +77,5 @@
 
 .preloader-skip:hover {
   background: #fff;
-  border-color: var(--brown, #7b4c2c);
+  border-color: var(--brown, #c5263b);
 }

@@ -55,8 +55,8 @@
   border: 1px solid var(--hairline-light);
   border-radius: 20px;
   color: var(--pine);
-  background: #fffdf7;
-  box-shadow: 0 12px 36px -18px rgb(30 54 37 / 22%);
+  background: #f8fafe;
+  box-shadow: 0 12px 36px -18px rgb(22 32 62 / 22%);
 }
 
 .service-heading {
@@ -78,7 +78,7 @@
 .service-heading .offering-art {
   width: clamp(96px, 10vw, 152px);
   stroke-width: 2;
-  color: #88662f;
+  color: #bd2439;
 }
 
 .service-card h3 {

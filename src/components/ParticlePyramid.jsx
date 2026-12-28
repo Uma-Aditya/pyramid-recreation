@@ -60,19 +60,19 @@ const VERTEX_SHADER = `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = size * uScale * (1. + f + ring) / -mv.z;
 
-    /* sandstone: warm tan base, lighter going up, gold peak */
+    /* Royal blue layers with a red peak */
     vC = band < .5
-      ? vec3(.663, .447, .204)
+      ? vec3(.06, .16, .48)
       : band < 1.5
-      ? vec3(.737, .529, .251)
+      ? vec3(.09, .23, .67)
       : band < 2.5
-      ? vec3(.804, .612, .310)
-      : vec3(.855, .690, .400);
+      ? vec3(.12, .30, .82)
+      : vec3(.21, .41, .92);
     if (band > 3.5) {
-      vC = mix(vec3(.925, .690, .110), vec3(.975, .750, .090), smoothstep(.82, .98, lvl));
+      vC = mix(vec3(.76, .08, .18), vec3(.95, .20, .26), smoothstep(.82, .98, lvl));
     }
     vC *= .88 + .24 * fract(seed * 7.31);     /* slight variation inside a layer */
-    vC = mix(vC, vec3(.95, .66, .14), max(f, ring)); /* hover and tap */
+    vC = mix(vC, vec3(.86, .09, .19), max(f, ring)); /* hover and tap */
     vA = visibility * (.65 + .3 * seed);
   }
 `;
@@ -98,7 +98,7 @@ const STAGES = [
 
 /**
  * 3D Three.js Particle Pyramid:
- * 5-layer sandstone & gold particle pyramid with interior drifting particles,
+ * 5-layer royal blue and red particle pyramid with interior drifting particles,
  * animated stage callouts, pointer hover dispersion, tap ripple,
  * and drag-to-spin interaction.
  */
