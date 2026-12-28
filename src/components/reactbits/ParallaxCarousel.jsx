@@ -106,7 +106,7 @@ export function ParallaxCarousel({ items = [], speed = 0.45, className = '' }) {
           onClick={() => setPaused((p) => !p)}
           className="rb-pcarousel-toggle"
         >
-          {paused ? 'Resume stream' : 'Pause stream'}
+          {paused ? 'Resume slideshow' : 'Pause slideshow'}
         </button>
       </div>
 

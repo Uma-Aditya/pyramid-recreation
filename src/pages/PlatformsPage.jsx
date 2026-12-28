@@ -25,7 +25,7 @@ export function PlatformsPage() {
       <div className="pyr-shell">
         <header>
           <h1>Campus platforms<span>.</span></h1>
-          <p>Explore the tools colleges use to manage admissions, teach courses and prepare students for interviews.</p>
+          <p>Five tools for managing admissions, teaching courses and preparing students for interviews.</p>
         </header>
         <section className="suite-browser" id="platform-explorer" aria-label="Explore campus platforms">
           <div className="suite-index">
@@ -61,7 +61,7 @@ export function PlatformsPage() {
             <div className="suite-actions">
               {product.href && <a className="pyr-btn pyr-btn-apex" {...destination}>Visit {product.name} ↗</a>}
               <Link className={product.href ? 'pyr-text-action' : 'pyr-btn pyr-btn-apex'} to="/contact">
-                {product.href ? 'Book an audit' : 'Request access'}
+                {product.href ? 'Request an audit' : 'Request access'}
               </Link>
             </div>
           </div>

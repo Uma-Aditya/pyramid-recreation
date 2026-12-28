@@ -1,4 +1,5 @@
-import { TestSample } from '../components/TestSample';
+import { WhatWeOffer } from '../components/WhatWeOffer';
+import { HomeCourses } from '../components/HomeCourses';
 import { usePhoneLayout } from '../lib/usePhoneLayout';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -482,8 +483,8 @@ export function HomePage({ introPhase = 'done' }) {
         <div className="pyr-shell pyr-grid home-hero-shell">
           <div className="home-hero-left">
             <h1 className="pyr-display home-hero-title">
-              {(phone ? ['Campuses that', 'build careers'] : ['Campuses', 'that build', 'careers']).map((line, index, lines) => (
-                <span className="hero-line-mask" key={line}>
+              {(phone ? ['Campuses that', <>build <em>careers</em></>] : ['Campuses', 'that build', 'careers']).map((line, index, lines) => (
+                <span className="hero-line-mask" key={index}>
                   <span className="hero-line-inner">{line}{index === lines.length - 1 ? <span className="hero-period">.</span> : ' '}</span>
                 </span>
               ))}
@@ -491,26 +492,30 @@ export function HomePage({ introPhase = 'done' }) {
 
             <p className="home-hero-promise home-hero-item">
               {phone
-                ? 'We prepare students for campus hiring with 240 hours of coding practice, projects and mock interviews.'
-                : 'We work with colleges to prepare students for campus hiring through 240 hours of coding practice, projects and mock interviews.'}
+                ? '240 hours of coding practice, projects and mock interviews for campus placements.'
+                : 'We help colleges prepare students for campus hiring with 240 hours of coding practice, projects and mock interviews.'}
             </p>
 
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
-                <ActionLink variant="primary" to="/contact">Book an institutional audit</ActionLink>
-                <TestSample />
+                <ActionLink variant="primary" to="/contact">Request an audit</ActionLink>
+                <a className="pyr-text-action sample-trigger" href="/pyramid-training-sample.pdf"
+                  target="_blank" rel="noopener" aria-label="Try sample (PDF, opens in a new tab)">
+                  Try sample
+                </a>
               </div>
             </div>
           </div>
 
           <div className="home-hero-pyramid">
             <ParticlePyramid />
-            {phone && <span className="hero-scroll-note" aria-hidden="true">Scroll to explore the five stages &darr;</span>}
           </div>
         </div>
       </section>
 
       <Services />
+      <HomeCourses />
+      <WhatWeOffer />
 
       <section className="home-proof" aria-labelledby="home-proof-title">
         <SectionCurve fill="var(--pine-deep)" />
@@ -539,10 +544,10 @@ export function HomePage({ introPhase = 'done' }) {
           <div className="home-partners-head">
             <h2>Colleges we work with</h2>
             <p className="home-partners-lead">
-              Select a college to see the courses we taught and what changed for its students.
+              Select a college to see what students studied and how they progressed.
             </p>
           </div>
-          <ActionLink variant="cream" to="/testimonials#institutions">Institutions we work with</ActionLink>
+          <ActionLink variant="cream" to="/testimonials#institutions">View all colleges</ActionLink>
         </div>
 
         <div className={`home-marquee-wrap ${ribbonPaused ? 'is-paused' : ''}`}>
@@ -797,7 +802,7 @@ export function HomePage({ introPhase = 'done' }) {
             </svg>
           </button>
           <Link to="/testimonials" className="home-partners-testimonials-link">
-            <span>Explore All Testimonials</span>
+            <span>Read campus stories</span>
             <span className="home-partners-testimonials-arrow" aria-hidden="true">
               →
             </span>
@@ -827,7 +832,7 @@ export function HomePage({ introPhase = 'done' }) {
             &ldquo;{FOUNDER_DATA.quote}&rdquo;
           </blockquote>
           <Link to="/founder" className="pyr-text-action">
-            Read the company story
+            Meet our founder
           </Link>
         </div>
       </section>

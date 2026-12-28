@@ -80,8 +80,8 @@ const trackOverview = {
   },
 };
 
-function Modules({ track }) {
-  const [expanded, setExpanded] = useState(null);
+function Modules({ track, initialModule }) {
+  const [expanded, setExpanded] = useState(initialModule);
   const overview = trackOverview[track.id];
   const hours = track.modules.reduce((sum, mod) => sum + mod.hours, 0);
   return (
@@ -96,7 +96,7 @@ function Modules({ track }) {
           const open = expanded === i;
           const id = track.id + '-module-' + i;
           return (
-            <li key={mod.name} className="course-module">
+            <li key={mod.name} className="course-module" id={id + "-row"}>
               <button type="button" aria-expanded={open} aria-controls={id}
                 onClick={() => setExpanded(open ? null : i)}>
                 <span aria-hidden="true">0{i + 1}</span>
@@ -129,6 +129,8 @@ export function ProgramsPage() {
   const curriculum = useRef(null);
   const initialLocation = useRef(location);
   const linkedTrack = SYLLABUS_TRACKS.find(t => t.id === location.hash.slice(1));
+  const moduleName = new URLSearchParams(location.search).get('module');
+  const initialModule = linkedTrack?.modules.findIndex(mod => mod.name === moduleName) ?? -1;
   const [track, setTrack] = useState(linkedTrack || SYLLABUS_TRACKS[0]);
 
   useEffect(() => {
@@ -137,25 +139,26 @@ export function ProgramsPage() {
     const section = linkedTrack ? curriculum.current : document.getElementById(location.hash.slice(1));
     const instant = location === initialLocation.current || prefersReducedMotion();
     const frame = requestAnimationFrame(() => {
-      section?.scrollIntoView({ behavior: instant ? 'instant' : 'smooth' });
+      const row = initialModule >= 0 && document.getElementById(linkedTrack.id + '-module-' + initialModule + '-row');
+      (row || section)?.scrollIntoView({ block: row ? 'center' : 'start', behavior: instant ? 'instant' : 'smooth' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [location, linkedTrack]);
+  }, [location, linkedTrack, initialModule]);
 
   return (
     <div className="program-page pyr-light">
       <section className="pyr-shell program-intro">
         <div className="program-reveal">
           <h1>Campus placement <em>training.</em></h1>
-          <p>Students build projects, practise coding and rehearse interviews in a 240-hour program tailored to nine engineering branches.</p>
+          <p>Students across nine engineering branches spend 240 hours practising coding, building projects and preparing for interviews.</p>
           <div className="program-actions">
             <Link className="pyr-btn pyr-btn-primary audit-link" to="#curriculum">Explore tracks ↓</Link>
-            <Link className="pyr-text-action" to="/contact">Book an institutional audit</Link>
+            <Link className="pyr-text-action" to="/contact">Request an audit</Link>
           </div>
         </div>
         <figure>
           <img src="/images/placement-mentorship.jpg" alt="Students discussing their work with a mentor" fetchPriority="high" />
-          <figcaption>60% hands-on practice</figcaption>
+          <figcaption>60% of training time is hands-on</figcaption>
         </figure>
       </section>
 
@@ -173,7 +176,7 @@ export function ProgramsPage() {
               </button>
             ))}
           </div>
-          <Modules key={track.id} track={track} />
+          <Modules key={track.id + initialModule} track={track} initialModule={track === linkedTrack ? initialModule : null} />
         </div>
       </section>
     </div>

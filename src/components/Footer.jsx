@@ -13,7 +13,7 @@ const FOOTER_GROUPS = [
     title: 'Explore',
     links: [
       { label: 'Home', to: '/' },
-      { label: 'Programs & 240h Method', to: '/programs' },
+      { label: 'Programs and curriculum', to: '/programs' },
       { label: 'EdTech Platforms', to: '/platforms' },
       { label: 'Partner Testimonials', to: '/testimonials' },
     ],
@@ -23,7 +23,7 @@ const FOOTER_GROUPS = [
     title: 'Company',
     links: [
       { label: 'Company Story & Founder', to: '/founder' },
-      { label: 'Book Institutional Audit', to: '/contact' },
+      { label: 'Request an audit', to: '/contact' },
     ],
   },
 ];
@@ -152,15 +152,14 @@ export function Footer({ introActive = false }) {
           <div className="pyr-footer-grid">
             <div className="pyr-footer-summary">
               <p className="pyr-footer-tagline">
-                Better Institutions. Better Learning. Better Careers.
+                Pyramid Innovations
               </p>
               <p className="pyr-footer-desc">
-                Education technology, institutional intelligence, industry-aligned training, and
-                placement transformation for colleges and universities.
+                We help colleges plan training, assess student skills and prepare for campus hiring.
               </p>
               <div style={{ marginTop: '1rem' }}>
                 <Link to="/contact" className="pyr-btn pyr-btn-apex audit-link">
-                  Book an institutional audit
+                  Request an audit
                 </Link>
               </div>
             </div>

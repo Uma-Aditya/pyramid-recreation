@@ -558,7 +558,6 @@ body {
   }
 }
 
-.pyramid-cue { display: none; }
 
 @media (max-width: 1023px) {
   .home-hero-actions .audit-link svg { display: none; }
@@ -584,26 +583,11 @@ body {
   .particle-pyramid-track:not(.has-progress) .particle-pyramid-canvas {
     transform: translate(calc(var(--rail-size) / 2 + 6%), -5%) scale(1.2);
   }
-  .pyramid-cue {
-    position: absolute;
-    inset: auto 0 5%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: 14px;
-    color: var(--ink-muted);
-    pointer-events: none;
-  }
-  .pyramid-cue svg { color: var(--red); }
-  .has-progress .pyramid-cue { opacity: 0; }
+
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .particle-pyramid-canvas { transition: transform .58s cubic-bezier(.22, 1, .36, 1); }
-  .pyramid-cue { transition: opacity .2s; }
-  .pyramid-cue svg { animation: explore-stages 1.7s ease-in-out 3; }
-  @keyframes explore-stages { 50% { transform: translateY(4px); } }
 }
 
 .hero-line-inner {
@@ -624,7 +608,7 @@ body {
 }
 
 .pyr-main .home-hero-promise {
-  margin: clamp(1.25rem, 2.2vw, 1.85rem) 0 0;
+  margin: clamp(16px, 1.6vw, 24px) 0 0;
   max-width: 44ch;
   font-size: clamp(1.02rem, 1.25vw, 1.2rem);
   line-height: 1.5;
@@ -710,7 +694,7 @@ body {
 }
 
 .home-hero-actions {
-  margin-top: clamp(1.25rem, 2vw, 1.75rem);
+  margin-top: clamp(20px, 2vw, 28px);
 }
 
 .stack3d-deck {
@@ -1674,6 +1658,8 @@ body {
 /* ============================================================
    HOME — G. Closing CTA (Stepped narrowing block, Pine)
    ============================================================ */
+.home-closing .pyr-btn-group { margin-top: clamp(24px, 3vw, 40px); }
+
 .home-closing {
   background: var(--pine);
   color: var(--limestone);
@@ -2231,13 +2217,18 @@ body {
 }
 
 .contact-steps {
-  margin: 1rem 0;
-  padding: 0.9rem 0 0;
+  margin: 24px 0;
+  padding: 20px 0 0;
   list-style: none;
   display: grid;
-  gap: 0.55rem;
+  gap: 12px;
   font-size: 0.94rem;
   border-top: 1px solid var(--hairline-light);
+}
+
+@media (min-width: 768px) {
+  .contact-steps li { padding-left: 32px; }
+  .contact-steps .step-number { float: left; margin-left: -32px; }
 }
 
 .contact-direct {
@@ -2256,7 +2247,7 @@ body {
 
 .contact-form {
   display: grid;
-  gap: 1rem;
+  gap: 24px;
   padding: clamp(1.25rem, 2.2vw, 1.75rem);
   background: var(--sand);
   border: 1px solid var(--hairline-light);
@@ -2269,7 +2260,7 @@ body {
   padding: 0;
   min-width: 0;
   display: grid;
-  gap: 0.65rem;
+  gap: 16px;
 }
 
 .contact-row-2 {
@@ -2288,13 +2279,13 @@ body {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: 1.02rem;
   font-weight: 700;
-  margin-bottom: 0.4rem;
+  margin-bottom: 12px;
 }
 
 .contact-field {
   min-width: 0;
   display: grid;
-  gap: 0.28rem;
+  gap: 8px;
 }
 
 .contact-field label {
@@ -2681,7 +2672,7 @@ body {
 .founder-text-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.65rem, 1.4vh, 0.9rem);
+  gap: 16px;
 }
 
 .pyr-main .founder-page-h1 {
@@ -2702,7 +2693,7 @@ body {
 
 .founder-story-body {
   display: grid;
-  gap: 0.55rem;
+  gap: 12px;
   max-width: 72ch;
 }
 
@@ -2751,7 +2742,7 @@ body {
 }
 
 .founder-carousel-head {
-  margin-bottom: 1.25rem;
+  margin-bottom: 12px;
 }
 
 .founder-carousel-head p {
@@ -3059,12 +3050,9 @@ body {
 .testimonials-hero {
   background: var(--pine-deep);
   color: var(--limestone);
-  min-height: calc(100vh - var(--nav-height, 68px));
-  min-height: calc(100svh - var(--nav-height, 68px));
   display: flex;
   align-items: flex-start;
-  padding-top: clamp(2.5rem, 5vh, 4rem);
-  padding-bottom: clamp(2rem, 4vw, 3rem);
+  padding-block: clamp(40px, 6vw, 88px);
   overflow-x: clip;
 }
 
@@ -3163,7 +3151,7 @@ body {
 }
 
 .testimonials-hero-lead {
-  margin-top: 0.9rem;
+  margin-top: 20px;
   max-width: 48ch;
   font-size: clamp(0.98rem, 1.2vw, 1.1rem);
   line-height: 1.5;
@@ -3174,8 +3162,8 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
-  margin-top: 1.35rem;
-  padding-top: 1rem;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid rgba(237, 241, 249, 0.16);
 }
 
@@ -3196,7 +3184,7 @@ body {
 }
 
 .testimonials-hero-actions {
-  margin-top: 1.35rem;
+  margin-top: 28px;
 }
 
 /* Interactive PhotoStack */

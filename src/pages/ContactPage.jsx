@@ -6,8 +6,8 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 export function ContactPage() {
   const rootRef = useRef(null);
   useDocumentMeta(
-    'Book an Institutional Audit | Pyramid Innovations',
-    'Schedule an institutional performance audit for admissions, 240-hour training, or EdTech deployment in Hyderabad, Pune, or pan-India.'
+    'Request an Institutional Audit | Pyramid Innovations',
+    'Request an institutional audit for admissions, 240-hour training, or EdTech deployment in Hyderabad, Pune, or pan-India.'
   );
 
   const [form, setForm] = useState({
@@ -31,7 +31,7 @@ export function ContactPage() {
     if (form.website) return; // honeypot triggered
 
     if (!form.institution.trim() || !form.name.trim() || !form.email.trim() || !form.goals.trim()) {
-      setError('Please complete your institution, goals, name, and email.');
+      setError('Enter your institution, goals, name and email address.');
       setPrepared(false);
       return;
     }
@@ -52,7 +52,7 @@ export function ContactPage() {
   }, [prepared, error]);
 
   const draft = [
-    `Institution: ${form.institution}`, `City / State: ${form.city}`,
+    `Institution: ${form.institution}`, `City or state: ${form.city}`,
     `Goals: ${form.goals}`, `Name and role: ${form.name}`,
     `Email: ${form.email}`, `Phone: ${form.phone}`
   ].join('\n');
@@ -61,16 +61,15 @@ export function ContactPage() {
     <section ref={rootRef} className="pyr-light contact-sec">
       <div className="pyr-shell pyr-grid" style={{ alignItems: 'center' }}>
         <div className="contact-left" data-anim="lead">
-          <h1>Book an institutional audit.</h1>
+          <h1>Request an institutional audit</h1>
           <p style={{ marginTop: '1rem', color: 'var(--ink-muted)' }}>
-            A focused review of your admissions funnel, placement readiness, and campus technology
-            stack.
+            Tell us what your college wants to improve. We’ll prepare an email for you to review and send.
           </p>
 
           <ul className="contact-steps" role="list">
-            <li><span className="step-number">01</span> Review current branch-wise placement and assessment readiness</li>
-            <li><span className="step-number">02</span> Map 240-hour training or EdTech gaps across departments</li>
-            <li><span className="step-number">03</span> Leave with an actionable rollout plan for your upcoming cohort</li>
+            <li><span className="step-number">01</span> Review placement results by department</li>
+            <li><span className="step-number">02</span> Identify gaps in training and campus technology</li>
+            <li><span className="step-number">03</span> Plan the next training cycle</li>
           </ul>
 
           <div className="contact-direct">
@@ -97,7 +96,7 @@ export function ContactPage() {
               <legend>1. Your institution</legend>
               <div className="contact-row-2">
                 <div className="contact-field">
-                  <label htmlFor="inst-name">College or University *</label>
+                  <label htmlFor="inst-name">College or university *</label>
                   <input
                     id="inst-name" autoComplete="organization"
                     type="text"
@@ -107,13 +106,13 @@ export function ContactPage() {
                   />
                 </div>
                 <div className="contact-field">
-                  <label htmlFor="inst-city">City / State</label>
+                  <label htmlFor="inst-city">City or state</label>
                   <input
                     id="inst-city" autoComplete="address-level2"
                     type="text"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="Hyderabad, Pune, etc."
+                    placeholder="City or state"
                   />
                 </div>
               </div>
@@ -128,7 +127,7 @@ export function ContactPage() {
                   rows={3}
                   value={form.goals}
                   onChange={(e) => setForm({ ...form, goals: e.target.value })}
-                  placeholder="Admissions growth, 240-hour campus training, or EdTech deployment"
+                  placeholder="For example, help final-year students prepare for coding interviews"
                 />
               </div>
             </fieldset>
@@ -136,13 +135,13 @@ export function ContactPage() {
             <fieldset className="contact-fieldset">
               <legend>3. Your details</legend>
               <div className="contact-field">
-                <label htmlFor="contact-name">Your name &amp; role *</label>
+                <label htmlFor="contact-name">Your name and role *</label>
                 <input
                   id="contact-name"
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Principal / Director / TPO"
+                  placeholder="Name and job title"
                 />
               </div>
               <div className="contact-row-2">
@@ -177,7 +176,7 @@ export function ContactPage() {
 
             {prepared && (
               <div role="status" style={{ padding: '1rem', background: 'var(--limestone)', borderLeft: '3px solid var(--pine)' }}>
-                <strong>Your request is ready to send.</strong> Open the draft in your email app and send it to {CONTACT_INFO.email}.
+                <strong>Your draft is ready.</strong> Open the draft in your email app and send it to {CONTACT_INFO.email}.
                 <a className="contact-draft" href={`mailto:${CONTACT_INFO.email}?subject=Institutional%20Audit%20—%20${encodeURIComponent(form.institution)}&body=${encodeURIComponent(draft)}`}>
                   Open email draft →
                 </a>
@@ -186,7 +185,7 @@ export function ContactPage() {
 
             {!prepared && (
               <button type="submit" className="pyr-btn pyr-btn-primary audit-link">
-                Prepare audit email
+                Prepare email draft
               </button>
             )}
           </form>

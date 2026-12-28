@@ -16,8 +16,8 @@ const STACK_PICTURES = [
     src: '/images/placement-mentorship.jpg',
     alt: 'Placement mentorship session with engineering students',
     tag: 'Campus Mentorship',
-    title: 'Live Cohort Mentoring & Mock Panels',
-    caption: 'Direct technical and HR readiness reviews with engineering cohorts.',
+    title: 'Mock interviews with mentors',
+    caption: 'Students practise technical and HR interviews.',
   },
   {
     src: '/images/campus-collab.jpg',
@@ -29,30 +29,30 @@ const STACK_PICTURES = [
   {
     src: '/images/architecture-campus.jpg',
     alt: 'Partner university campus architecture in daylight',
-    tag: 'Partner Campuses',
+    tag: 'Colleges featured',
     title: '19+ Core Academic Partnerships',
-    caption: 'Multi-semester capability building across Hyderabad, Bengaluru, and pan-India.',
+    caption: 'Training across several semesters in Hyderabad, Bengaluru and other cities.',
   },
   {
     src: '/images/edtech-platform.jpg',
     alt: 'GrayMatter Technologies connected EdTech platform workspace',
-    tag: 'EdTech Stack',
-    title: 'Diagnostic Skill & Drive Intelligence',
-    caption: 'Unified readiness tracking from first-year foundation to offer conversion.',
+    tag: 'Campus platforms',
+    title: 'Skills assessment',
+    caption: 'Placement teams track student progress from first year to hiring season.',
   },
   {
     src: '/images/previews/placeeazee.png',
     alt: 'PlaceeaZee AI interview simulation platform preview',
     tag: 'PlaceeaZee',
-    title: 'Company-Pattern AI Mock Interviews',
+    title: 'Mock interviews by company',
     caption: 'Structured interview drills calibrated to product and service hiring rounds.',
   },
   {
     src: '/images/previews/competenzee.png',
     alt: 'CompetenZee skill diagnostics platform preview',
     tag: 'CompetenZee',
-    title: 'Cohort Competency Heatmaps',
-    caption: 'Actionable placement-cell visibility into coding and aptitude gaps.',
+    title: 'Skills by class',
+    caption: 'Placement teams can see where students need more coding or aptitude practice.',
   },
 ];
 
@@ -180,17 +180,17 @@ const FEATURED_STORIES = [
 ];
 
 const FILTER_OPTIONS = [
-  { id: 'all', label: 'All Partners' },
-  { id: 'training', label: '240h Training' },
-  { id: 'edtech', label: 'EdTech Stack' },
+  { id: 'all', label: 'All colleges' },
+  { id: 'training', label: 'Training' },
+  { id: 'edtech', label: 'Campus platforms' },
   { id: 'placements', label: 'Placements' },
 ];
 
 const ROTATING_OUTCOMES = [
   'placement readiness.',
   'product engineering.',
-  'interview conversion.',
-  'campus outcomes.',
+  'mock interviews.',
+  'coding practice.',
 ];
 
 function classifyPartner(inst) {
@@ -413,8 +413,7 @@ export function TestimonialsPage() {
               />
             </h1>
             <p className="testimonials-hero-lead" data-anim="lead">
-              Explore verified institutional stories, placement-cell outcomes, and live
-              cohort moments across the universities and engineering colleges we partner with.
+              Hear from placement teams about the coding rounds, projects and interviews their students prepared for.
             </p>
 
             <div className="testimonials-hero-metrics" data-anim="lead">
@@ -422,19 +421,19 @@ export function TestimonialsPage() {
                 <strong>
                   <CountUp to={PARTNER_INSTITUTIONS.length} suffix="+" duration={1000} />
                 </strong>
-                <span>Partner Campuses</span>
+                <span>Colleges featured</span>
               </div>
               <div className="testimonials-metric">
                 <strong>
                   <CountUp to={240} suffix="h" duration={1150} />
                 </strong>
-                <span>Practice-First Tracks</span>
+                <span>Training per track</span>
               </div>
               <div className="testimonials-metric">
                 <strong>
                   <CountUp to={RECRUITER_PARTNERS.length} suffix="+" duration={950} />
                 </strong>
-                <span>Hiring Enterprises</span>
+                <span>Recruiters featured</span>
               </div>
             </div>
 
@@ -443,7 +442,7 @@ export function TestimonialsPage() {
                 Explore campus stories
               </a>
               <Link to="/contact" className="pyr-btn pyr-btn-outline-light">
-                Book an institutional audit
+                Request an audit
               </Link>
             </div>
           </div>
@@ -465,10 +464,10 @@ export function TestimonialsPage() {
             <div className="testimonials-wheel-layout">
               <div className="testimonials-wheel-col">
                 <div className="testimonials-index-head" data-anim="lead">
-                  <h2>Measured impact, campus by campus.</h2>
+                  <h2>Stories from placement teams</h2>
                   <p className="testimonials-section-sub">
-                    {phone ? 'Choose a campus, then tap its photos to explore the story.' :
-                      'Scroll, drag, or click the wheel to inspect each campus’s three-photo stack and verified outcomes.'}
+                    {phone ? 'Choose a college and tap a photo to see the next one.' :
+                      'Scroll through the colleges or choose one by name.'}
                   </p>
                 </div>
 
@@ -511,7 +510,7 @@ export function TestimonialsPage() {
       <section className="pyr-section pyr-sand testimonials-voices-section" aria-labelledby="partner-outcomes-title">
         <div className="pyr-shell">
           <div id="institutions" className="partner-deck-heading">
-            <h2 id="partner-outcomes-title">What changed on campus.</h2>
+            <h2 id="partner-outcomes-title">Results by college</h2>
           </div>
           <div className="partner-deck-toolbar">
             <div className="testimonials-filter-row" role="group" aria-label="Filter partner outcomes">
@@ -601,7 +600,7 @@ export function TestimonialsPage() {
       <section className="pyr-section pyr-light testimonials-recruiters-section">
         <div className="pyr-shell">
           <div className="testimonials-recruiters-head" data-anim="lead">
-            <h2>Hiring benchmarks aligned to 16+ enterprises.</h2>
+            <h2>Companies covered in training</h2>
           </div>
           <ul className="testimonials-recruiters-grid" role="list">
             {RECRUITER_PARTNERS.map((recruiter) => (
@@ -625,13 +624,13 @@ export function TestimonialsPage() {
       {/* E. CLOSING CTA */}
       <section className="home-closing">
         <div className="pyr-shell">
-          <h2>Ready to build your campus outcome story?</h2>
+          <h2>Planning your next placement season?</h2>
           <div className="pyr-btn-group">
             <Link to="/contact" className="pyr-btn pyr-btn-apex audit-link">
-              Book an institutional audit
+              Request an audit
             </Link>
             <Link to="/programs" className="pyr-btn pyr-btn-outline-light">
-              Explore 240h programs
+              Explore training tracks
             </Link>
           </div>
         </div>

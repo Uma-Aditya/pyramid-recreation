@@ -4,7 +4,7 @@ import { prefersReducedMotion } from '../lib/motion';
 
 const VERTEX_SHADER = `
   attribute float lvl, size, seed, band, free;
-  uniform float uP, uTime, uTapT, uAspect, uScale;
+  uniform float uP, uTime, uTapT, uAspect, uScale, uEdgeScale;
   uniform vec2 uMouse, uTap;
   varying vec3 vC;
   varying float vA;
@@ -58,7 +58,7 @@ const VERTEX_SHADER = `
     mv.xy += normalize(q + .0001) * ring * .7;
 
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = size * uScale * (1. + f + ring) / -mv.z;
+    gl_PointSize = size * mix(1., uEdgeScale, edge) * uScale * (1. + f + ring) / -mv.z;
 
     /* Royal blue layers with a red peak */
     vC = band < .5
@@ -258,6 +258,7 @@ export function ParticlePyramid({ className = '' }) {
       uTapT: { value: 9 },
       uAspect: { value: 1 },
       uScale: { value: 1 },
+      uEdgeScale: { value: 1 },
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -280,14 +281,15 @@ export function ParticlePyramid({ className = '' }) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       U.uAspect.value = w / h;
-      const far = Math.max(phone.matches ? 10.4 : 9.4, 10.8 / camera.aspect);
+      U.uEdgeScale.value = phone.matches ? 1.55 : 1;
+      const far = Math.max(phone.matches ? 9.85 : 9.4, (phone.matches ? 9.9 : 10.8) / camera.aspect);
       camera.position.set(0, far * 0.12, far);
       camera.lookAt(0, 0, 0);
 
       // Reframe inside the canvas so the label rail and its guide stay fixed.
       const framing = THREE.MathUtils.clamp(w / 440, 0.45, 1);
       camera.zoom = 1 + 0.14 * framing;
-      camera.setViewOffset(w, h, phone.matches ? 0 : w * 0.06 * framing, 0, w, h);
+      camera.setViewOffset(w, h, phone.matches ? 0 : w * 0.06 * framing, phone.matches ? h * 0.045 : 0, w, h);
       U.uScale.value =
         (h * renderer.getPixelRatio() * camera.zoom) /
         (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -510,11 +512,6 @@ export function ParticlePyramid({ className = '' }) {
         aria-hidden="true"
       >
         <div ref={canvasRef} className="particle-pyramid-canvas" />
-        <span className="pyramid-cue">Scroll to explore the five stages
-          <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M8 2v15m-6-6 6 6 6-6" />
-          </svg>
-        </span>
         <svg ref={arrowsRef} className="pyr-stage-arrows" aria-hidden="true" />
         <div ref={labelsRef} className="pyr-stage-rail" />
       </div>

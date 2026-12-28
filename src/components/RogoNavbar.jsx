@@ -9,7 +9,7 @@ const items = [
     label: 'Programs',
     links: [
       { label: 'All Programs', href: '/programs' },
-      { label: 'Programs & 240h Method', href: '/programs#ruler' },
+      { label: 'The 240-hour method', href: '/programs#ruler' },
       { label: 'Elite AI Batch', href: '/programs#elite' },
     ],
   },
@@ -201,7 +201,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
       {bannerOpen && (
         <div className="rogo-announcement" role="region" aria-label="Announcement">
           <Link to="/contact" className="rogo-announcement-link">
-            <span>2026 Institutional Audits &amp; Placement Cohorts</span>
+            <span>2026 audits and placement training</span>
             <span aria-hidden="true">→</span>
           </Link>
           <button

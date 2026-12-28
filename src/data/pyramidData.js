@@ -5,31 +5,31 @@ export const OFFERINGS = [
     studentsGet:
       '240 hours of branch-specific technical training, 60% hands-on labs, and structured interview preparation.',
     collegeGets:
-      'Higher placement readiness, weekly cohort visibility for placement cells, and stronger recruiter conversion.',
+      'Weekly updates on student progress help placement teams plan extra practice before hiring drives.',
   },
   {
     num: '02',
     name: 'Corporate Training',
     studentsGet:
-      'Applied upskilling across AI, cloud, data, and software engineering built around live project delivery.',
+      'Build projects in AI, cloud computing, data and software engineering.',
     collegeGets:
-      'Direct alignment between emerging enterprise engineering standards and campus curricula.',
+      'Update coursework to reflect the tools and practices engineering teams use.',
   },
   {
     num: '03',
-    name: 'Admissions, Placements & Institutional Transformation',
+    name: 'Admissions and placements',
     studentsGet:
-      'Guided pathways from enrolment through company-specific hiring drives and offer conversion.',
+      'Get guidance from enrolment through applications and interviews with specific companies.',
     collegeGets:
-      'Stronger admissions performance, industry engagement, and measurable institutional outcomes.',
+      'Track admissions, recruiter engagement and placement results together.',
   },
   {
     num: '04',
     name: 'EdTech Platforms',
     studentsGet:
-      'One connected journey across digital coursework, skill diagnostics, AI spoken fluency, and mock interviews.',
+      'Complete coursework, check skills and practise speaking and interviewing.',
     collegeGets:
-      'Five integrated GrayMatter Technologies platforms unifying ERP, LMS, employability, and placements.',
+      'Manage academic records, courses and placements through five GrayMatter Technologies platforms.',
   },
 ];
 
@@ -61,7 +61,7 @@ export const PLATFORMS = [
     id: 'campusezee',
     name: 'CampusEZee',
     category: 'Education ERP',
-    summary: 'Unified institutional operations from admissions to alumni.',
+    summary: 'Manage admissions, fees and student records in one place.',
     forWho: 'Principals, registrars, and administration teams',
     problem:
       'Fragmented spreadsheets and disconnected department tools slow down admissions, examinations, and campus services.',
@@ -81,7 +81,7 @@ export const PLATFORMS = [
     summary: 'Structured digital learning, assessments, and progress tracking.',
     forWho: 'Faculty, academic deans, and student cohorts',
     problem:
-      'Course delivery without continuous assessment visibility leaves faculty blind to falling comprehension until exams.',
+      'Regular assessments show faculty which topics students need to revisit before exams.',
     capabilities: [
       'Course management and structured academic content delivery',
       'Continuous learner progress and attendance tracking',
@@ -94,10 +94,10 @@ export const PLATFORMS = [
     id: 'competenzee',
     name: 'CompetenZee',
     category: 'Skills Intelligence & Employability',
-    summary: 'Skill diagnostics, competency-gap mapping, and readiness scores.',
+    summary: 'Compare student skills with the requirements of specific jobs.',
     forWho: 'Training & placement officers and department heads',
     problem:
-      'Colleges discover skill gaps too late—after recruiters reject students in first-round technical assessments.',
+      'Placement teams can spot gaps before students take their first technical assessment.',
     capabilities: [
       'Diagnostic skill assessments benchmarked to industry roles',
       'Individual and cohort competency-gap identification',
@@ -114,7 +114,7 @@ export const PLATFORMS = [
     summary: 'AI-powered spoken communication practice and fluency scoring.',
     forWho: 'Students preparing for HR rounds and client-facing roles',
     problem:
-      'Technically capable graduates miss offers when spoken clarity, confidence, and structured expression fall short.',
+      'Students practise explaining technical ideas clearly before interviews and group discussions.',
     capabilities: [
       'AI-powered spoken communication drills and simulations',
       'Automated feedback on fluency, clarity, and articulation',
@@ -127,7 +127,7 @@ export const PLATFORMS = [
     id: 'placeeazee',
     name: 'PlaceeaZee',
     category: 'Career & Placement Technology',
-    summary: 'Resume intelligence, AI mock interviews, and drive preparation.',
+    summary: 'Review résumés and rehearse interviews for specific employers.',
     forWho: 'Final-year cohorts and placement cell coordinators',
     problem:
       'Generic mock interviews fail to match the specific assessment patterns of product and enterprise recruiters.',
@@ -320,35 +320,35 @@ export const FOUNDER_DATA = {
   quote:
     'Educational success should be judged by institutional achievements, students’ practical capabilities, and the opportunities they receive—rather than just classrooms, courses, or degrees.',
   story: [
-    'Pyramid Innovations began with a direct mandate: helping college students build the practical, professional skills that degrees alone were not delivering.',
-    'Working closely with campuses revealed that employability could not be fixed in isolation. Weak admissions positioning, fragmented academic delivery, low technology adoption, and unstructured placement cells all compounded the gap.',
-    'To solve the complete institutional loop, the organisation expanded into five purpose-built EdTech platforms powered by GrayMatter Technologies—connecting ERP, digital learning, skill intelligence, AI spoken fluency, and placement technology.',
-    'Today, Pyramid Innovations partners with 60+ colleges and universities across India to align admissions, training, and placement performance into measurable outcomes.',
+    'Pyramid Innovations began with practical training for engineering students preparing for their first job interviews.',
+    'Working with colleges showed us how much placement teams depend on what happens earlier. They need to know what students have studied, how they performed and where they need more practice.',
+    'We expanded our work to include five GrayMatter Technologies platforms for campus records, online courses, skills assessment, spoken English and placements.',
+    'Today, we work with 60+ colleges and universities across India.',
   ],
   milestones: [
     {
       step: '01',
-      title: 'Student Skill Foundations',
+      title: 'Engineering labs',
       detail:
         'Started by delivering hands-on technical and employability training directly to engineering students.',
     },
     {
       step: '02',
-      title: 'Campus-Wide Diagnostics',
+      title: 'Campus assessments',
       detail:
-        'Expanded into full-institution partnerships after identifying systemic gaps across admissions, academics, and placement cells.',
+        'Colleges began reviewing admissions, coursework and placements together.',
     },
     {
       step: '03',
-      title: 'GrayMatter Technologies & 5 EdTech Platforms',
+      title: 'Five campus platforms',
       detail:
         'Engineered CampusEZee, Edvanta, CompetenZee, FluenZee, and PlaceeaZee to connect operations, learning, and career readiness.',
     },
     {
       step: '04',
-      title: '100K+ Learners & 400+ Hiring Partners',
+      title: '100K+ students',
       detail:
-        'Scaled the 240-hour, 9-track methodology across Hyderabad, Pune, and pan-India partner institutions.',
+        'Our training spans nine engineering branches. Campus hiring drives have included 400+ companies.',
     },
   ],
 };

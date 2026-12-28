@@ -19,14 +19,14 @@ const FOUNDER_CAROUSEL_ITEMS = [
   {
     src: '/images/campus-collab.jpg',
     alt: 'Students collaborating with instructors during a 240-hour hands-on lab',
-    title: '240-Hour Practice-First Workshops',
+    title: '240 hours of training',
     caption: '60% hands-on technical labs across 9 branch-specific tracks.',
   },
   {
     src: '/images/architecture-campus.jpg',
     alt: 'Partner university campus courtyard in daylight',
     title: '60+ Partner Institutions',
-    caption: 'Long-term institutional transformations across Hyderabad, Pune, and pan-India.',
+    caption: 'Partner colleges in Hyderabad, Pune and across India.',
   },
   {
     src: '/images/edtech-platform.jpg',
@@ -117,8 +117,7 @@ export function AboutPage() {
               Our founder, {FOUNDER_DATA.name}
             </h1>
             <p className="founder-page-sub founder-story-item">
-              Built course by course to connect campus learning, skill intelligence, and
-              career outcomes.
+              Ram S Jeevan has spent 18 years working in education and placements.
             </p>
 
             <div className="founder-story-body">
@@ -138,7 +137,7 @@ export function AboutPage() {
 
             <div className="founder-story-item founder-cta-row">
               <Link to="/contact" className="pyr-btn pyr-btn-primary audit-link">
-                Book an institutional audit
+                Request an audit
               </Link>
             </div>
           </div>
@@ -149,9 +148,9 @@ export function AboutPage() {
       <section className="pyr-section pyr-light founder-carousel-sec">
         <div className="pyr-shell">
           <div className="founder-carousel-head" data-anim="lead">
-            <h2>Inside Pyramid campuses.</h2>
+            <h2>Our work on campus</h2>
             <p>
-              Founder-led workshops, 240-hour training cohorts, and institutional partnerships.
+              From hands-on workshops to the software colleges use to track student progress.
             </p>
           </div>
           <ParallaxCarousel items={FOUNDER_CAROUSEL_ITEMS} speed={0.5} />
@@ -162,9 +161,9 @@ export function AboutPage() {
       <section className="pyr-section pyr-dark founder-milestones-sec">
         <div className="pyr-shell">
           <div className="s-timeline-head" data-anim="lead">
-            <h2>Institutional milestones.</h2>
+            <h2>How Pyramid grew</h2>
             <p className="s-timeline-sub">
-              From early hands-on student labs to a connected pan-India campus ecosystem.
+              What began in engineering labs now reaches colleges across India.
             </p>
           </div>
           <MilestoneTimeline milestones={FOUNDER_DATA.milestones} />
