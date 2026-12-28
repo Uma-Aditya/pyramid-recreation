@@ -1,3 +1,5 @@
+import { TestSample } from '../components/TestSample';
+import { usePhoneLayout } from '../lib/usePhoneLayout';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -34,6 +36,7 @@ export function HomePage({ introPhase = 'done' }) {
     'Pyramid Innovations partners with colleges and universities to align admissions, 240-hour training, and five connected EdTech platforms.'
   );
 
+  const phone = usePhoneLayout();
   const rootRef = useRef(null);
   const heroRevealRanRef = useRef(false);
   const heroRevealCtxRef = useRef(null);
@@ -479,33 +482,30 @@ export function HomePage({ introPhase = 'done' }) {
         <div className="pyr-shell pyr-grid home-hero-shell">
           <div className="home-hero-left">
             <h1 className="pyr-display home-hero-title">
-              <span className="hero-line-mask">
-                <span className="hero-line-inner">Campuses</span>
-              </span>
-              <span className="hero-line-mask">
-                <span className="hero-line-inner">that build</span>
-              </span>
-              <span className="hero-line-mask">
-                <span className="hero-line-inner">careers<span className="hero-period">.</span></span>
-              </span>
+              {(phone ? ['Campuses that', 'build careers'] : ['Campuses', 'that build', 'careers']).map((line, index, lines) => (
+                <span className="hero-line-mask" key={line}>
+                  <span className="hero-line-inner">{line}{index === lines.length - 1 ? <span className="hero-period">.</span> : ' '}</span>
+                </span>
+              ))}
             </h1>
 
             <p className="home-hero-promise home-hero-item">
-              We work with colleges to prepare students for campus hiring through 240 hours of coding practice, projects and mock interviews.
+              {phone
+                ? 'We prepare students for campus hiring with 240 hours of coding practice, projects and mock interviews.'
+                : 'We work with colleges to prepare students for campus hiring through 240 hours of coding practice, projects and mock interviews.'}
             </p>
 
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
                 <Link to="/contact" className="pyr-btn pyr-btn-primary audit-link">Book an institutional audit</Link>
-                <Link to="/programs" className="pyr-text-action">
-                  See the programs
-                </Link>
+                <TestSample />
               </div>
             </div>
           </div>
 
           <div className="home-hero-pyramid">
             <ParticlePyramid />
+            {phone && <span className="hero-scroll-note" aria-hidden="true">Scroll to explore the five stages &darr;</span>}
           </div>
         </div>
       </section>

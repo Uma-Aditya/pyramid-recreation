@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { usePhoneLayout } from '../lib/usePhoneLayout';
 import CardNav from './CardNav';
 import { PyramidLogo } from './PyramidLogo';
 
@@ -23,12 +24,86 @@ const items = [
   {
     label: 'Resources',
     links: [
-      { label: 'Institutions', href: '/testimonials#institutions' },
       { label: 'Testimonials', href: '/testimonials' },
-      { label: 'Home', href: '/' },
+      { label: 'Free Resources', href: '/#free-resources' },
     ],
   },
 ];
+
+const desktopSections = [
+  { label: 'Programs', links: [...items[0].links.slice(0, 2), items[1].links[2]] },
+  { label: 'Training Batches', links: [...items[1].links.slice(0, 2), items[0].links[2]] },
+  items[2],
+];
+
+function DesktopNavigation({ logo }) {
+  const [active, setActive] = useState(null);
+  const pinned = useRef(null);
+  const timer = useRef();
+  const nav = useRef(null);
+  const location = useLocation();
+
+  function close() {
+    clearTimeout(timer.current);
+    pinned.current = null;
+    setActive(null);
+  }
+
+  useEffect(close, [location]);
+  useEffect(() => {
+    const outside = event => {
+      if (!nav.current.contains(event.target)) close();
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      clearTimeout(timer.current);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, []);
+
+  return (
+    <nav className="desktop-nav" aria-label="Main" ref={nav}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && active !== null) {
+          nav.current.querySelector('[aria-expanded="true"]')?.focus();
+          close();
+        }
+      }}>
+      <Link to="/" className="card-nav__logo" aria-label="Pyramid Innovations Home" onClick={close}>{logo}</Link>
+      <div className="desktop-sections">
+        {desktopSections.map(({ label, links }, index) => (
+          <div key={label} className="desktop-section"
+            onPointerEnter={event => {
+              if (event.pointerType !== 'mouse') return;
+              clearTimeout(timer.current);
+              if (pinned.current !== index) pinned.current = null;
+              setActive(index);
+            }}
+            onPointerLeave={() => {
+              if (pinned.current === null) timer.current = setTimeout(close, 160);
+            }}>
+            <button type="button" aria-expanded={active === index} aria-controls={`section-${index}`}
+              onClick={() => {
+                if (pinned.current === index) return close();
+                clearTimeout(timer.current);
+                pinned.current = index;
+                setActive(index);
+              }}>
+              {label}<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
+            <div id={`section-${index}`} className="desktop-dropdown" inert={active !== index}>
+              {links.map(link => <Link key={link.href} to={link.href} onClick={close}>{link.label}</Link>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <Link className="card-nav__cta" to="/contact" onClick={close}><ContactButtonContent /></Link>
+    </nav>
+  );
+}
 
 function RouterLink({ href, ...props }) {
   return <Link to={href} {...props} />;
@@ -81,6 +156,8 @@ function ContactButtonContent() {
 }
 
 export function RogoNavbar({ navLogoRef, introActive }) {
+  const phone = usePhoneLayout();
+  const logo = <PyramidLogo ref={navLogoRef} style={{ visibility: introActive ? 'hidden' : 'visible', opacity: introActive ? 0 : 1 }} />;
   const [bannerOpen, setBannerOpen] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -139,17 +216,12 @@ export function RogoNavbar({ navLogoRef, introActive }) {
       )}
 
       <header className={scrolled ? 'rogo-header is-scrolled' : 'rogo-header'}>
+        {!phone ? <DesktopNavigation logo={logo} /> : (
         <CardNav
           open={open}
-          openOn="hover"
           onOpenChange={setOpen}
           linkComponent={RouterLink}
-          logo={
-            <PyramidLogo
-              ref={navLogoRef}
-              style={introActive ? { visibility: 'hidden', opacity: 0 } : { visibility: 'visible', opacity: 1 }}
-            />
-          }
+          logo={logo}
           logoAlt="Pyramid Innovations Home"
           logoHref="/"
           items={items}
@@ -160,6 +232,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
           stagger={0.14}
           intro={!introActive}
         />
+        )}
       </header>
     </div>
   );

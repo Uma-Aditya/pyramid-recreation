@@ -273,20 +273,21 @@ export function ParticlePyramid({ className = '' }) {
     pyramid.rotation.y = 0.5;
     scene.add(pyramid);
 
+    const phone = window.matchMedia('(max-width: 767px)');
     const resize = () => {
       const w = Math.max(1, canvas.clientWidth);
       const h = Math.max(1, canvas.clientHeight);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       U.uAspect.value = w / h;
-      const far = Math.max(9.4, 10.8 / camera.aspect);
+      const far = Math.max(phone.matches ? 10.4 : 9.4, 10.8 / camera.aspect);
       camera.position.set(0, far * 0.12, far);
       camera.lookAt(0, 0, 0);
 
       // Reframe inside the canvas so the label rail and its guide stay fixed.
       const framing = THREE.MathUtils.clamp(w / 440, 0.45, 1);
       camera.zoom = 1 + 0.14 * framing;
-      camera.setViewOffset(w, h, w * 0.06 * framing, 0, w, h);
+      camera.setViewOffset(w, h, phone.matches ? 0 : w * 0.06 * framing, 0, w, h);
       U.uScale.value =
         (h * renderer.getPixelRatio() * camera.zoom) /
         (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -309,7 +310,7 @@ export function ParticlePyramid({ className = '' }) {
       tip.classList.add('pyr-stage-arrow-tip');
       group.append(line, tip);
       arrows.appendChild(group);
-      return { element, group, line, tip, visibility: 0.82 };
+      return { element, group, line, tip, visibility: 0 };
     });
 
     const guide = document.createElementNS(arrows.namespaceURI, 'path');
@@ -321,17 +322,21 @@ export function ParticlePyramid({ className = '' }) {
       const labelX = labelRail.offsetLeft - 4;
       const guideX = labelX - Math.min(35, canvas.clientWidth * 0.12);
       const centerY = ({ element }) => element.offsetTop + element.offsetHeight / 2;
-      const top = centerY(labels[labels.length - 1]) - 8;
-      const bottom = centerY(labels[0]) + 8;
-      guide.setAttribute('d', `M${guideX - 5} ${top} H${guideX} V${bottom} H${guideX - 5}`);
-      guide.style.opacity = String(Math.max(...labels.map(({ visibility }) => visibility)) * 0.35);
+      const progressY = THREE.MathUtils.clamp(U.uP.value, 0, labels.length - 1);
+      const current = Math.floor(progressY);
+      const startY = centerY(labels[0]);
+      const endY = THREE.MathUtils.lerp(centerY(labels[current]),
+        centerY(labels[Math.min(current + 1, labels.length - 1)]), progressY - current);
+      guide.setAttribute('d', `M${guideX} ${startY} V${endY}`);
+      guide.style.opacity = String(Math.min(U.uP.value, 1) * 0.35);
 
       labels.forEach((label, index) => {
-        const visible = index <= activeStage ? 1 : 0.82;
-        label.visibility = calm
+        const visible = THREE.MathUtils.smoothstep(U.uP.value - index, 0, 0.32);
+        const progress = calm || Math.abs(visible - label.visibility) < 0.002
           ? visible
-          : THREE.MathUtils.lerp(label.visibility, visible, 1 - Math.exp(-dt * 8));
-        const progress = label.visibility;
+          : THREE.MathUtils.lerp(label.visibility, visible, 1 - Math.exp(-dt * 14));
+        label.visibility = progress;
+        if (!calm) label.element.style.transform = `translateY(${(1 - progress) * 12}px)`;
         const active = index === activeStage;
         label.element.classList.toggle('now', active);
         label.group.classList.toggle('now', active);
@@ -410,7 +415,6 @@ export function ParticlePyramid({ className = '' }) {
     let rafId = 0;
     const clock = new THREE.Clock();
 
-    const phone = window.matchMedia('(max-width: 767px)');
     const loop = () => {
       rafId = 0;
       if (!isVisible || document.hidden) return;
@@ -422,6 +426,7 @@ export function ParticlePyramid({ className = '' }) {
         ? Math.max(240, trackRect.top + window.scrollY - stickyTop)
         : Math.max(1, track.offsetHeight - wrap.offsetHeight);
       const advance = Math.max(0, window.scrollY);
+      track.classList.toggle('has-progress', advance > 2);
       const target = 5 * Math.min(1, advance / (scrollRange * 0.84));
       const delta = target - U.uP.value;
       U.uP.value = calm || Math.abs(delta) < 0.005

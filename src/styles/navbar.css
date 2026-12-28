@@ -284,3 +284,87 @@
     gap: 8px;
   }
 }
+
+.desktop-nav {
+  --cn-bar: 60px;
+  --cn-inset: 8px;
+  --cn-radius: 18px;
+  --cn-cta-ink: white;
+  --cn-cta-hover: brightness(1.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1160px;
+  margin: auto;
+  height: var(--cn-bar);
+  padding: 8px 8px 8px 18px;
+  background: #faf7f1f7;
+  backdrop-filter: blur(16px);
+  border-radius: var(--cn-radius);
+  box-shadow: 0 8px 28px -12px #19332455, inset 0 0 0 1px #24423112;
+  font: 600 14px 'Plus Jakarta Sans', sans-serif;
+}
+.desktop-sections, .desktop-section, .desktop-section button {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.desktop-section { position: relative; }
+.desktop-section button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--pine);
+  padding-inline: clamp(10px, 1.65vw, 26px);
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.desktop-section button[aria-expanded=true],
+.rogo-header .card-nav__menu[aria-expanded=true] {
+  color: var(--brick-red);
+}
+
+.desktop-section button svg { transition: transform 280ms ease; }
+.desktop-section button[aria-expanded=true] svg { transform: rotate(180deg); }
+.desktop-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: 248px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  background: var(--pine);
+  box-shadow: 0 14px 32px -12px #13241966;
+  transform-origin: top;
+  transition: opacity 210ms ease, transform 330ms var(--ease-ui);
+  transform: translateX(-50%);
+}
+.desktop-dropdown::before { content: ''; position: absolute; inset: -15px 0 100%; }
+.desktop-dropdown[inert] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -9px) scale(.98);
+}
+.desktop-dropdown a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  color: var(--sand);
+  text-decoration: none;
+  transition: color 200ms, padding 240ms ease;
+}
+.desktop-dropdown a + a { border-top: 1px solid var(--hairline-dark); }
+.desktop-dropdown a::after { content: '↗'; color: #e9c37c; }
+.desktop-dropdown a:is(:hover,:focus-visible) { color: #ffdb91; padding-left: 5px; }
+@media (max-width: 870px) {
+  .desktop-nav { font-size: 13px; padding-left: 10px; }
+  .desktop-nav .card-nav__logo { width: 116px; }
+  .desktop-section button { padding-inline: 8px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-section button svg, .desktop-dropdown, .desktop-dropdown a { transition: none; }
+}
+.desktop-section button:focus:not(:focus-visible) { outline: none; }
+.desktop-section button:focus-visible { outline: 2px solid var(--sage); border-radius: 8px; }

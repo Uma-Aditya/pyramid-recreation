@@ -40,16 +40,73 @@
   }
 
   /* Home */
-  .pyr-main .home-hero-title { font-size: clamp(42px, 13vw, 64px); }
-  .home-hero-left { padding-bottom: 0; }
-  .home-hero-actions .pyr-btn-group { gap: 5px; }
-  .particle-pyramid-track { --stage-height: clamp(492px, 136vw, 620px); }
-  .particle-pyramid-wrap { gap: 12px; }
-  .pyr-stage-rail { margin-left: 8%; gap: 4px; }
-  .pyr-stage-lab { grid-template-columns: 1.1fr 1fr; min-height: 46px; }
-  .pyr-stage-lab b, .pyr-stage-lab small { font-size: clamp(12px, 3.2vw, 14px); }
-  .pyr-stage-lab b { flex-direction: column; gap: 2px; }
-  .pyr-stage-lab b i { font-size: 11px; }
+  .home-page .home-hero { padding-top: clamp(22px, 4svh, 44px); }
+  .home-hero-left { text-align: center; align-items: center; padding: 0; }
+  .pyr-main .home-hero-title {
+    font-size: clamp(36px, 11.7vw, 62px);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+  }
+  .pyr-main .home-hero-promise {
+    font-size: clamp(15px, 4vw, 17px);
+    line-height: 1.52;
+    max-width: 38ch;
+    margin: 16px auto 0;
+    text-wrap: balance;
+  }
+  .home-hero-actions { margin-top: 22px; }
+  .home-hero-actions .sample-test { text-align: left; }
+  .home-hero-actions .pyr-btn-group {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 5vw, 28px);
+  }
+  .pyr-main .home-hero-actions .pyr-btn {
+    width: auto;
+    padding-inline: clamp(12px, 4vw, 24px);
+    font-size: clamp(13px, 3.65vw, 16px);
+  }
+  .home-hero-actions .sample-trigger {
+    font-size: clamp(13px, 3.65vw, 16px);
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-color: #75867a;
+  }
+  .home-hero-pyramid {
+    position: relative;
+    margin-top: 12px;
+    --model-height: clamp(234px, 72vw, 350px);
+  }
+  .particle-pyramid-track { --stage-height: calc(var(--model-height) + 328px); }
+  .particle-pyramid-wrap { grid-template-rows: var(--model-height) 1fr; gap: 12px; }
+  .hero-scroll-note {
+    position: absolute;
+    top: calc(var(--model-height) + 12px);
+    inset-inline: 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-muted);
+    transition: opacity 160ms ease;
+  }
+  .has-progress + .hero-scroll-note { opacity: 0; }
+  .pyr-stage-arrows { display: none; }
+  .pyr-stage-rail { flex-direction: column; margin: 0; gap: 4px; }
+  .pyr-stage-lab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 60px;
+    gap: 3px;
+    padding: 8px 16px;
+    border-radius: 0 8px 8px 0;
+    border-left: 1px solid #b9ae92;
+  }
+  .pyr-stage-lab b { font-size: 15px; justify-content: space-between; }
+  .pyr-stage-lab small { font-size: 13px; }
+  .pyr-stage-lab b i { font-size: 14px; }
   .home-college-scrollbar .home-partner-tile { width: min(84vw, 352px); flex-basis: min(84vw, 352px); }
   .rb-pcarousel-toggle { min-height: 44px; }
   .rogo-header .card-nav[data-narrow] .card-nav__links { flex-direction: column; gap: 0; }
@@ -69,6 +126,14 @@
   .home-partners-footer { gap: 10px; }
   .home-partners-testimonials-link { font-size: 14px; }
   .home-founder-quote { line-height: 1.24; }
+  .home-founder-by { padding-top: 18px; border-top: 1px solid var(--hairline-light); }
+  .home-page .founder-note .pyr-text-action { justify-self: center; }
+  .home-page .home-proof .pyr-shell { display: flex; flex-direction: column; }
+  .home-proof .home-section-heading { display: contents; }
+  .home-page .home-proof .audit-link { order: 2; margin-top: 30px; }
+  .home-proof .proof-label { line-height: 1.35; }
+  .home-page .home-partners-lead { margin-top: 12px; }
+  .home-page .home-marquee-wrap { margin-top: 20px; }
 
   /* Programs */
   .sub-hero .pyr-grid { row-gap: 16px; }
@@ -192,4 +257,12 @@
   .rogo-header { padding-inline: 6px; }
   .rogo-header .card-nav__cta { padding-inline: 8px; font-size: 12px; }
   .rogo-header .card-nav__menu { padding-inline: 3px; }
+}
+
+@media (max-width: 767px) and (max-height: 710px) {
+  .home-page .home-hero { padding-top: 16px; }
+  .pyr-main .home-hero-promise { margin-top: 12px; }
+  .home-hero-actions { margin-top: 16px; }
+  .home-hero-pyramid { --model-height: clamp(165px, 31svh, 220px); margin-top: 4px; }
+  .hero-scroll-note { top: calc(var(--model-height) + 4px); }
 }

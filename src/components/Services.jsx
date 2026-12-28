@@ -3,8 +3,14 @@ import ScrollStack, { ScrollStackItem } from './reactbits/ScrollStack';
 import { SectionCurve } from './SectionCurve';
 import { OfferingArt } from './OfferingArt';
 import { OFFERINGS } from '../data/pyramidData';
-import { ServicePyramid } from './ServicePyramid';
 import '../styles/services.css';
+
+const photos = [
+  'campus-collab',
+  'placement-mentorship',
+  'architecture-campus',
+  'edtech-platform',
+];
 
 export function Services() {
   const [active, setActive] = useState(0);
@@ -14,7 +20,12 @@ export function Services() {
       <div className="pyr-shell services-layout">
         <div className="services-guide">
           <h2 id="services-title">Our services</h2>
-          <ServicePyramid active={active} />
+          <div className="service-photos" aria-hidden="true">
+            {photos.map((photo, index) => (
+              <img key={photo} src={`/images/${photo}.jpg`} alt="" decoding="async"
+                className={active === index ? 'is-current' : ''} />
+            ))}
+          </div>
         </div>
         <ScrollStack
           useWindowScroll fitViewport smoothScroll={false} stackPosition="var(--service-pin)"
