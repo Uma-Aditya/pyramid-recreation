@@ -53,15 +53,15 @@ function buildTier(face,base,top) {
     crease.addScaledVector(V(crease.x,0,crease.z).normalize(),0.023);
     const fold=d.clone().lerp(c,0.5);
     fold.y+=0.004;
-    face('#2045bd',a,crease,d);
-    face('#315bd4',d,crease,fold);
-    face('#4770e0',fold,crease,c);
-    face('#183783',crease,b,c);
-    face('#0b193c',crease,crease.clone().lerp(a,0.012),d);
-    face('#12275c',crease,crease.clone().lerp(b,0.01),c);
-    face('#86a9ff',a,b,b.clone().lerp(c,0.016),a.clone().lerp(d,0.016));
+    face('#c5263b',a,crease,d);
+    face('#db3040',d,crease,fold);
+    face('#ed4550',fold,crease,c);
+    face('#951529',crease,b,c);
+    face('#490916',crease,crease.clone().lerp(a,0.012),d);
+    face('#710e21',crease,crease.clone().lerp(b,0.01),c);
+    face('#ff9194',a,b,b.clone().lerp(c,0.016),a.clone().lerp(d,0.016));
   }
-  face('#3760c7',...top);
+  face('#e53743',...top);
 }
 
 const tipHeight = 1.02;
@@ -111,11 +111,11 @@ function foldSteps(face,t,levels) {
     const rows=rings.map((ring,k)=>pleat(ring[i],ring[j],k));
     for(let k=0;k<5;k++) {
       const lower=rows[k],upper=rows[k+1];
-      const original=k%2 ? ['#3760c7','#3760c7','#3760c7','#3760c7']
-        : ['#2045bd','#315bd4','#4770e0','#183783'];
-      const blue=['#2045bd','#2c52c6','#2c52c6','#193b9e'];
+      const original=k%2 ? ['#e53743','#e53743','#e53743','#e53743']
+        : ['#c5263b','#db3040','#ed4550','#951529'];
+      const crimson=['#c5263b','#d82b39','#d82b39','#a4182a'];
       for(let n=0;n<4;n++) {
-        face(blend(original[n],blue[n]),lower[n],lower[n+1],upper[n+1],upper[n]);
+        face(blend(original[n],crimson[n]),lower[n],lower[n+1],upper[n+1],upper[n]);
       }
       // Fine edges give the paper a visible inward fold, without a
       // horizontal band or a second shell over the finished pyramid.
@@ -128,11 +128,11 @@ function foldSteps(face,t,levels) {
         outward.normalize().multiplyScalar(0.002);
         const delta=lower[4].clone().sub(lower[0]).normalize().multiplyScalar((n===1?-1:1)*0.012);
         const u=a.clone().add(outward),v=b.clone().add(outward);
-        face(blend(k%2?'#3760c7':'#102966','#102353'),u,v,v.clone().add(delta),u.clone().add(delta));
+        face(blend(k%2?'#e53743':'#741226','#660d20'),u,v,v.clone().add(delta),u.clone().add(delta));
       }
     }
   }
-  face('#17347f',...rings[5]);
+  face('#951529',...rings[5]);
 }
 
 // Two equal rigid segments. Project the bend direction onto the joint plane.
@@ -221,7 +221,7 @@ function climber(face,t,levels) {
     }
   }
 
-  // The four jacket panels become the actual four faces of the blue apex.
+  // The four jacket panels become the actual four faces of the red apex.
   const hem=square(hip.x,hip.y-0.04,0,0.135,0.17);
   const collar=square(neck.x,neck.y,0,0.098,0.171);
   const rim=square(0,summit,0,radiusAt(summit,summit));
@@ -231,14 +231,14 @@ function climber(face,t,levels) {
     const j=(i+1)%4;
     const a=hem[i],b=hem[j],c=collar[j],d=collar[i];
     const mid=a.clone().lerp(b,0.51);
-    face('#86adff',a,mid,d);
-    face('#b7d2ff',mid,b,c,d);
+    face(color('#86adff').clone().lerp(color('#e32d3c'),seal),a,mid,d);
+    face(color('#b7d2ff').clone().lerp(color('#f0444c'),seal),mid,b,c,d);
     const inset=a.clone().lerp(b,0.018);
     inset.y+=0.004;
-    face('#315bd4',a,inset,d);
+    face(color('#315bd4').clone().lerp(color('#ad1429'),seal),a,inset,d);
   }
-  face('#527ce8',...collar);
-  face('#2045bd',...hem);
+  face(color('#527ce8').clone().lerp(color('#ff6163'),seal),...collar);
+  face(color('#2045bd').clone().lerp(color('#c5263b'),seal),...hem);
   if(seal<1) {
     const center=neck.clone().addScaledVector(forward,0.075);
     center.y+=0.187;

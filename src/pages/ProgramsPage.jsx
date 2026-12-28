@@ -65,46 +65,58 @@ function Method() {
   );
 }
 
+const trackOverview = {
+  product: {
+    photo: 'edtech-platform',
+    description: 'Students practise timed coding problems, design services and build a web application they can defend in a product engineering interview.',
+  },
+  service: {
+    photo: 'campus-collab',
+    description: 'Students prepare for IT services recruitment through aptitude tests, programming exercises, group discussions and mock interviews.',
+  },
+  elite: {
+    photo: 'placement-mentorship',
+    description: 'Selected students build and deploy AI applications, then present a working product for engineering review.',
+  },
+};
+
 function Modules({ track }) {
-  const [pinned, setPinned] = useState(0);
-  const [preview, setPreview] = useState(null);
+  const [expanded, setExpanded] = useState(null);
+  const overview = trackOverview[track.id];
+  const hours = track.modules.reduce((sum, mod) => sum + mod.hours, 0);
   return (
-    <div className="course-content program-reveal">
-      <p>{track.purpose}</p>
-      <div className="course-list" onPointerLeave={() => setPreview(null)}>
+    <>
+      <div className="course-overview program-reveal">
+        <img src={'/images/' + overview.photo + '.jpg'} alt="" width="1344" height="820" loading="lazy" />
+        <p>{overview.description}</p>
+        <div>{track.modules.length} modules <span aria-hidden="true">/</span> {hours} hours</div>
+      </div>
+      <ol className="course-list program-reveal" aria-label={track.label}>
         {track.modules.map((mod, i) => {
-          const open = i === pinned || i === preview;
+          const open = expanded === i;
           const id = track.id + '-module-' + i;
           return (
-            <div key={mod.name} className="course-module">
+            <li key={mod.name} className="course-module">
               <button type="button" aria-expanded={open} aria-controls={id}
-                onPointerEnter={e => {
-                  if (e.pointerType === 'mouse' && window.matchMedia('(min-width:768px)').matches) setPreview(i);
-                }}
-                onClick={() => {
-                  setPreview(null);
-                  setPinned(i === pinned ? null : i);
-                }}>
-                <span>0{i + 1}</span>
+                onClick={() => setExpanded(open ? null : i)}>
+                <span aria-hidden="true">0{i + 1}</span>
                 <strong>{mod.name}</strong>
                 <span>{mod.hours} hrs</span>
                 <span className="course-toggle" aria-hidden="true" />
               </button>
+              <p>{mod.after}</p>
               <div className="course-fold" id={id} aria-hidden={!open}>
-                <div>
-                  <p>{mod.after}</p>
-                  <p><strong>Topics</strong> {mod.topics}</p>
-                </div>
+                <div><p><strong>Topics covered</strong> {mod.topics}</p></div>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
       <dl className="course-meta">
         <div><dt>Technology stack</dt><dd>{track.stack}</dd></div>
         <div><dt>Target recruiters</dt><dd>{track.recruiters}</dd></div>
       </dl>
-    </div>
+    </>
   );
 }
 
@@ -149,21 +161,20 @@ export function ProgramsPage() {
 
       <Method />
 
-      <section ref={curriculum} id="curriculum" className="pyr-shell program-split program-curriculum" aria-labelledby="curriculum-title">
-        <div className="course-picker">
-          <h2 id="curriculum-title">Curriculum by track</h2>
+      <section ref={curriculum} id="curriculum" className="program-curriculum" aria-labelledby="curriculum-title">
+        <div className="pyr-shell course-picker">
+          <h2 id="curriculum-title">Curriculum <em>by track</em></h2>
           <div role="group" aria-label="Choose a training track">
             {SYLLABUS_TRACKS.map(item => (
               <button type="button" key={item.id} id={'track-' + item.id}
                 aria-pressed={item.id === track.id}
-                onPointerEnter={event => { if (event.pointerType === 'mouse') setTrack(item); }}
                 onClick={() => setTrack(item)}>
-                {item.label.replace(' Track', '')}<span aria-hidden="true">→</span>
+                {item.label.replace(' Track', '')}
               </button>
             ))}
           </div>
+          <Modules key={track.id} track={track} />
         </div>
-        <Modules key={track.id} track={track} />
       </section>
     </div>
   );
