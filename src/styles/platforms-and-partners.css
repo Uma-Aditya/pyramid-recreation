@@ -421,11 +421,6 @@
 }
 
 
-.pyramid-scroll-hint {
-  display: none;
-}
-
-/* Single-column layouts and touch controls. */
 @media (max-width: 767px) {
   :root {
     --side-pad: clamp(1rem, 5vw, 2rem);
@@ -485,30 +480,6 @@
 
   .particle-pyramid-canvas {
     position: relative;
-  }
-
-  .pyramid-scroll-hint {
-    display: grid;
-    position: absolute;
-    inset: 0;
-    align-content: center;
-    justify-items: center;
-    gap: 1rem;
-    color: #416354;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    opacity: 0;
-    transition: opacity 180ms ease;
-    pointer-events: none;
-  }
-
-  .pyramid-scroll-hint svg {
-    color: #a06a19;
-  }
-
-  .show-scroll-hint .pyramid-scroll-hint {
-    opacity: 1;
   }
 
   .particle-pyramid-track {

@@ -161,6 +161,7 @@ const CardNav = ({
   const cardRefs = useRef([]);
   const engineRef = useRef(null);
   const leaveRef = useRef(0);
+  const previewRef = useRef(false);
   const barRef = useRef(null);
   const introRef = useRef(intro);
   const [openState, setOpenState] = useState(defaultOpen);
@@ -318,6 +319,7 @@ const CardNav = ({
 
   useLayoutEffect(() => {
     if (open) setShown(true);
+    else previewRef.current = false;
     engineRef.current?.refresh();
     engineRef.current?.wake();
   }, [open]);
@@ -385,18 +387,30 @@ const CardNav = ({
     });
   }, []);
 
-  const hover = openOn === 'hover';
-
-  const onPointerEnter = event => {
-    if (!hover || event.pointerType === 'touch') return;
-    window.clearTimeout(leaveRef.current);
+  // A mouse previews the dropdown. A click pins it until dismissal.
+  const previewMenu = event => {
+    if (openOn !== 'hover' || event.pointerType !== 'mouse' || open ||
+        !window.matchMedia('(min-width: 768px) and (hover: hover)').matches) return;
+    previewRef.current = true;
     setOpen(true);
   };
 
-  const onPointerLeave = event => {
-    if (!hover || event.pointerType === 'touch') return;
+  const toggleMenu = () => {
     window.clearTimeout(leaveRef.current);
-    leaveRef.current = window.setTimeout(() => setOpenRef.current(false), 160);
+    const next = !open || previewRef.current;
+    previewRef.current = false;
+    setOpen(next);
+  };
+
+  const onPointerLeave = () => {
+    if (!previewRef.current) return;
+    window.clearTimeout(leaveRef.current);
+    leaveRef.current = window.setTimeout(() => {
+      const focusedLink = rootRef.current?.querySelector('.card-nav__content :focus-visible');
+      if (previewRef.current && !focusedLink) {
+        setOpenRef.current(false);
+      }
+    }, 180);
   };
 
   const anchor = (target, props, children) => {
@@ -435,7 +449,7 @@ const CardNav = ({
       data-shown={shown || open ? '' : undefined}
       data-narrow={narrow ? '' : undefined}
       style={{ ...vars, ...style }}
-      onPointerEnter={onPointerEnter}
+      onPointerEnter={() => window.clearTimeout(leaveRef.current)}
       onPointerLeave={onPointerLeave}
     >
       <nav ref={panelRef} className={PANEL} aria-label={ariaLabel}>
@@ -449,7 +463,8 @@ const CardNav = ({
               aria-expanded={open}
               aria-controls={contentId}
               aria-label={menuLabel ? undefined : open ? 'Close menu' : 'Open menu'}
-              onClick={() => setOpen(!open)}
+              onPointerEnter={previewMenu}
+              onClick={toggleMenu}
             >
               <span className={BURGER} aria-hidden="true">
                 <span className={LINE_TOP} />

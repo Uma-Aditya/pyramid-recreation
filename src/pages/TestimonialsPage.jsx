@@ -1,3 +1,4 @@
+import { usePhoneLayout } from '../lib/usePhoneLayout';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { PARTNER_INSTITUTIONS, RECRUITER_PARTNERS } from '../data/pyramidData';
@@ -245,6 +246,7 @@ function PartnerOutcome({ institution }) {
 }
 
 export function TestimonialsPage() {
+  const phone = usePhoneLayout();
   const rootRef = useRef(null);
   const storiesTrackRef = useRef(null);
   const lastScrollIdxRef = useRef(0);
@@ -465,27 +467,36 @@ export function TestimonialsPage() {
                 <div className="testimonials-index-head" data-anim="lead">
                   <h2>Measured impact, campus by campus.</h2>
                   <p className="testimonials-section-sub">
-                    Scroll, drag, or click the wheel to inspect each campus&rsquo;s three-photo
-                    stack and verified outcomes.
+                    {phone ? 'Choose a campus, then tap its photos to explore the story.' :
+                      'Scroll, drag, or click the wheel to inspect each campus’s three-photo stack and verified outcomes.'}
                   </p>
                 </div>
 
-                <OptionWheel
-                  items={wheelItems}
-                  value={activeStoryIdx}
-                  onChange={handleWheelChange}
-                  side="left"
-                  draggable={true}
-                  loop={false}
-                  blur={1.2}
-                  fade={0.65}
-                  fontSize={25}
-                  spacing={56}
-                  curve={280}
-                  tilt={9}
-                  smoothing={0.14}
-                  ariaLabel="Partner colleges"
-                />
+                {phone ? (
+                  <select className="campus-picker" aria-label="Partner college" value={activeStoryIdx}
+                    onChange={event => handleWheelChange(null, Number(event.target.value))}>
+                    {wheelItems.map(({ label, value }, idx) => (
+                      <option key={value} value={idx}>{label}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <OptionWheel
+                    items={wheelItems}
+                    value={activeStoryIdx}
+                    onChange={handleWheelChange}
+                    side="left"
+                    draggable={true}
+                    loop={false}
+                    blur={1.2}
+                    fade={0.65}
+                    fontSize={25}
+                    spacing={56}
+                    curve={280}
+                    tilt={9}
+                    smoothing={0.14}
+                    ariaLabel="Partner colleges"
+                  />
+                )}
               </div>
 
               <div className="testimonials-stack-stage-col">

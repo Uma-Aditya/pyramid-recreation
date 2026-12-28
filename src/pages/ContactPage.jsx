@@ -36,9 +36,26 @@ export function ContactPage() {
       return;
     }
 
+    if (!e.currentTarget.checkValidity()) {
+      setPrepared(false);
+      setError('Enter a valid email address.');
+      return;
+    }
     setError('');
     setPrepared(true);
   };
+
+  useEffect(() => {
+    if (prepared || error) {
+      rootRef.current?.querySelector('[role="status"], [role="alert"]')?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [prepared, error]);
+
+  const draft = [
+    `Institution: ${form.institution}`, `City / State: ${form.city}`,
+    `Goals: ${form.goals}`, `Name and role: ${form.name}`,
+    `Email: ${form.email}`, `Phone: ${form.phone}`
+  ].join('\n');
 
   return (
     <section ref={rootRef} className="pyr-light contact-sec">
@@ -51,9 +68,9 @@ export function ContactPage() {
           </p>
 
           <ul className="contact-steps" role="list">
-            <li>01 · Review current branch-wise placement and assessment readiness</li>
-            <li>02 · Map 240-hour training or EdTech gaps across departments</li>
-            <li>03 · Leave with an actionable rollout plan for your upcoming cohort</li>
+            <li><span className="step-number">01</span> Review current branch-wise placement and assessment readiness</li>
+            <li><span className="step-number">02</span> Map 240-hour training or EdTech gaps across departments</li>
+            <li><span className="step-number">03</span> Leave with an actionable rollout plan for your upcoming cohort</li>
           </ul>
 
           <div className="contact-direct">
@@ -64,7 +81,7 @@ export function ContactPage() {
         </div>
 
         <div className="contact-right" data-anim="lead">
-          <form className="contact-form" onSubmit={handleSubmit} noValidate>
+          <form className="contact-form" onSubmit={handleSubmit} onChange={() => setPrepared(false)} noValidate>
             <input
               type="text"
               name="website"
@@ -82,7 +99,7 @@ export function ContactPage() {
                 <div className="contact-field">
                   <label htmlFor="inst-name">College or University *</label>
                   <input
-                    id="inst-name"
+                    id="inst-name" autoComplete="organization"
                     type="text"
                     value={form.institution}
                     onChange={(e) => setForm({ ...form, institution: e.target.value })}
@@ -92,7 +109,7 @@ export function ContactPage() {
                 <div className="contact-field">
                   <label htmlFor="inst-city">City / State</label>
                   <input
-                    id="inst-city"
+                    id="inst-city" autoComplete="address-level2"
                     type="text"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -108,7 +125,7 @@ export function ContactPage() {
                 <label htmlFor="inst-goals">What would you like to improve? *</label>
                 <textarea
                   id="inst-goals"
-                  rows={2}
+                  rows={3}
                   value={form.goals}
                   onChange={(e) => setForm({ ...form, goals: e.target.value })}
                   placeholder="Admissions growth, 240-hour campus training, or EdTech deployment"
@@ -132,7 +149,7 @@ export function ContactPage() {
                 <div className="contact-field">
                   <label htmlFor="contact-email">Institutional email *</label>
                   <input
-                    id="contact-email"
+                    id="contact-email" autoComplete="email"
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -142,7 +159,7 @@ export function ContactPage() {
                 <div className="contact-field">
                   <label htmlFor="contact-phone">Phone number</label>
                   <input
-                    id="contact-phone"
+                    id="contact-phone" autoComplete="tel"
                     type="tel"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -160,18 +177,18 @@ export function ContactPage() {
 
             {prepared && (
               <div role="status" style={{ padding: '1rem', background: 'var(--limestone)', borderLeft: '3px solid var(--pine)' }}>
-                <strong>No backend endpoint is connected yet.</strong> Please send these details
-                directly to{' '}
-                <a href={`mailto:${CONTACT_INFO.email}?subject=Institutional%20Audit%20—%20${encodeURIComponent(form.institution)}`}>
-                  {CONTACT_INFO.email}
-                </a>{' '}
-                or call {CONTACT_INFO.phone}.
+                <strong>Your request is ready to send.</strong> Open the draft in your email app and send it to {CONTACT_INFO.email}.
+                <a className="contact-draft" href={`mailto:${CONTACT_INFO.email}?subject=Institutional%20Audit%20—%20${encodeURIComponent(form.institution)}&body=${encodeURIComponent(draft)}`}>
+                  Open email draft →
+                </a>
               </div>
             )}
 
-            <button type="submit" className="pyr-btn pyr-btn-primary audit-link">
-              Book an institutional audit
-            </button>
+            {!prepared && (
+              <button type="submit" className="pyr-btn pyr-btn-primary audit-link">
+                Prepare audit email
+              </button>
+            )}
           </form>
         </div>
       </div>

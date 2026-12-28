@@ -121,6 +121,7 @@ export function HomePage({ introPhase = 'done' }) {
     let rafId = 0;
     let lastTime = performance.now();
     let userDragging = false;
+    let resumeAt = 0;
     const targetSpeedPxPerSec = 36;
 
     const getLoopWidth = () => firstGroup.getBoundingClientRect().width;
@@ -140,7 +141,9 @@ export function HomePage({ introPhase = 'done' }) {
     const onPointerDown = () => {
       userDragging = true;
     };
-    const onPointerUp = () => {
+    const onPointerUp = (event) => {
+      if (!userDragging) return;
+      if (event.pointerType === 'touch') resumeAt = performance.now() + 2400;
       userDragging = false;
       scrollPosRef.current = viewport.scrollLeft;
       lastTime = performance.now();
@@ -156,7 +159,7 @@ export function HomePage({ introPhase = 'done' }) {
         collegeHoverRef.current ||
         popoutOpenRef.current ||
         mobileOpenRef.current ||
-        userDragging ||
+        userDragging || now < resumeAt ||
         document.hidden;
 
       if (shouldPause) {
@@ -200,6 +203,14 @@ export function HomePage({ introPhase = 'done' }) {
       if (popoutRafRef.current) cancelAnimationFrame(popoutRafRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mobilePartner) return;
+    rootRef.current?.querySelector('.partner-mobile-panel-wrap')?.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+    });
+  }, [mobilePartner]);
 
   // Close pop-out / mobile panel on Escape or resize across breakpoint
   useEffect(() => {
@@ -374,8 +385,8 @@ export function HomePage({ introPhase = 'done' }) {
   };
 
   const handleTileEnter = (inst, tileKey, e) => {
-    collegeHoverRef.current = true;
     if (!isHoverDevice()) return;
+    collegeHoverRef.current = true;
     // Do not interrupt an already-open card with stray events from neighboring tiles
     if (popoutOpenRef.current && !popoutClosingRef.current) return;
     const tileEl = e.currentTarget;
@@ -493,7 +504,7 @@ export function HomePage({ introPhase = 'done' }) {
             </div>
           </div>
 
-          <div className="home-hero-pyramid home-hero-item">
+          <div className="home-hero-pyramid">
             <ParticlePyramid />
           </div>
         </div>
@@ -549,7 +560,7 @@ export function HomePage({ introPhase = 'done' }) {
                 : undefined
             }
             onMouseEnter={() => {
-              collegeHoverRef.current = true;
+              if (isHoverDevice()) collegeHoverRef.current = true;
             }}
             onMouseLeave={() => {
               if (!popoutOpenRef.current) {

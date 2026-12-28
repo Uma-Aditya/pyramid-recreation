@@ -359,7 +359,7 @@ export function Preloader({ navLogoRef, pageRef, onRevealStart, onComplete, slow
           revealAt + revealDur * 0.5
         );
 
-        // The phone header has no landing point for the wordmark.
+        // Fall back to a fade if the logo has no measurable target.
         if (!targetRect.width) {
           tl.to(wrapEl, {
             opacity: 0,

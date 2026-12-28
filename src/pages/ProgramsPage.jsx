@@ -1,3 +1,4 @@
+import { usePhoneLayout } from '../lib/usePhoneLayout';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
@@ -22,6 +23,7 @@ export function ProgramsPage() {
     'Five structured stages from Employability Reset to Offer Conversion, plus Product-Based, Service-Based, and Elite Batch syllabuses.'
   );
 
+  const phone = usePhoneLayout();
   const rootRef = useRef(null);
   const rulerRef = useRef(null);
   const curriculumRef = useRef(null);
@@ -32,7 +34,7 @@ export function ProgramsPage() {
     const clean = (hash || '').replace('#', '');
     return SYLLABUS_TRACKS.some((t) => t.id === clean) ? clean : SYLLABUS_TRACKS[0].id;
   });
-  const [activeModuleIndex, setActiveModuleIndex] = useState(0);
+  const [activeModuleIndex, setActiveModuleIndex] = useState(-1);
 
   const currentTrack =
     SYLLABUS_TRACKS.find((t) => t.id === activeTrackId) || SYLLABUS_TRACKS[0];
@@ -60,7 +62,7 @@ export function ProgramsPage() {
 
   const scrollToSection = (el) => {
     if (!el) return;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96);
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 96));
     window.scrollTo({
       top,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
@@ -97,7 +99,7 @@ export function ProgramsPage() {
     if (!matched) return undefined;
 
     setActiveTrackId(matched.id);
-    setActiveModuleIndex(0);
+    setActiveModuleIndex(-1);
 
     const timer = window.setTimeout(() => {
       scrollToSection(curriculumRef.current);
@@ -109,19 +111,12 @@ export function ProgramsPage() {
   }, [hash]);
 
   const handleTrackSwitch = (track) => {
+    if (track.id === activeTrackId) return;
     setActiveTrackId(track.id);
-    setActiveModuleIndex(0);
+    setActiveModuleIndex(-1);
     animateTrackSwap();
-    scrollToSection(curriculumRef.current);
+    if (phone) scrollToSection(curriculumRef.current);
     requestAnimationFrame(() => ScrollTrigger.refresh());
-  };
-
-  const handleModuleSelect = (_, idx) => {
-    setActiveModuleIndex(idx);
-    const modEl = document.getElementById(`syllabus-detail-${idx}`);
-    if (modEl) {
-      modEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
   };
 
   const flowingItems = currentTrack.modules.map((mod, idx) => ({
@@ -166,6 +161,7 @@ export function ProgramsPage() {
                   key={phase.stage}
                   type="button"
                   data-anim="item"
+                  aria-pressed={activePhase === idx}
                   onClick={() => setActivePhase(idx)}
                   style={{ flexGrow: phase.hours, flexBasis: 0, textAlign: 'left', color: 'inherit', fontFamily: 'inherit', cursor: 'pointer' }}
                   className={`ruler-phase ${activePhase === idx ? 'is-active' : ''}`}
@@ -198,10 +194,13 @@ export function ProgramsPage() {
                 type="button"
                 role="tab"
                 aria-selected={activeTrackId === track.id}
+                onPointerEnter={event => {
+                  if (!phone && event.pointerType === 'mouse') handleTrackSwitch(track);
+                }}
                 onClick={() => handleTrackSwitch(track)}
                 className={`syllabus-tab ${activeTrackId === track.id ? 'is-active' : ''}`}
               >
-                {track.label}
+                {phone ? track.label.replace(' Track', '') : track.label}
               </button>
             ))}
           </div>
@@ -217,27 +216,43 @@ export function ProgramsPage() {
               overflow: 'hidden',
             }}
           >
-            <FlowingMenu
-              items={flowingItems}
-              speed={55}
-              direction="alternate"
-              stretch={0.6}
-              magnet={0.25}
-              followCursor={0.4}
-              align="left"
-              showIndex
-              showArrow
-              dimInactive
-              revealDetailsOnScroll
-              activeIndex={activeModuleIndex}
-              onItemClick={(_, idx) => setActiveModuleIndex(idx)}
-              bgColor="var(--sand)"
-              textColor="var(--ink)"
-              marqueeBgColor="var(--pine)"
-              marqueeTextColor="var(--limestone)"
-              borderColor="var(--hairline-light)"
-              ariaLabel={`${currentTrack.label} Modules`}
-            />
+            {phone ? (
+              <div className="phone-modules" key={currentTrack.id}>
+                {currentTrack.modules.map((mod, idx) => (
+                  <details key={mod.name} open={idx === 0}>
+                    <summary>
+                      <span>{mod.name}</span>
+                      <small>{mod.hours} hrs</small>
+                    </summary>
+                    <p>{mod.after}</p>
+                    <p><strong>Topics</strong> {mod.topics}</p>
+                  </details>
+                ))}
+              </div>
+            ) : (
+              <FlowingMenu
+                items={flowingItems}
+                speed={55}
+                direction="alternate"
+                stretch={0.6}
+                magnet={0.25}
+                followCursor={0.4}
+                align="left"
+                showIndex
+                showArrow
+                dimInactive
+                key={currentTrack.id}
+                intro={false}
+                activeIndex={activeModuleIndex}
+                onItemClick={(_, idx) => setActiveModuleIndex(prev => prev === idx ? -1 : idx)}
+                bgColor="var(--sand)"
+                textColor="var(--ink)"
+                marqueeBgColor="var(--pine)"
+                marqueeTextColor="var(--limestone)"
+                borderColor="var(--hairline-light)"
+                ariaLabel={`${currentTrack.label} Modules`}
+              />
+            )}
           </div>
 
           <div className="syllabus-meta">

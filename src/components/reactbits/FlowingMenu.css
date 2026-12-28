@@ -321,3 +321,14 @@
     padding: 0.9rem 14px 1.1rem;
   }
 }
+
+.flowing-menu__link[aria-expanded] .flowing-menu__arrow {
+  transition: transform 320ms ease;
+}
+.flowing-menu__link[aria-expanded="true"] .flowing-menu__arrow {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flowing-menu__detail, .flowing-menu__detail-inner,
+  .flowing-menu__link[aria-expanded] .flowing-menu__arrow { transition: none; }
+}

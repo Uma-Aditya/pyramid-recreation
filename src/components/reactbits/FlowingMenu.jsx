@@ -613,7 +613,7 @@ function FlowingMenu({
           );
           const isExpanded = revealDetailsOnScroll
             ? revealedSet.has(index) || expandedIndex === index
-            : expandedIndex === index;
+            : active || expandedIndex === index;
           return (
             <li
               key={`${item.text}-${index}`}
@@ -635,7 +635,11 @@ function FlowingMenu({
                     {content}
                   </a>
                 ) : (
-                  <button type="button" className={LINK} aria-current={active ? 'page' : undefined} {...handlers}>
+                  <button type="button" className={LINK} aria-expanded={isExpanded} {...handlers}
+                    onClick={event => {
+                      if (active) release('bottom');
+                      handlers.onClick(event);
+                    }}>
                     {content}
                   </button>
                 )}

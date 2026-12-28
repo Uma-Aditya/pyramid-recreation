@@ -1,28 +1,26 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../lib/motion';
 
 const VERTEX_SHADER = `
   attribute float lvl, size, seed, band, free;
-  uniform float uAct, uPreview;
-  uniform vec3 cAct;
   uniform float uP, uTime, uTapT, uAspect, uScale;
   uniform vec2 uMouse, uTap;
-  uniform vec3 cLow, cMid, cTop;
   varying vec3 vC;
   varying float vA;
 
   void main() {
-    float a = smoothstep(0., 1., clamp((uP * 1.18 - lvl - seed * .06) / .12, 0., 1.));
-    // Show a stable lattice on all five tiers before the remaining points gather.
+    // Each unit of progress fills one tier, leaving the edges in place.
     float edge = step(2.5, free);
-    float lattice = (1. - step(.5, free)) * step(.28, seed);
-    float preview = max(edge, lattice) * uPreview;
-    float visibility = max(a, preview * .75);
-    a = max(a, preview);
+    float heightInTier = clamp(lvl * 5. - band, 0., 1.);
+    float start = .66 * heightInTier + .12 * seed;
+    float visibility = max(edge, smoothstep(start, start + .22, uP - band));
+    if (visibility <= 0.) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      gl_PointSize = 1.;
+      return;
+    }
     vec3 p = position;
-    p.xz *= 1. + (1. - a) * (.5 + seed);      /* gathers inward */
-    p.y -= (1. - a) * (.5 + seed * .6);       /* rises from below */
     p += .006 * step(size, .05) * vec3(
       sin(uTime + seed * 40.),
       cos(uTime * .8 + seed * 70.),
@@ -111,7 +109,7 @@ export function ParticlePyramid({ className = '' }) {
   const labelsRef = useRef(null);
   const arrowsRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const track = trackRef.current;
     const canvas = canvasRef.current;
@@ -137,9 +135,9 @@ export function ParticlePyramid({ className = '' }) {
     const H = 3.2;
     // Keep whole rows per tier, with a smaller vertex budget for phones.
     const compact = canvas.clientWidth < 320;
-    const LAYERS = compact ? 90 : 105;
-    const faceDensity = compact ? 52 : 60;
-    const interiorCount = compact ? 10000 : 12000;
+    const LAYERS = compact ? 110 : 135;
+    const faceDensity = compact ? 62 : 72;
+    const interiorCount = compact ? 13500 : 16500;
     const GAP = 0.14;
     const band = [];
     const free = [];
@@ -201,6 +199,7 @@ export function ParticlePyramid({ className = '' }) {
     }
     loose = 0;
 
+    const outlineStart = size.length;
     /* Dense particle edges for each of the 5 layers */
     for (let b = 0; b < 5; b++) {
       const lo = b / 5;
@@ -219,7 +218,7 @@ export function ParticlePyramid({ className = '' }) {
           [corner(k, lo), corner(k, hi)],
         ].forEach(([p, q]) => {
           const steps = Math.ceil(
-            Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.016
+            Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.012
           );
           for (let j = 0; j < steps; j++) {
             const t = j / steps;
@@ -236,7 +235,7 @@ export function ParticlePyramid({ className = '' }) {
               p[2] + (q[2] - p[2]) * t + j3()
             );
             lvl.push(h);
-            size.push(0.022);
+            size.push(0.024);
             seed.push(0.9);
           }
         });
@@ -252,19 +251,13 @@ export function ParticlePyramid({ className = '' }) {
     geo.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1));
 
     const U = {
-      uP: { value: calm ? 1 : 0 },
+      uP: { value: 0 },
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(9, 9) },
       uTap: { value: new THREE.Vector2() },
       uTapT: { value: 9 },
       uAspect: { value: 1 },
       uScale: { value: 1 },
-      uPreview: { value: 0 },
-      uAct: { value: 0 },
-      cAct: { value: new THREE.Color('#c58a14') },
-      cLow: { value: new THREE.Color('#254333') },
-      cMid: { value: new THREE.Color('#5d8a6e') },
-      cTop: { value: new THREE.Color('#d9a32b') },
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -316,14 +309,14 @@ export function ParticlePyramid({ className = '' }) {
       tip.classList.add('pyr-stage-arrow-tip');
       group.append(line, tip);
       arrows.appendChild(group);
-      return { element, group, line, tip, visibility: calm ? 1 : 0 };
+      return { element, group, line, tip, visibility: 0.82 };
     });
 
     const guide = document.createElementNS(arrows.namespaceURI, 'path');
     guide.classList.add('pyr-stage-guide');
     arrows.prepend(guide);
     const updateLabels = (dt) => {
-      const activeStage = phone.matches && U.uP.value < 0.08 ? -1 : U.uAct.value;
+      const activeStage = Math.ceil(U.uP.value) - 1;
 
       const labelX = labelRail.offsetLeft - 4;
       const guideX = labelX - Math.min(35, canvas.clientWidth * 0.12);
@@ -334,7 +327,7 @@ export function ParticlePyramid({ className = '' }) {
       guide.style.opacity = String(Math.max(...labels.map(({ visibility }) => visibility)) * 0.35);
 
       labels.forEach((label, index) => {
-        const visible = index <= activeStage ? 1 : U.uPreview.value * 0.78;
+        const visible = index <= activeStage ? 1 : 0.82;
         label.visibility = calm
           ? visible
           : THREE.MathUtils.lerp(label.visibility, visible, 1 - Math.exp(-dt * 8));
@@ -425,31 +418,24 @@ export function ParticlePyramid({ className = '' }) {
       const dt = Math.min(clock.getDelta(), 0.05);
       const stickyTop = parseFloat(getComputedStyle(wrap).top) || 0;
       const trackRect = track.getBoundingClientRect();
-      U.uPreview.value = phone.matches ? 0 : 1;
       const scrollRange = phone.matches
         ? Math.max(240, trackRect.top + window.scrollY - stickyTop)
         : Math.max(1, track.offsetHeight - wrap.offsetHeight);
-      // On tablets the canvas enters below the copy, so use its local position.
-      const advance = phone.matches || window.innerWidth >= 1024
-        ? window.scrollY
-        : window.scrollY > 0 ? Math.max(0, stickyTop + 24 - trackRect.top) : 0;
-      const showHint = phone.matches && !calm && advance < 8;
-      if (wrap.classList.contains('show-scroll-hint') !== showHint) {
-        wrap.classList.toggle('show-scroll-hint', showHint);
-      }
-      const baseDistance = Math.min(48, scrollRange * 0.2);
-      const base = Math.min(1, advance / baseDistance);
-      const tiers = Math.min(1, Math.max(0, (advance - baseDistance) / (scrollRange * 0.78)));
-      const targetProgress = calm ? 1 : 0.3 * base + 0.7 * tiers;
-      U.uP.value += (targetProgress - U.uP.value) * Math.min(1, dt * 4.5);
+      const advance = Math.max(0, window.scrollY);
+      const target = 5 * Math.min(1, advance / (scrollRange * 0.84));
+      const delta = target - U.uP.value;
+      U.uP.value = calm || Math.abs(delta) < 0.005
+        ? target
+        : U.uP.value + delta * (1 - Math.exp(-dt * 12));
+      // Skip all face and interior vertices while only the wireframe is visible.
+      const first = U.uP.value === 0 ? outlineStart : 0;
+      geo.setDrawRange(first, size.length - first);
       if (!calm) U.uTime.value += dt;
       if (!calm) pyramid.rotation.y += dt * 0.18;
       pyramid.rotation.y += spin;
       spin *= 0.9;
       U.uTapT.value += dt;
       U.uMouse.value.lerp(aim, aim.x > 5 ? 1 : 0.25);
-      U.uAct.value = Math.min(4, Math.max(0, Math.ceil((U.uP.value * 1.18 - 0.18) * 5) - 1));
-
       renderer.render(scene, camera);
       updateLabels(dt);
       rafId = requestAnimationFrame(loop);
@@ -485,7 +471,8 @@ export function ParticlePyramid({ className = '' }) {
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    startLoop();
+    // Paint before the intro hands off to the page, including on Skip.
+    loop();
 
     return () => {
       stopLoop();
@@ -517,19 +504,7 @@ export function ParticlePyramid({ className = '' }) {
         className={`particle-pyramid-wrap ${className}`.trim()}
         aria-hidden="true"
       >
-        <div ref={canvasRef} className="particle-pyramid-canvas">
-          <div className="pyramid-scroll-hint">
-            <svg width="150" height="104" viewBox="0 0 150 104" fill="none" stroke="currentColor">
-              {[0, 1, 2, 3, 4].map(i => {
-                const x = 12 + i * 14;
-                const y = 9 + i * 16;
-                return <path key={i} opacity={1 - i * 0.14}
-                  d={`M75 ${y} l${x} ${x * 0.36} L75 ${y + x * 0.72} l${-x} ${-x * 0.36} Z`} />;
-              })}
-            </svg>
-            Scroll to build the pyramid &darr;
-          </div>
-        </div>
+        <div ref={canvasRef} className="particle-pyramid-canvas" />
         <svg ref={arrowsRef} className="pyr-stage-arrows" aria-hidden="true" />
         <div ref={labelsRef} className="pyr-stage-rail" />
       </div>

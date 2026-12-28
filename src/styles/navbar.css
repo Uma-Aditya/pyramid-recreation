@@ -270,11 +270,13 @@
 
 @media (max-width: 767px) {
   .rogo-header .card-nav__logo {
-    display: none;
+    width: clamp(88px, 29vw, 132px);
+    min-height: 44px;
+    justify-content: center;
   }
 
   .rogo-header .card-nav__bar {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 
   .rogo-header .card-nav__menu {

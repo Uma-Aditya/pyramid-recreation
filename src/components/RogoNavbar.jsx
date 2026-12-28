@@ -141,6 +141,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
       <header className={scrolled ? 'rogo-header is-scrolled' : 'rogo-header'}>
         <CardNav
           open={open}
+          openOn="hover"
           onOpenChange={setOpen}
           linkComponent={RouterLink}
           logo={
