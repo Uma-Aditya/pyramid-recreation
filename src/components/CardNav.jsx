@@ -146,6 +146,7 @@ const CardNav = ({
   intro = true,
   defaultOpen = false,
   open: openProp,
+  compact = false,
   onOpenChange,
   linkComponent: LinkComponent = 'a',
   onLinkClick,
@@ -454,7 +455,7 @@ const CardNav = ({
     >
       <nav ref={panelRef} className={PANEL} aria-label={ariaLabel}>
         <div ref={barRef} className={BAR}>
-          <div className="card-nav__start">
+          <div className="card-nav__start" inert={compact}>
             <button
               ref={menuRef}
               type="button"
@@ -489,7 +490,7 @@ const CardNav = ({
             </LinkComponent>
           )}
 
-          <div className="card-nav__end">
+          <div className="card-nav__end" inert={compact}>
             {cta && ctaButton(cta)}
           </div>
         </div>

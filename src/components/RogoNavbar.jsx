@@ -36,9 +36,8 @@ const desktopSections = [
   items[2],
 ];
 
-function DesktopNavigation({ logo }) {
+function DesktopNavigation({ logo, compact }) {
   const [active, setActive] = useState(null);
-  const [compact, setCompact] = useState(false);
   const pinned = useRef(null);
   const timer = useRef();
   const nav = useRef(null);
@@ -51,28 +50,7 @@ function DesktopNavigation({ logo }) {
   }
 
   useEffect(close, [location]);
-  useEffect(() => {
-    // Measure from the last turning point so tiny trackpad reversals don't toggle the bar.
-    let anchor = Math.max(0, window.scrollY);
-    const onScroll = () => {
-      const y = Math.max(0, window.scrollY);
-      anchor = compact ? Math.max(anchor, y) : Math.min(anchor, y);
-      if (y <= 40 || nav.current?.querySelector(':focus-visible')) {
-        setCompact(false);
-        anchor = y;
-      } else if (!compact && y >= anchor + 16) {
-        close();
-        setCompact(true);
-        anchor = y;
-      } else if (compact && y <= anchor - 8) {
-        setCompact(false);
-        anchor = y;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [compact]);
-  useEffect(() => setCompact(false), [location]);
+  useEffect(() => { if (compact) close(); }, [compact]);
   useEffect(() => {
     const outside = event => {
       if (!nav.current.contains(event.target)) close();
@@ -87,7 +65,6 @@ function DesktopNavigation({ logo }) {
   return (
     <nav className="desktop-nav" data-home={location.pathname === '/' || undefined} aria-label="Main" ref={nav}
       data-compact={compact || undefined}
-      onFocus={event => { if (event.target.matches(':focus-visible')) setCompact(false); }}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
       onKeyDown={event => {
         if (event.key === 'Escape' && active !== null) {
@@ -189,6 +166,30 @@ export function RogoNavbar({ navLogoRef, introActive }) {
   const wrapperRef = useRef(null);
   const location = useLocation();
 
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    if (open) return;
+    // Measure from the last turning point so tiny trackpad reversals don't toggle the bar.
+    let anchor = Math.max(0, window.scrollY);
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      anchor = compact ? Math.max(anchor, y) : Math.min(anchor, y);
+      if (y <= 40 || wrapperRef.current?.querySelector(':focus-visible')) {
+        setCompact(false);
+        anchor = y;
+      } else if (!compact && y >= anchor + 16) {
+        setCompact(true);
+        anchor = y;
+      } else if (compact && y <= anchor - 8) {
+        setCompact(false);
+        anchor = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [compact, open]);
+  useEffect(() => setCompact(false), [location, phone, open]);
+
   useEffect(() => setOpen(false), [location]);
 
   useEffect(() => {
@@ -222,7 +223,8 @@ export function RogoNavbar({ navLogoRef, introActive }) {
   }, []);
 
   return (
-    <div ref={wrapperRef} className="rogo-nav-root">
+    <div ref={wrapperRef} className="rogo-nav-root" data-compact={compact || undefined}
+      onFocus={event => { if (event.target.matches(':focus-visible')) setCompact(false); }}>
       {bannerOpen && (
         <div className="rogo-announcement" role="region" aria-label="Announcement">
           <Link to="/contact" className="rogo-announcement-link">
@@ -241,8 +243,9 @@ export function RogoNavbar({ navLogoRef, introActive }) {
       )}
 
       <header className={scrolled ? 'rogo-header is-scrolled' : 'rogo-header'}>
-        {!phone ? <DesktopNavigation logo={logo} /> : (
+        {!phone ? <DesktopNavigation logo={logo} compact={compact} /> : (
         <CardNav
+          compact={compact}
           open={open}
           onOpenChange={setOpen}
           linkComponent={RouterLink}

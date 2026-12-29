@@ -25,7 +25,31 @@
   }
   .pyr-footer-list { gap: 0; }
   .pyr-footer-bottom { padding-bottom: env(safe-area-inset-bottom); }
-  .rogo-nav-root { backdrop-filter: blur(8px); }
+  /* Clip the surface only. The menu's measured height and logo stay in place. */
+  .rogo-nav-root .card-nav {
+    --island-motion: 500ms cubic-bezier(.22, .82, .22, 1);
+    filter: drop-shadow(0 5px 10px rgb(23 41 85 / 12%));
+  }
+  .rogo-nav-root .card-nav__panel {
+    clip-path: inset(0 round var(--cn-radius));
+  }
+  .rogo-nav-root[data-compact] { pointer-events: none; }
+  .rogo-nav-root[data-compact] .card-nav__panel {
+    clip-path: inset(8px calc(50% - 71px) round 24px);
+  }
+  .rogo-nav-root[data-compact] .card-nav__logo {
+    pointer-events: auto;
+  }
+  .rogo-nav-root[data-compact] .card-nav__logo svg { transform: scale(.84); }
+  .rogo-nav-root[data-compact] :is(.card-nav__start, .card-nav__end) { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .rogo-nav-root .rogo-header .card-nav__panel {
+      transition: clip-path var(--island-motion), background-color 300ms ease;
+    }
+    .rogo-nav-root .card-nav__logo svg { transition: transform var(--island-motion); }
+    .rogo-nav-root :is(.card-nav__start, .card-nav__end) { transition: opacity 180ms ease 170ms; }
+    .rogo-nav-root[data-compact] :is(.card-nav__start, .card-nav__end) { transition: opacity 95ms ease; }
+  }
   .rogo-header { padding: 9px 12px 5px; }
   .rogo-header .card-nav__content { background: #102763; }
   .rogo-header .card-nav__bar { background: #ffffff; }
