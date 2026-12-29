@@ -2,6 +2,36 @@
    Pyramid Innovations — Design System & Page Styles
    Built course by course.
    ============================================================ */
+.whatsapp-action {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #19bd60;
+  color: white;
+  box-shadow: 0 3px 12px rgb(10 52 38 / 20%);
+}
+
+.whatsapp-action svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+}
+
+.whatsapp-action:is(:hover, :focus-visible) { background: #109b4c; }
+.whatsapp-action:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .whatsapp-action { transition: transform 200ms ease, background-color 200ms ease; }
+  .whatsapp-action:hover { transform: translateY(-2px); }
+}
+
 :root {
   /* Royal blue, navy, porcelain and red */
   --royal: #2045bd;
@@ -9,15 +39,18 @@
   --red: #c5263b;
   --pine: var(--royal);
   --pine-deep: var(--navy);
-  --sage: #315bd4;
+  --teal: #06695f;
+  --seafoam: #eaf7f4;
+  --ocean-gradient: linear-gradient(112deg, #101e4a, #123e59 53%, #086755);
+  --sage: var(--teal);
   --slate-teal: #183783;
-  --mint: #b7d2ff;
-  --limestone: #edf1f9;
-  --sand: #f9faff;
+  --mint: #99ebd6;
+  --limestone: #f2f6fb;
+  --sand: #fffaf2;
   --clay: #dbe2f1;
   --ink: #0f1d40;
   --ink-muted: #465470;
-  --apex: #accbff;
+  --apex: #ffcb80;
   --brick-red: var(--red);
   --terracotta: #d82d41;
   --terracotta-deep: #a71e33;
@@ -141,7 +174,7 @@ body {
 .pyr-main,
 .pyr-footer {
   font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  font-size: clamp(0.95rem, 1.09vw, 1.07rem);
   line-height: 1.5;
 }
 
@@ -166,19 +199,19 @@ body {
 }
 
 .pyr-display {
-  font-size: clamp(3.25rem, 9vw, 9.5rem);
+  font-size: clamp(3.09rem, 8.55vw, 9.03rem);
   font-weight: 800;
   line-height: 0.92;
 }
 
 .pyr-main h2 {
-  font-size: clamp(2.25rem, 5vw, 5rem);
+  font-size: clamp(2.14rem, 4.75vw, 4.75rem);
   font-weight: 700;
   line-height: 0.96;
 }
 
 .pyr-main h3 {
-  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-size: clamp(1.42rem, 2.28vw, 2.14rem);
   font-weight: 600;
   line-height: 1.05;
 }
@@ -558,7 +591,7 @@ body {
   .pyr-main .home-hero-title {
     letter-spacing: -.045em;
     line-height: 1.04;
-    font-size: min(13.8cqw, 10.8svh + 12px);
+    font-size: min(13cqw, 10.2svh + 11px);
   }
 
   .home-hero-pyramid {
@@ -618,7 +651,7 @@ body {
 .pyr-main .home-hero-promise {
   margin: clamp(16px, 1.6vw, 24px) 0 0;
   max-width: 44ch;
-  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+  font-size: clamp(0.97rem, 1.19vw, 1.14rem);
   line-height: 1.5;
   color: var(--ink-muted);
 }
@@ -775,7 +808,7 @@ body {
 
 .stack3d-figure {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(2.75rem, 5.5vw, 5rem);
+  font-size: clamp(2.61rem, 5.22vw, 4.75rem);
   font-weight: 800;
   line-height: 0.95;
   color: var(--mint);
@@ -802,7 +835,7 @@ body {
 
 .stack3d-context {
   margin: 0;
-  font-size: clamp(1.08rem, 1.5vw, 1.4rem);
+  font-size: clamp(1.03rem, 1.42vw, 1.33rem);
   line-height: 1.45;
   max-width: 44ch;
 }
@@ -846,10 +879,10 @@ body {
      Charcoal:     #142044
    ============================================================ */
 .home-partners {
-  --pi-forest: #142e77;
-  --pi-ivory: #f6f8fe;
+  --pi-forest: var(--teal);
+  --pi-ivory: var(--seafoam);
   --pi-gold: #d42a40;
-  --pi-sage: #d5ddf1;
+  --pi-sage: #beded7;
   --pi-charcoal: var(--ink);
   position: relative;
   overflow-x: clip;
@@ -874,7 +907,7 @@ body {
   gap: 12px;
 }
 .partner-row-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.partner-row-heading h3 { font-size: clamp(18px, 2vw, 26px); line-height: 1.15; }
+.partner-row-heading h3 { font-size: clamp(17px, 1.9vw, 25px); line-height: 1.15; }
 .home-marquee-viewport {
   display: grid;
   grid-auto-flow: column;
@@ -1188,7 +1221,7 @@ body {
 
 .partner-popout-card.is-open .partner-popout-name,
 .partner-mobile-panel .partner-popout-name {
-  font-size: clamp(1.28rem, 1.9vw, 1.56rem);
+  font-size: clamp(1.22rem, 1.8vw, 1.48rem);
 }
 
 .partner-card-city {
@@ -1457,7 +1490,7 @@ body {
 
 .home-platform-name {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-size: clamp(1.66rem, 2.85vw, 2.61rem);
   font-weight: 700;
   line-height: 1;
 }
@@ -1523,7 +1556,7 @@ body {
 .founder-note h2 {
   grid-area: title;
   align-self: end;
-  font-size: clamp(26px, 2.5vw, 40px);
+  font-size: clamp(25px, 2.38vw, 38px);
   line-height: 1.08;
 }
 
@@ -1579,7 +1612,7 @@ body {
     gap: 22px;
   }
 
-  .home-founder-quote { font-size: clamp(26px, 6.8vw, 36px); }
+  .home-founder-quote { font-size: clamp(25px, 6.46vw, 34px); }
 
   .home-founder-by {
     flex-direction: row;
@@ -1929,7 +1962,7 @@ body {
 
 .founder-hero-quote {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(2rem, 4.2vw, 4rem);
+  font-size: clamp(1.9rem, 3.99vw, 3.8rem);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.03em;
@@ -1975,13 +2008,13 @@ body {
 }
 
 .s-timeline-head h2 {
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-size: clamp(1.9rem, 3.42vw, 3.09rem);
 }
 
 .s-timeline-sub {
   margin: 0.65rem 0 0;
   color: rgba(237, 241, 249, 0.8);
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  font-size: clamp(0.95rem, 1.23vw, 1.09rem);
   max-width: 52ch;
 }
 
@@ -2049,7 +2082,7 @@ body {
 .s-timeline-title {
   margin: 0;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(1.05rem, 1.3vw, 1.22rem);
+  font-size: clamp(1rem, 1.23vw, 1.16rem);
   font-weight: 700;
   line-height: 1.15;
   color: var(--limestone);
@@ -2123,7 +2156,7 @@ body {
 
 /* Contact Page */
 .pyr-main .contact-left h1 {
-  font-size: clamp(2.25rem, 4vw, 4rem);
+  font-size: clamp(2.14rem, 3.8vw, 3.8rem);
   line-height: 1.03;
   text-wrap: balance;
 }
@@ -2151,6 +2184,7 @@ body {
 }
 
 .contact-sec {
+  background: linear-gradient(115deg, var(--limestone) 25%, var(--seafoam));
   min-height: calc(100svh - 96px);
   display: flex;
   align-items: center;
@@ -2181,7 +2215,7 @@ body {
 }
 
 .contact-direct a {
-  color: var(--pine);
+  color: var(--teal);
   font-weight: 600;
   text-decoration: none;
 }
@@ -2463,7 +2497,7 @@ body {
 
 .pyr-footer-wordmark {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(3rem, 11vw, 8.5rem);
+  font-size: clamp(2.85rem, 10.45vw, 8.07rem);
   font-weight: 800;
   line-height: 0.84;
   letter-spacing: -0.04em;
@@ -2618,14 +2652,14 @@ body {
 
 .pyr-main .founder-page-h1 {
   margin: 0;
-  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-size: clamp(1.9rem, 3.04vw, 2.71rem);
   line-height: 1.04;
   color: var(--ink);
 }
 
 .founder-page-sub {
   margin: 0;
-  font-size: clamp(1.08rem, 1.35vw, 1.25rem);
+  font-size: clamp(1.03rem, 1.28vw, 1.19rem);
   font-weight: 600;
   line-height: 1.38;
   color: var(--pine);
@@ -2906,7 +2940,7 @@ body {
   }
 
   .home-hero-title {
-    font-size: clamp(2.15rem, 10.5vw, 3.2rem);
+    font-size: clamp(2.04rem, 9.97vw, 3.04rem);
     line-height: 1.02;
   }
 
@@ -2982,6 +3016,7 @@ body {
 }
 
 .pyr-section.home-founder {
+  background: var(--sand);
   padding-bottom: clamp(100px, 12vw, 172px);
 }
 
@@ -2989,7 +3024,7 @@ body {
    TESTIMONIALS PAGE + REACT BITS PHOTOSTACK
    ============================================================ */
 .testimonials-hero {
-  background: var(--pine-deep);
+  background: var(--ocean-gradient);
   color: var(--limestone);
   display: flex;
   align-items: flex-start;
@@ -3025,7 +3060,7 @@ body {
 
 .testimonials-hero-title {
   margin-top: 0;
-  font-size: clamp(2.2rem, 4.1vw, 3.65rem);
+  font-size: clamp(2.09rem, 3.89vw, 3.47rem);
   line-height: 1.04;
   letter-spacing: -0.028em;
   color: var(--limestone);
@@ -3094,7 +3129,7 @@ body {
 .testimonials-hero-lead {
   margin-top: 20px;
   max-width: 48ch;
-  font-size: clamp(0.98rem, 1.2vw, 1.1rem);
+  font-size: clamp(0.95rem, 1.14vw, 1.04rem);
   line-height: 1.5;
   color: rgba(237, 241, 249, 0.84);
 }
@@ -3111,7 +3146,7 @@ body {
 .testimonials-metric strong {
   display: block;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  font-size: clamp(1.42rem, 2.38vw, 2.04rem);
   font-weight: 800;
   color: var(--mint);
   line-height: 1;
@@ -3364,7 +3399,7 @@ body {
 
 .testimonials-story-quote {
   margin: 0;
-  font-size: clamp(1.05rem, 1.45vw, 1.28rem);
+  font-size: clamp(1rem, 1.38vw, 1.22rem);
   line-height: 1.45;
 }
 
@@ -3506,7 +3541,7 @@ body {
 
 .testimonials-index-head h2 {
   margin-top: 0.35rem;
-  font-size: clamp(1.85rem, 3vw, 2.65rem);
+  font-size: clamp(1.76rem, 2.85vw, 2.52rem);
   line-height: 1.08;
   max-width: 18ch;
 }
@@ -3653,7 +3688,7 @@ body {
 .pyr-main .college-stack-name {
   margin: 0.1rem 0 0;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-size: clamp(1.19rem, 1.9vw, 1.47rem);
   font-weight: 700;
   color: var(--ink);
 }

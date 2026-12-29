@@ -6,6 +6,7 @@ import { RogoNavbar } from './components/RogoNavbar';
 import { SectionCurve } from './components/SectionCurve';
 import { Footer } from './components/Footer';
 import { MaskedWindowTransition } from './components/MaskedWindowTransition';
+import { CONTACT_INFO } from './data/pyramidData';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -50,6 +51,25 @@ function ScrollToTopOnRoute() {
     window.scrollTo(0, 0);
   }, [pathname, hash]);
   return null;
+}
+
+function WhatsAppAction() {
+  const phone = CONTACT_INFO.phone.replace(/\D/g, '');
+  const message = encodeURIComponent('Hello Pyramid Innovations, I would like to know more about your programmes.');
+  return (
+    <a
+      className="whatsapp-action"
+      href={`https://wa.me/${phone}?text=${message}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with Pyramid Innovations on WhatsApp"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3.5a12.5 12.5 0 0 0-10.7 19L3.7 28.5l6.2-1.6A12.5 12.5 0 1 0 16 3.5Zm0 22.8a10.2 10.2 0 0 1-5.2-1.4l-.4-.2-3.7 1 .9-3.6-.3-.4A10.2 10.2 0 1 1 16 26.3Z" />
+        <path d="M21.6 18.5c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-.9 1.2-.3.2-.6.1a8.3 8.3 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.2-.7l.5-.6c.1-.2.2-.4.3-.6 0-.2 0-.4-.1-.6l-1-2.4c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.1 1-1.1 2.6 1.2 3.1 1.4 3.3a12 12 0 0 0 4.6 4c2.8 1.1 2.8.7 3.3.7s1.9-.8 2.2-1.6.3-1.5.2-1.6c0-.2-.2-.3-.5-.4Z" />
+      </svg>
+    </a>
+  );
 }
 
 function AppShell() {
@@ -109,6 +129,8 @@ function AppShell() {
 
         <Footer introActive={introActive} />
       </div>
+
+      {!introActive && <WhatsAppAction />}
 
       {introActive && (
         <PaperIntro

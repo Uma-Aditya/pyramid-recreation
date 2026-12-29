@@ -19,20 +19,19 @@ const featuredCourses = [
 function Course({ course }) {
   const { name, technology, description, hours, track } = course;
   return (
-    <article className="course-preview">
+    <article className="course-preview" data-tech={technology}>
       <div className="course-technology">
         {technology === 'Architecture' ? (
-          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="var(--royal)" strokeWidth="2.5" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
             <path d="M26 15v8M8 35V23h36v12M26 23v12" />
             <rect x="17" y="3" width="18" height="12" rx="3" />
             {[2,20,38].map(x => <rect key={x} x={x} y="35" width="12" height="13" rx="2" />)}
           </svg>
         ) : <img src={'/images/courses/' + technology.toLowerCase() + '.svg'} width="52" height="52" alt="" />}
-        {technology}
+        <span>{technology}</span>
       </div>
       <h3>
-        <Link
-          to={'/programs?module=' + encodeURIComponent(name) + '#' + track.id}>
+        <Link className="course-details" to={'/programs?module=' + encodeURIComponent(name) + '#' + track.id}>
           {name}
         </Link>
       </h3>
@@ -59,8 +58,8 @@ export function HomeCourses() {
     <section id="courses" className="home-courses" aria-labelledby="courses-title">
       <div className="pyr-shell">
         <div className="courses-heading">
-          <h2 id="courses-title">Our <span>courses</span></h2>
-          {!phone && <RowControls row={rail} label="course" />}
+          <h2 id="courses-title">Courses we offer</h2>
+          {!phone && <RowControls row={rail} label="course" autoScroll />}
         </div>
         {phone ? (
           <ScrollStack useWindowScroll fitViewport smoothScroll={false}

@@ -20,7 +20,7 @@
 .pyr-main .home-proof h2 {
   max-width: 20ch;
   text-wrap: balance;
-  font-size: clamp(36px, 4.5vw, 68px);
+  font-size: clamp(34px, 4.27vw, 65px);
 }
 
 .home-proof-metrics {
@@ -46,7 +46,7 @@
   display: block;
   height: 1px;
   margin-bottom: 20px;
-  background: #718edf;
+  background: var(--mint);
   transform-origin: left;
 }
 
@@ -56,11 +56,11 @@
   letter-spacing: -.05em;
 }
 
-.proof-value span { color: #ff858e; }
-.proof-label { font-size: clamp(16px, 1.4vw, 22px); }
+.proof-value span { color: var(--apex); }
+.proof-label { font-size: clamp(15px, 1.33vw, 21px); }
 
 @media (max-width: 767px) {
   .home-proof-metrics { grid-template-columns: 1fr 1fr; }
-  .proof-value { font-size: clamp(38px, 11vw, 64px); }
+  .proof-value { font-size: clamp(36px, 10.45vw, 61px); }
   .proof-label { font-size: 15px; }
 }

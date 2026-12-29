@@ -8,7 +8,7 @@ const offers = [
     alt: 'Four students working together around a laptop',
     width: 736,
     height: 736,
-    description: 'Our campus programme pairs coding drills with project work. In one full-stack exercise, they connect a React app to a Node API, test the sign-in flow and demonstrate how the app handles an incorrect password.',
+    description: 'Students build a sign-in page in React and connect it to a Node API. They test it with real scenarios, then demonstrate what happens when someone enters the wrong password.',
     facts: [['240', 'total training hours'], ['60%', 'hands-on practice']],
     link: '/programs#ruler',
     action: 'See the training plan',
@@ -19,7 +19,7 @@ const offers = [
     alt: 'A student and interviewer practising a face-to-face interview',
     width: 626,
     height: 391,
-    description: '\u201cWhat if a thousand students signed in at once?\u201d In mock interviews, faculty use questions like this to help students explain their design choices. After each round, students know which parts of their answer to practise.',
+    description: '“What if a thousand students signed in at once?” In mock interviews, students explain their design choices to faculty, get feedback and practise a clearer answer.',
     facts: [['200+', 'subject experts'], ['30', 'hours of interview prep']],
     link: '/contact',
     action: 'Talk to our team',
@@ -31,9 +31,16 @@ export function WhatWeOffer() {
     <section className="home-offer" aria-labelledby="offer-title" id="what-we-offer">
       <div className="pyr-shell">
         <h2 id="offer-title" data-anim="lead">What we <span>offer</span></h2>
-        {offers.map(({ title, image, alt, width, height, description, facts, link, action }) => (
+        {offers.map(({ title, image, alt, width, height, description, facts, link, action }, index) => (
           <article key={title}>
-            <div className="offer-visual" data-anim="lead">
+            <div className="offer-visual">
+              <svg className="offer-sketch" viewBox="0 0 500 340" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M38 217C-15 147 57 79 136 95S211 18 330 43 479 125 461 203" strokeDasharray="4 9" opacity=".45"/>
+                {index === 0 ? <g transform="translate(78 53) rotate(-12)">
+                  <path d="m14 0-14 12 14 11m26-23 14 12-14 11M31-4l-9 32" />
+                </g> : <path d="M77 38h51q9 0 9 9v24q0 9-9 9H99L84 92V80h-7q-9 0-9-9V47q0-9 9-9ZM86 54h32m-32 12h19"/>}
+                <path d="M403 34q0 16 15 17-15 1-15 17-1-16-15-17 14-1 15-17Zm22 32v14m-7-7h14"/>
+              </svg>
               <img loading="lazy" decoding="async" src={'/images/' + image} alt={alt}
                 width={width} height={height} />
             </div>

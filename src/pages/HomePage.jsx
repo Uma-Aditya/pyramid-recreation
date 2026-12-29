@@ -449,7 +449,9 @@ export function HomePage({ introPhase = 'done' }) {
         <div className="pyr-shell home-marquee-wrap">
           <div className="partner-row-heading">
             <h3>Partner colleges</h3>
-            <RowControls row={collegeViewportRef} label="college" onMove={() => { setMobilePartner(null); setPopout(null); }} />
+            <RowControls row={collegeViewportRef} label="college" autoScroll
+              suspended={Boolean(mobilePartner || popout)}
+              onMove={() => { setMobilePartner(null); setPopout(null); }} />
           </div>
           <div
             ref={collegeViewportRef}
