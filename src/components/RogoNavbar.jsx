@@ -62,7 +62,7 @@ function DesktopNavigation({ logo }) {
   }, []);
 
   return (
-    <nav className="desktop-nav" aria-label="Main" ref={nav}
+    <nav className="desktop-nav" data-home={location.pathname === '/' || undefined} aria-label="Main" ref={nav}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
       onKeyDown={event => {
         if (event.key === 'Escape' && active !== null) {

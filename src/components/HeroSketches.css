@@ -1,0 +1,53 @@
+.hero-sketches {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--model-height, var(--stage-height));
+  max-width: 740px;
+  margin-inline: auto;
+  pointer-events: none;
+  user-select: none;
+  color: #b7353e;
+  opacity: .66;
+  transition: opacity 260ms ease-out;
+}
+.has-progress .hero-sketches { opacity: 0; }
+.hero-sketches svg {
+  position: absolute;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-sketches .sketch-gold, .sketch-code, .sketch-star { color: #b5741d; }
+.sketch-cap { width: 14%; left: 7%; top: 8%; transform: rotate(-14deg); }
+.sketch-book { width: 13%; right: 4%; top: 15%; transform: rotate(12deg); }
+.hero-sketches .sketch-flight { width: 24%; left: -4%; top: 39%; stroke-width: 2.3; }
+.hero-sketches .sketch-code { width: 8%; right: 1%; top: 43%; transform: rotate(9deg); stroke-width: 4; }
+.sketch-pyramid { width: 12%; right: 2%; top: 68%; transform: rotate(7deg); }
+.hero-sketches .sketch-smile { width: 8%; left: 6%; top: 74%; transform: rotate(-13deg); stroke-width: 3.4; }
+.sketch-star { width: 5%; left: 26%; top: 26%; }
+@media (max-width: 1023px) {
+  .hero-sketches { max-width: 490px; }
+  .sketch-cap { left: 3%; top: 9%; width: 16%; }
+  .sketch-book { right: 2%; top: 19%; width: 15%; }
+  .sketch-pyramid { top: 1%; right: 27%; width: 11%; }
+  .hero-sketches .sketch-smile { top: 40%; left: 1%; width: 9%; }
+  .sketch-flight, .sketch-code { display: none; }
+  .sketch-star { left: 23%; top: 29%; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero-sketches .sketch-smile { left: 79%; top: 46%; }
+  .sketch-star { left: 56%; top: 26%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero:not(.is-hero-waiting) .hero-sketches svg {
+    animation: sketch-appear .7s ease-out backwards;
+  }
+  .home-hero:not(.is-hero-waiting) .hero-sketches .sketch-book { animation-delay: .12s; }
+  .home-hero:not(.is-hero-waiting) .hero-sketches .sketch-flight { animation-delay: .22s; }
+  @keyframes sketch-appear { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-sketches { transition: none; }
+}

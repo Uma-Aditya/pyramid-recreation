@@ -483,11 +483,12 @@ export function HomePage({ introPhase = 'done' }) {
         <div className="pyr-shell pyr-grid home-hero-shell">
           <div className="home-hero-left">
             <h1 className="pyr-display home-hero-title">
-              {(phone ? ['Campuses that', <>build <em>careers</em></>] : ['Campuses', 'that build', 'careers']).map((line, index, lines) => (
-                <span className="hero-line-mask" key={index}>
-                  <span className="hero-line-inner">{line}{index === lines.length - 1 ? <span className="hero-period">.</span> : ' '}</span>
-                </span>
-              ))}
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">Campuses that </span>
+              </span>
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">build <em>careers.</em></span>
+              </span>
             </h1>
 
             <p className="home-hero-promise home-hero-item">

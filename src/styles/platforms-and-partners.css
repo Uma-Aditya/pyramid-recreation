@@ -379,13 +379,13 @@
   }
 
   .pyr-stage-lab b {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     text-transform: none;
     gap: 0 5px;
   }
 
   .pyr-stage-lab small {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     margin: 0;
     line-height: 1.3;
   }

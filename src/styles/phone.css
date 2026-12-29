@@ -50,10 +50,6 @@
     line-height: 1.06;
     letter-spacing: -.043em;
   }
-  .home-hero-title em {
-    font-style: normal;
-    color: var(--royal);
-  }
   .pyr-main .home-hero-promise {
     font-size: clamp(15px, 4vw, 18px);
     line-height: 1.55;
@@ -81,7 +77,7 @@
   }
   .home-hero-actions .audit-link svg { display: block; }
   .home-hero-actions .sample-trigger {
-    color: var(--royal);
+    color: var(--ink);
     background: white;
     border: 1px solid #a6b6e4;
   }
@@ -118,7 +114,7 @@
     border-left: 1px solid #8295c9;
   }
   .pyr-stage-lab b { font-size: 15px; justify-content: space-between; }
-  .pyr-stage-lab small { font-size: 13px; }
+  .pyr-stage-lab small { font-size: 14px; }
   .pyr-stage-lab b i { font-size: 14px; }
   .home-college-scrollbar .home-partner-tile { width: min(84vw, 352px); flex-basis: min(84vw, 352px); }
   .rb-pcarousel-toggle { min-height: 44px; }

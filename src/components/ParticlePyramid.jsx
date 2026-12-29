@@ -1,3 +1,4 @@
+import { HeroSketches } from './HeroSketches';
 import React, { useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../lib/motion';
@@ -117,6 +118,7 @@ export function ParticlePyramid({ className = '' }) {
     const arrows = arrowsRef.current;
     if (!wrap || !track || !canvas || !labelRail || !arrows) return undefined;
 
+    const sketches = track.querySelector('.hero-sketches');
     const calm = prefersReducedMotion();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -417,6 +419,7 @@ export function ParticlePyramid({ className = '' }) {
     let rafId = 0;
     const clock = new THREE.Clock();
 
+    let sketchOffset = 0;
     const loop = () => {
       rafId = 0;
       if (!isVisible || document.hidden) return;
@@ -428,6 +431,12 @@ export function ParticlePyramid({ className = '' }) {
         ? Math.max(240, trackRect.top + window.scrollY - stickyTop)
         : Math.max(1, track.offsetHeight - wrap.offsetHeight);
       const advance = Math.max(0, window.scrollY);
+      // Counter the page scroll only while the stationary sketches fade.
+      const offset = Math.min(advance, window.innerHeight);
+      if (sketchOffset !== offset) {
+        sketches.style.transform = 'translateY(' + offset + 'px)';
+        sketchOffset = offset;
+      }
       track.classList.toggle('has-progress', advance > 2);
       const target = 5 * Math.min(1, advance / (scrollRange * 0.84));
       const delta = target - U.uP.value;
@@ -506,6 +515,7 @@ export function ParticlePyramid({ className = '' }) {
 
   return (
     <div ref={trackRef} className="particle-pyramid-track">
+      <HeroSketches />
       <div
         ref={wrapRef}
         className={`particle-pyramid-wrap ${className}`.trim()}

@@ -321,6 +321,7 @@
   cursor: pointer;
   white-space: nowrap;
 }
+.desktop-nav[data-home] :where(.desktop-section) button { color: #191c24; }
 .desktop-section button:is(:hover, :focus-visible, [aria-expanded=true]),
 .rogo-header .card-nav__menu:is(:hover, :focus-visible, [aria-expanded=true]) {
   color: var(--brick-red);
