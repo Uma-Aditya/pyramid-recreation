@@ -914,10 +914,9 @@ body {
   gap: 12px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
+  overflow-anchor: none;
   scrollbar-width: none;
 }
-.home-marquee-viewport > * { scroll-snap-align: start; }
 .home-marquee-secondary { grid-auto-columns: calc((100% - 48px) / 5); }
 .home-marquee-secondary .home-recruiter-tile { min-width: 0; white-space: normal; }
 .home-college-scrollbar {
@@ -927,7 +926,7 @@ body {
   padding-block: 10px;
   transition: min-height 480ms var(--ease-ui);
 }
-.home-college-scrollbar.is-parted { min-height: 324px; scroll-snap-type: none; }
+.home-college-scrollbar.is-parted { min-height: 324px; }
 .home-partner-tile {
   width: 100%;
   min-width: 0;

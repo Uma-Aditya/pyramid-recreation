@@ -33,14 +33,14 @@
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
   gap: var(--gap);
-  scroll-snap-type: x mandatory;
+  overflow-anchor: none;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-inline: contain;
   padding: 6px 0 18px;
 }
 .course-preview {
-  scroll-snap-align: start;
+
   --inset: clamp(20px, 1.8vw, 32px);
   display: flex;
   flex-direction: column;
@@ -134,21 +134,13 @@
   .courses-rail { grid-auto-columns: calc((100% - var(--gap)) / 2); }
 }
 @media (max-width: 767px) {
-  .home-courses .scroll-stack__inner { padding: 0; }
-  .home-courses .course-layer {
-    padding: 0;
-    height: auto;
-    border-radius: 18px;
-    background: white;
-    box-shadow: 0 6px 28px #0b193c14;
-  }
+  .courses-rail { grid-auto-columns: min(84%, 360px); }
+  .courses-heading { flex-wrap: wrap; gap: 14px; }
+  .courses-heading .row-controls { margin-left: auto; gap: 4px; }
+  .courses-heading .row-controls button { width: 44px; height: 44px; }
   .course-technology { height: 100px; }
   .partner-row-heading .row-controls { gap: 4px; }
   .partner-row-heading .row-controls button { width: 44px; height: 44px; }
   .course-caption { font-size: 13px; }
   .pyr-main .course-preview p { margin: 10px 0 16px; font-size: 15px; }
-  .home-courses .scroll-stack__slot:focus-within { z-index: 6 !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-courses .scroll-stack__slot { position: static; }
 }

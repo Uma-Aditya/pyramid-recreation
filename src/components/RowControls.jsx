@@ -1,83 +1,118 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../lib/motion';
 
-function advance(el, direction) {
-  const step = el.children[1].offsetLeft - el.children[0].offsetLeft;
-  el.scrollTo({
-    left: (Math.round(el.scrollLeft / step) + direction) * step,
-    behavior: prefersReducedMotion() ? 'instant' : 'smooth',
-  });
+// The middle copy is the accessible set. Its neighbours keep both ends seamless.
+export function loopItems(items, render) {
+  return [-1, 0, 1].flatMap(copy => items.map(item => render(item, copy)));
 }
 
-export function RowControls({ row, label, onMove, autoScroll = false, suspended = false }) {
-  const [edges, setEdges] = useState({ first: true, last: false });
+export function RowControls({ row, label, onMove, suspended = false }) {
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(prefersReducedMotion);
-  const direction = useRef(1);
-  useEffect(() => {
-    if (!autoScroll) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(motion.matches);
-    motion.addEventListener('change', update);
-    return () => motion.removeEventListener('change', update);
-  }, [autoScroll]);
+  const moveRef = useRef(null);
+  const blocked = useRef(false);
+  const syncRef = useRef(null);
+
+  useLayoutEffect(() => {
+    blocked.current = paused || suspended;
+    syncRef.current?.();
+  }, [paused, suspended]);
 
   useEffect(() => {
-    if (!autoScroll || paused || suspended || reduced) return;
     const el = row.current;
-    let timer;
-    let visible = false;
-    function schedule() {
-      clearTimeout(timer);
-      if (!visible || document.hidden || el.matches(':focus-within, :active') ||
-          (window.matchMedia('(hover: hover)').matches && el.matches(':hover'))) return;
-      timer = setTimeout(() => {
-        if (el.scrollLeft < 2) direction.current = 1;
-        else if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2) direction.current = -1;
-        advance(el, direction.current);
-      }, 5000);
+    const count = el.children.length / 3;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const speed = label === 'company' ? 32 : 40;
+    let span = 0, position = 0, written = 0, frame, previous, resumeAt = 0;
+    let visible = false, hovering = false, touching = false;
+
+    function write(x) {
+      // Retain the fractional position even when the browser rounds scrollLeft.
+      position = x;
+      el.scrollLeft = x;
+      written = el.scrollLeft;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .5;
-      schedule();
-    }, { threshold: .5 });
-    observer.observe(el);
-    const events = ['pointerenter', 'pointerleave', 'pointerdown', 'pointerup', 'pointercancel', 'focusin', 'focusout', 'scroll'];
-    events.forEach(event => el.addEventListener(event, schedule, { passive: true }));
-    document.addEventListener('visibilitychange', schedule);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-      events.forEach(event => el.removeEventListener(event, schedule));
-      document.removeEventListener('visibilitychange', schedule);
-    };
-  }, [row, autoScroll, paused, suspended, reduced]);
-  useEffect(() => {
-    const el = row.current;
     function measure() {
-      const first = el.scrollLeft < 2;
-      const last = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
-      setEdges(prev => first === prev.first && last === prev.last ? prev : { first, last });
+      const progress = span ? position / span : 1;
+      span = el.children[count].offsetLeft - el.children[0].offsetLeft;
+      write(progress * span);
     }
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    el.addEventListener('scroll', measure);
-    measure();
-    return () => {
-      observer.disconnect();
-      el.removeEventListener('scroll', measure);
+    function tick(now) {
+      const dt = Math.min(now - previous, 50);
+      previous = now;
+      if (now >= resumeAt && !hovering && !touching && !el.matches(':focus-within')) {
+        let next = position + speed * dt / 1000;
+        if (next >= 2 * span) next -= span;
+        write(next);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (visible && !blocked.current && !motion.matches && !document.hidden) {
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    function onScroll() {
+      if (el.scrollLeft === written) return;
+      position = el.scrollLeft;
+      resumeAt = performance.now() + 1600;
+      if (touching || el.matches(':focus-within')) return;
+      if (position < span / 2) write(position + span);
+      else if (position > span * 2) write(position - span);
+    }
+    moveRef.current = direction => {
+      const step = span / count;
+      const current = el.scrollLeft;
+      const start = current < span ? current + span : current >= 2 * span ? current - span : current;
+      write(start);
+      resumeAt = performance.now() + 1800;
+      el.scrollTo({
+        left: (Math.round(start / step) + direction) * step,
+        behavior: motion.matches ? 'instant' : 'smooth',
+      });
     };
-  }, [row]);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    const resize = new ResizeObserver(measure);
+    const events = {
+      scroll: onScroll,
+      pointerenter: e => { hovering = e.pointerType === 'mouse'; },
+      pointerleave: () => { hovering = false; touching = false; },
+      pointerdown: () => { touching = true; },
+      pointerup: () => { touching = false; },
+      pointercancel: () => { touching = false; },
+    };
+    const updateMotion = () => { setReduced(motion.matches); sync(); };
+    syncRef.current = sync;
+    measure();
+    observer.observe(el);
+    resize.observe(el);
+    Object.entries(events).forEach(([event, fn]) => el.addEventListener(event, fn, { passive: true }));
+    motion.addEventListener('change', updateMotion);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      resize.disconnect();
+      Object.entries(events).forEach(([event, fn]) => el.removeEventListener(event, fn));
+      motion.removeEventListener('change', updateMotion);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [row, label]);
 
   function move(direction) {
     onMove?.();
-    advance(row.current, direction);
+    moveRef.current(direction);
   }
 
   return (
     <div className="row-controls">
-      <button type="button" aria-label={'Previous ' + label} disabled={edges.first} onClick={() => move(-1)}>←</button>
-      {autoScroll && !reduced && (
+      <button type="button" aria-label={'Previous ' + label} onClick={() => move(-1)}>←</button>
+      {!reduced && (
         <button type="button" aria-label={`${paused ? 'Resume' : 'Pause'} ${label} scrolling`}
           onClick={() => setPaused(value => !value)}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
@@ -85,7 +120,7 @@ export function RowControls({ row, label, onMove, autoScroll = false, suspended 
           </svg>
         </button>
       )}
-      <button type="button" aria-label={'Next ' + label} disabled={edges.last} onClick={() => move(1)}>→</button>
+      <button type="button" aria-label={'Next ' + label} onClick={() => move(1)}>→</button>
     </div>
   );
 }

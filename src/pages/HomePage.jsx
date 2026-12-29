@@ -1,4 +1,4 @@
-import { RowControls } from '../components/RowControls';
+import { RowControls, loopItems } from '../components/RowControls';
 import { WhatWeOffer } from '../components/WhatWeOffer';
 import { HomeCourses } from '../components/HomeCourses';
 import React, { useEffect, useRef, useState } from 'react';
@@ -449,7 +449,7 @@ export function HomePage({ introPhase = 'done' }) {
         <div className="pyr-shell home-marquee-wrap">
           <div className="partner-row-heading">
             <h3>Partner colleges</h3>
-            <RowControls row={collegeViewportRef} label="college" autoScroll
+            <RowControls row={collegeViewportRef} label="college"
               suspended={Boolean(mobilePartner || popout)}
               onMove={() => { setMobilePartner(null); setPopout(null); }} />
           </div>
@@ -465,8 +465,8 @@ export function HomePage({ introPhase = 'done' }) {
                 : undefined
             }
           >
-            {PARTNER_INSTITUTIONS.map((inst) => {
-              const tileKey = inst.short;
+            {loopItems(PARTNER_INSTITUTIONS, (inst, copy) => {
+              const tileKey = copy + inst.short;
               const partState = popout && popout.open ? popout.partedMap[tileKey] : null;
               const partClass =
                 partState === 'left'
@@ -479,6 +479,8 @@ export function HomePage({ introPhase = 'done' }) {
               return (
                 <button
                   key={tileKey}
+                  aria-hidden={copy !== 0}
+                  tabIndex={copy ? -1 : undefined}
                   ref={(el) => {
                     tileRefs.current[tileKey] = el;
                   }}
@@ -576,8 +578,8 @@ export function HomePage({ introPhase = 'done' }) {
             <RowControls row={recruiterRef} label="company" />
           </div>
           <div className="home-marquee-viewport home-marquee-secondary" ref={recruiterRef}>
-                {RECRUITER_PARTNERS.map((recruiter) => (
-                  <div key={recruiter.name} className="home-recruiter-tile">
+                {loopItems(RECRUITER_PARTNERS, (recruiter, copy) => (
+                  <div key={copy + recruiter.name} aria-hidden={copy !== 0} className="home-recruiter-tile">
                     <span className="home-recruiter-logo">
                       <img
                         src={recruiter.logo}
