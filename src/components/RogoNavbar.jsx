@@ -38,6 +38,7 @@ const desktopSections = [
 
 function DesktopNavigation({ logo }) {
   const [active, setActive] = useState(null);
+  const [compact, setCompact] = useState(false);
   const pinned = useRef(null);
   const timer = useRef();
   const nav = useRef(null);
@@ -51,6 +52,28 @@ function DesktopNavigation({ logo }) {
 
   useEffect(close, [location]);
   useEffect(() => {
+    // Measure from the last turning point so tiny trackpad reversals don't toggle the bar.
+    let anchor = Math.max(0, window.scrollY);
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      anchor = compact ? Math.max(anchor, y) : Math.min(anchor, y);
+      if (y <= 40 || nav.current?.querySelector(':focus-visible')) {
+        setCompact(false);
+        anchor = y;
+      } else if (!compact && y >= anchor + 16) {
+        close();
+        setCompact(true);
+        anchor = y;
+      } else if (compact && y <= anchor - 8) {
+        setCompact(false);
+        anchor = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [compact]);
+  useEffect(() => setCompact(false), [location]);
+  useEffect(() => {
     const outside = event => {
       if (!nav.current.contains(event.target)) close();
     };
@@ -63,6 +86,8 @@ function DesktopNavigation({ logo }) {
 
   return (
     <nav className="desktop-nav" data-home={location.pathname === '/' || undefined} aria-label="Main" ref={nav}
+      data-compact={compact || undefined}
+      onFocus={event => { if (event.target.matches(':focus-visible')) setCompact(false); }}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
       onKeyDown={event => {
         if (event.key === 'Escape' && active !== null) {
@@ -71,7 +96,7 @@ function DesktopNavigation({ logo }) {
         }
       }}>
       <Link to="/" className="card-nav__logo" aria-label="Pyramid Innovations Home" onClick={close}>{logo}</Link>
-      <div className="desktop-sections">
+      <div className="desktop-sections" inert={compact}>
         {desktopSections.map(({ label, links }, index) => (
           <div key={label} className="desktop-section"
             onPointerEnter={event => {
@@ -100,7 +125,7 @@ function DesktopNavigation({ logo }) {
           </div>
         ))}
       </div>
-      <Link className="card-nav__cta" to="/contact" onClick={close}><ContactButtonContent /></Link>
+      <Link className="card-nav__cta" inert={compact} to="/contact" onClick={close}><ContactButtonContent /></Link>
     </nav>
   );
 }
@@ -171,7 +196,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
     if (!el || typeof document === 'undefined') return undefined;
 
     const updateNavHeight = () => {
-      const h = Math.round(el.getBoundingClientRect().height);
+      const h = Math.round(el.querySelector('.rogo-header').getBoundingClientRect().height);
       if (h > 0) {
         document.documentElement.style.setProperty('--nav-height', `${h}px`);
       }

@@ -116,7 +116,6 @@
   .pyr-stage-lab b { font-size: 15px; justify-content: space-between; }
   .pyr-stage-lab small { font-size: 14px; }
   .pyr-stage-lab b i { font-size: 14px; }
-  .home-college-scrollbar .home-partner-tile { width: min(84vw, 352px); flex-basis: min(84vw, 352px); }
   .rb-pcarousel-toggle { min-height: 44px; }
   .rogo-header .card-nav[data-narrow] .card-nav__links { flex-direction: column; gap: 0; }
   .rogo-header .card-nav[data-narrow] .card-nav__link { width: 100%; }
@@ -131,7 +130,7 @@
   .partner-mobile-panel .partner-card-logo { flex: 0 0 52px; width: 52px; min-width: 0; height: 48px; }
   .partner-mobile-panel .partner-popout-name { font-size: 18px; overflow-wrap: anywhere; }
   .partner-mobile-panel .partner-popout-close { right: 8px; top: 10px; }
-  .partner-motion, .partner-popout-close { min-width: 44px; min-height: 44px; }
+  .partner-popout-close { min-width: 44px; min-height: 44px; }
   .home-partners-footer { gap: 10px; }
   .home-partners-testimonials-link { font-size: 14px; }
   .home-founder-quote { line-height: 1.24; }

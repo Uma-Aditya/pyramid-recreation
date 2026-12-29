@@ -6,6 +6,7 @@
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+.rogo-nav-root:has(.rogo-announcement) { top: -36px; }
 .rogo-announcement {
   height: 36px;
   background: var(--green-deep, #2045bd);
@@ -163,7 +164,7 @@
 }
 
 .rogo-header {
-  padding: clamp(12px, 1.2vw, 18px) clamp(8px, 3vw, 40px) 6px;
+  padding: 10px clamp(8px, 3vw, 40px) 6px;
 }
 
 .rogo-header .card-nav__panel {
@@ -286,8 +287,8 @@
 }
 
 .desktop-nav {
-  --cn-bar: 60px;
-  --cn-inset: 8px;
+  --cn-bar: 54px;
+  --cn-inset: 5px;
   --cn-radius: 18px;
   --cn-cta-ink: white;
   --cn-cta-hover: brightness(1.08);
@@ -297,12 +298,62 @@
   max-width: 1160px;
   margin: auto;
   height: var(--cn-bar);
-  padding: 8px 8px 8px 18px;
+  padding: 5px 6px 5px 16px;
+  font: 600 14px 'Plus Jakarta Sans', sans-serif;
+  position: relative;
+  isolation: isolate;
+  --island-motion: 540ms cubic-bezier(.22, .82, .22, 1);
+}
+/* Keep the sticky layout stable while the glass and wordmark move together. */
+.desktop-nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background: #fffffff7;
   backdrop-filter: blur(16px);
   border-radius: var(--cn-radius);
   box-shadow: 0 8px 28px -12px #17295555, inset 0 0 0 1px #2045bd12;
-  font: 600 14px 'Plus Jakarta Sans', sans-serif;
+}
+.rogo-header .desktop-nav .card-nav__logo {
+  position: absolute;
+  left: 16px;
+  width: 124px;
+  height: 44px;
+  z-index: 1;
+}
+.rogo-nav-root:has(.desktop-nav[data-compact]) { pointer-events: none; }
+.desktop-nav[data-compact]::before {
+  inset: 5px calc(50% - 75px);
+  background: rgb(255 255 255 / 92%);
+  border-radius: 28px;
+}
+.rogo-header .desktop-nav[data-compact] .card-nav__logo {
+  left: calc(50% - 62px);
+  transform: scale(.82);
+  pointer-events: auto;
+}
+.desktop-nav[data-compact] :is(.desktop-sections, .card-nav__cta) {
+  opacity: 0;
+  transform: scale(.96);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-nav::before {
+    transition: inset var(--island-motion), border-radius var(--island-motion), background-color var(--island-motion);
+  }
+  .desktop-nav .card-nav__logo {
+    transition: left var(--island-motion), transform var(--island-motion);
+  }
+  .desktop-nav[data-compact]::before,
+  .desktop-nav[data-compact] .card-nav__logo {
+    transition-delay: 80ms;
+  }
+  .desktop-nav :is(.desktop-sections, .card-nav__cta) {
+    transition: opacity 190ms ease 240ms, transform 270ms ease 210ms, filter 200ms ease;
+  }
+  .desktop-nav[data-compact] :is(.desktop-sections, .card-nav__cta) {
+    transition: opacity 90ms ease, transform 130ms ease;
+  }
 }
 .desktop-sections { margin-left: auto; margin-right: clamp(8px, 1.4vw, 20px); }
 .desktop-sections, .desktop-section, .desktop-section button {

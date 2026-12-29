@@ -1,7 +1,7 @@
 .home-services {
   color: var(--ink);
-  background: var(--sand);
-  --guide-top: max(calc(var(--nav-height) + 22px), calc(50svh - 194px));
+  background: white;
+  --guide-top: calc(var(--nav-height) + 28px);
   --service-pin: var(--guide-top);
 }
 
@@ -23,27 +23,30 @@
 }
 
 .service-photos {
-  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
   overflow: hidden;
-  aspect-ratio: 1.48;
+  aspect-ratio: 1.5;
   max-height: 46svh;
   width: 100%;
   margin-top: 28px;
   border-radius: 16px;
-  background: var(--limestone);
+  background: white;
 }
 
-.service-photos img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.service-photos > div {
+  grid-area: 1 / 1;
+  width: min(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  background: url('/images/services.png') no-repeat 0 0 / 200% 200%;
   opacity: 0;
-  transition: opacity 480ms ease;
+  transition: opacity 420ms ease;
 }
-
-.service-photos img.is-current { opacity: 1; }
+.service-photos > :nth-child(2) { background-position: 100% 0; }
+.service-photos > :nth-child(3) { background-position: 0 100%; }
+.service-photos > :nth-child(4) { background-position: 100% 100%; }
+.service-photos .is-current { opacity: 1; }
 
 .services-layout .scroll-stack__inner { padding: 0; }
 .services-layout .service-card {
@@ -123,11 +126,11 @@
     align-items: center;
     justify-content: space-between;
     height: var(--guide-height);
-    background: var(--sand);
+    background: white;
     z-index: 6;
   }
   .services-guide h2 { font-size: clamp(26px, 7vw, 40px); }
-  .service-photos { width: 43%; height: 84%; margin: 0; border-radius: 10px; }
+  .service-photos { aspect-ratio: auto; width: 43%; height: 84%; margin: 0; border-radius: 10px; }
   @media (min-height: 700px) {
     .home-services { --guide-height: clamp(190px, 27svh, 274px); }
     .services-guide { display: grid; grid-template-rows: auto minmax(0,1fr); grid-template-columns: 100%; gap: 12px; padding: 10px 0 14px; }
@@ -156,5 +159,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .service-photos img { transition: none; }
+  .service-photos > div { transition: none; }
 }

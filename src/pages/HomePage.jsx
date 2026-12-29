@@ -1,6 +1,6 @@
+import { RowControls } from '../components/RowControls';
 import { WhatWeOffer } from '../components/WhatWeOffer';
 import { HomeCourses } from '../components/HomeCourses';
-import { usePhoneLayout } from '../lib/usePhoneLayout';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -37,35 +37,25 @@ export function HomePage({ introPhase = 'done' }) {
     'Pyramid Innovations partners with colleges and universities to align admissions, 240-hour training, and five connected EdTech platforms.'
   );
 
-  const phone = usePhoneLayout();
   const rootRef = useRef(null);
   const heroRevealRanRef = useRef(false);
   const heroRevealCtxRef = useRef(null);
   const partnerSectionRef = useRef(null);
   const collegeViewportRef = useRef(null);
-  const collegeGroupRef = useRef(null);
+  const recruiterRef = useRef(null);
   const tileRefs = useRef({});
-  const collegePausedRef = useRef(false);
-  const collegeHoverRef = useRef(false);
   const popoutOpenRef = useRef(false);
   const popoutClosingRef = useRef(false);
-  const mobileOpenRef = useRef(false);
-  const scrollPosRef = useRef(0);
   const popoutCloseTimerRef = useRef(null);
   const popoutUnmountTimerRef = useRef(null);
   const hoverIntentTimerRef = useRef(null);
   const popoutRafRef = useRef(null);
-  const scrollSpeedRef = useRef(36);
-  const [partnersPaused, setPartnersPaused] = useState(prefersReducedMotion);
   // Desktop pop-out card state: { tileKey, inst, startRect, targetRect, open, partedMap }
   const [popout, setPopout] = useState(null);
   // Mobile tap-to-expand card state (renders cleanly below the college ribbon)
   const [mobilePartner, setMobilePartner] = useState(null);
 
-  collegePausedRef.current = partnersPaused;
   popoutOpenRef.current = Boolean(popout);
-  mobileOpenRef.current = Boolean(mobilePartner);
-
   // Play hero headline reveal ONCE when the preloader iris begins opening.
   // Never re-runs when introPhase transitions from 'revealing' -> 'done',
   // or when navigating back to '/' after the intro has already finished.
@@ -114,90 +104,6 @@ export function HomePage({ introPhase = 'done' }) {
     };
   }, []);
 
-  // Infinite auto-scrolling horizontal ribbon bar for partner colleges.
-  // Supports native horizontal scrollbar / trackpad / wheel scrolling and
-  // freezes immediately on hover, while a card is expanded, or when paused.
-  useEffect(() => {
-    const viewport = collegeViewportRef.current;
-    const firstGroup = collegeGroupRef.current;
-    if (!viewport || !firstGroup) return undefined;
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    let userDragging = false;
-    let resumeAt = 0;
-    const targetSpeedPxPerSec = 36;
-
-    const getLoopWidth = () => firstGroup.getBoundingClientRect().width;
-
-    // Keep native manual scroll inside [0, loopWidth) seamlessly
-    const onScroll = () => {
-      const loopW = getLoopWidth();
-      if (loopW <= 0) return;
-      if (viewport.scrollLeft >= loopW) {
-        viewport.scrollLeft -= loopW;
-      } else if (viewport.scrollLeft < 0) {
-        viewport.scrollLeft += loopW;
-      }
-      scrollPosRef.current = viewport.scrollLeft;
-    };
-
-    const onPointerDown = () => {
-      userDragging = true;
-    };
-    const onPointerUp = (event) => {
-      if (!userDragging) return;
-      if (event.pointerType === 'touch') resumeAt = performance.now() + 2400;
-      userDragging = false;
-      scrollPosRef.current = viewport.scrollLeft;
-      lastTime = performance.now();
-    };
-
-    const step = (now) => {
-      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-
-      const loopW = getLoopWidth();
-      const shouldPause =
-        collegePausedRef.current ||
-        collegeHoverRef.current ||
-        popoutOpenRef.current ||
-        mobileOpenRef.current ||
-        userDragging || now < resumeAt ||
-        document.hidden;
-
-      if (shouldPause) {
-        // Stop promptly when hovering/paused so card coordinates stay exact
-        scrollSpeedRef.current = 0;
-      } else if (loopW > 0) {
-        // Ramp smoothly back up to cruising speed after closing a card
-        scrollSpeedRef.current += (targetSpeedPxPerSec - scrollSpeedRef.current) * Math.min(1, dt * 2.8);
-        scrollPosRef.current += scrollSpeedRef.current * dt;
-        if (scrollPosRef.current >= loopW) {
-          scrollPosRef.current -= loopW;
-        }
-        viewport.scrollLeft = scrollPosRef.current;
-      }
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    scrollPosRef.current = viewport.scrollLeft;
-    viewport.addEventListener('scroll', onScroll, { passive: true });
-    viewport.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
-    rafId = requestAnimationFrame(step);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      viewport.removeEventListener('scroll', onScroll);
-      viewport.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-    };
-  }, []);
-
   // Cleanup pop-out timers on unmount
   useEffect(() => {
     return () => {
@@ -221,13 +127,11 @@ export function HomePage({ introPhase = 'done' }) {
     if (!popout && !mobilePartner) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        collegeHoverRef.current = false;
         setPopout(null);
         setMobilePartner(null);
       }
     };
     const onResize = () => {
-      collegeHoverRef.current = false;
       setPopout(null);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -283,8 +187,6 @@ export function HomePage({ introPhase = 'done' }) {
       return;
     }
 
-    // Freeze infinite scroll bar synchronously BEFORE measuring any DOM rects
-    collegeHoverRef.current = true;
     popoutClosingRef.current = false;
     cancelPopoutTimers();
 
@@ -375,7 +277,6 @@ export function HomePage({ introPhase = 'done' }) {
     popoutUnmountTimerRef.current = setTimeout(() => {
       popoutClosingRef.current = false;
       setPopout(null);
-      collegeHoverRef.current = false;
     }, 640);
   };
 
@@ -390,7 +291,6 @@ export function HomePage({ introPhase = 'done' }) {
 
   const handleTileEnter = (inst, tileKey, e) => {
     if (!isHoverDevice()) return;
-    collegeHoverRef.current = true;
     // Do not interrupt an already-open card with stray events from neighboring tiles
     if (popoutOpenRef.current && !popoutClosingRef.current) return;
     const tileEl = e.currentTarget;
@@ -410,14 +310,12 @@ export function HomePage({ introPhase = 'done' }) {
       hoverIntentTimerRef.current = null;
     }
     if (!isHoverDevice()) {
-      collegeHoverRef.current = false;
       return;
     }
     // Only allow the active hovered tile to schedule closing
     if (popout && popout.tileKey === tileKey && !popoutClosingRef.current) {
       schedulePopoutClose(220);
-    } else if (!popoutOpenRef.current) {
-      collegeHoverRef.current = false;
+
     }
   };
 
@@ -451,7 +349,6 @@ export function HomePage({ introPhase = 'done' }) {
     }
   };
 
-  const ribbonPaused = partnersPaused || Boolean(popout) || Boolean(mobilePartner);
   const isParted = Boolean(popout && popout.open);
 
   useEffect(() => {
@@ -492,9 +389,7 @@ export function HomePage({ introPhase = 'done' }) {
             </h1>
 
             <p className="home-hero-promise home-hero-item">
-              {phone
-                ? '240 hours of coding practice, projects and mock interviews for campus placements.'
-                : 'We help colleges prepare students for campus hiring with 240 hours of coding practice, projects and mock interviews.'}
+              We help colleges prepare engineering students for campus hiring with 240 hours of coding labs, projects and mock interviews.
             </p>
 
             <div className="home-hero-actions home-hero-item">
@@ -505,6 +400,7 @@ export function HomePage({ introPhase = 'done' }) {
                   Try sample
                 </a>
               </div>
+              <p className="audit-summary">Your audit includes a placement review by department and a training plan for the next cohort.</p>
             </div>
           </div>
 
@@ -540,20 +436,21 @@ export function HomePage({ introPhase = 'done' }) {
       </section>
 
       <section ref={partnerSectionRef} className="pyr-section pyr-light home-partners">
-        <SectionCurve fill="var(--pi-ivory)" />
         <div className="pyr-shell home-section-heading">
           <div className="home-partners-head">
             <h2>Colleges we work with</h2>
             <p className="home-partners-lead">
-              Select a college to see what students studied and how they progressed.
+              Choose a college to see its training programmes and placement activities.
             </p>
           </div>
           <ActionLink variant="cream" to="/testimonials#institutions">View all colleges</ActionLink>
         </div>
 
-        <div className={`home-marquee-wrap ${ribbonPaused ? 'is-paused' : ''}`}>
-          {/* Primary infinite scroll bar: All Partner Colleges (dedicated vertical stage
-              so expanded cards never overlap the heading, lead text, or bottom links) */}
+        <div className="pyr-shell home-marquee-wrap">
+          <div className="partner-row-heading">
+            <h3>Partner colleges</h3>
+            <RowControls row={collegeViewportRef} label="college" onMove={() => { setMobilePartner(null); setPopout(null); }} />
+          </div>
           <div
             ref={collegeViewportRef}
             className={`home-marquee-viewport home-college-scrollbar ${isParted ? 'is-parted' : ''}`}
@@ -565,85 +462,65 @@ export function HomePage({ introPhase = 'done' }) {
                 }
                 : undefined
             }
-            onMouseEnter={() => {
-              if (isHoverDevice()) collegeHoverRef.current = true;
-            }}
-            onMouseLeave={() => {
-              if (!popoutOpenRef.current) {
-                collegeHoverRef.current = false;
-              }
-            }}
           >
-            <div className="home-marquee-track-js">
-              {[0, 1].map((groupIdx) => (
-                <div
-                  key={groupIdx}
-                  ref={groupIdx === 0 ? collegeGroupRef : undefined}
-                  className="home-marquee-group"
-                  aria-hidden={groupIdx === 1 ? 'true' : undefined}
+            {PARTNER_INSTITUTIONS.map((inst) => {
+              const tileKey = inst.short;
+              const partState = popout && popout.open ? popout.partedMap[tileKey] : null;
+              const partClass =
+                partState === 'left'
+                  ? 'is-parted-left'
+                  : partState === 'right'
+                    ? 'is-parted-right'
+                    : partState === 'self'
+                      ? 'is-parted-self'
+                      : '';
+              return (
+                <button
+                  key={tileKey}
+                  ref={(el) => {
+                    tileRefs.current[tileKey] = el;
+                  }}
+                  type="button"
+                  className={`home-partner-tile ${partClass} ${mobilePartner?.short === inst.short ? 'is-active' : ''
+                    }`}
+                  aria-expanded={
+                    (popout?.tileKey === tileKey && popout.open) ||
+                    mobilePartner?.short === inst.short
+                  }
+                  onMouseEnter={(e) => handleTileEnter(inst, tileKey, e)}
+                  onMouseLeave={() => handleTileLeave(tileKey)}
+                  onClick={(e) => handleTileClick(inst, tileKey, e)}
+                  onFocus={(e) => handleTileFocus(inst, tileKey, e)}
+                  onBlur={() => handleTileBlur(tileKey)}
                 >
-                  {PARTNER_INSTITUTIONS.map((inst) => {
-                    const tileKey = `${groupIdx}-${inst.short}`;
-                    const partState = popout && popout.open ? popout.partedMap[tileKey] : null;
-                    const partClass =
-                      partState === 'left'
-                        ? 'is-parted-left'
-                        : partState === 'right'
-                          ? 'is-parted-right'
-                          : partState === 'self'
-                            ? 'is-parted-self'
-                            : '';
-                    return (
-                      <button
-                        key={tileKey}
-                        ref={(el) => {
-                          tileRefs.current[tileKey] = el;
-                        }}
-                        type="button"
-                        tabIndex={groupIdx === 1 ? -1 : undefined}
-                        className={`home-partner-tile ${partClass} ${mobilePartner?.short === inst.short ? 'is-active' : ''
-                          }`}
-                        aria-expanded={
-                          (popout?.tileKey === tileKey && popout.open) ||
-                          mobilePartner?.short === inst.short
-                        }
-                        onMouseEnter={(e) => handleTileEnter(inst, tileKey, e)}
-                        onMouseLeave={() => handleTileLeave(tileKey)}
-                        onClick={(e) => handleTileClick(inst, tileKey, e)}
-                        onFocus={(e) => handleTileFocus(inst, tileKey, e)}
-                        onBlur={() => handleTileBlur(tileKey)}
-                      >
-                        <span
-                          className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
-                          aria-hidden={inst.logo ? undefined : 'true'}
-                        >
-                          {inst.logo ? (
-                            <img
-                              src={inst.logo}
-                              alt={`${inst.name} logo`}
-                              className="home-partner-logo-img"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          ) : (
-                            inst.short
-                          )}
-                        </span>
-                        <div className="home-partner-meta">
-                          <span className="home-partner-name">{inst.name}</span>
-                          <small className="home-partner-city">{inst.city}</small>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+                  <span
+                    className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
+                    aria-hidden={inst.logo ? undefined : 'true'}
+                  >
+                    {inst.logo ? (
+                      <img
+                        src={inst.logo}
+                        alt={`${inst.name} logo`}
+                        className="home-partner-logo-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      inst.short
+                    )}
+                  </span>
+                  <div className="home-partner-meta">
+                    <span className="home-partner-name">{inst.name}</span>
+                    <small className="home-partner-city">{inst.city}</small>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {/* Mobile tap-to-expand detail panel (renders cleanly below college ribbon) */}
           {mobilePartner && (
-            <div className="pyr-shell partner-mobile-panel-wrap">
+            <div className="partner-mobile-panel-wrap">
               <div className="partner-mobile-panel" role="region" aria-label={mobilePartner.name}>
                 <button
                   type="button"
@@ -692,10 +569,11 @@ export function HomePage({ introPhase = 'done' }) {
             </div>
           )}
 
-          {/* Secondary running ribbon: Recruiter Partners */}
-          <div className="home-marquee-viewport home-marquee-secondary">
-            <div className="home-marquee-track is-reverse">
-              <div className="home-marquee-group">
+          <div className="partner-row-heading">
+            <h3>Hiring companies</h3>
+            <RowControls row={recruiterRef} label="company" />
+          </div>
+          <div className="home-marquee-viewport home-marquee-secondary" ref={recruiterRef}>
                 {RECRUITER_PARTNERS.map((recruiter) => (
                   <div key={recruiter.name} className="home-recruiter-tile">
                     <span className="home-recruiter-logo">
@@ -710,24 +588,6 @@ export function HomePage({ introPhase = 'done' }) {
                     <span className="home-recruiter-name">{recruiter.name}</span>
                   </div>
                 ))}
-              </div>
-              <div className="home-marquee-group" aria-hidden="true">
-                {RECRUITER_PARTNERS.map((recruiter) => (
-                  <div key={`${recruiter.name}-clone`} className="home-recruiter-tile">
-                    <span className="home-recruiter-logo">
-                      <img
-                        src={recruiter.logo}
-                        alt=""
-                        className="home-recruiter-logo-img"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </span>
-                    <span className="home-recruiter-name">{recruiter.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
 
@@ -745,7 +605,6 @@ export function HomePage({ introPhase = 'done' }) {
               height: `${popout.open ? popout.targetRect.height : popout.startRect.height}px`,
             }}
             onMouseEnter={() => {
-              collegeHoverRef.current = true;
               popoutClosingRef.current = false;
               cancelPopoutTimers();
               setPopout((prev) => (prev ? { ...prev, open: true } : null));
@@ -792,16 +651,6 @@ export function HomePage({ introPhase = 'done' }) {
         )}
 
         <div className="pyr-shell home-partners-footer">
-          <button
-            type="button"
-            className="partner-motion"
-            aria-label={partnersPaused ? 'Play partner carousel' : 'Pause partner carousel'}
-            onClick={() => setPartnersPaused(p => !p)}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d={partnersPaused ? 'M4 2v12l10-6z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
-            </svg>
-          </button>
           <Link to="/testimonials" className="home-partners-testimonials-link">
             <span>Read campus stories</span>
             <span className="home-partners-testimonials-arrow" aria-hidden="true">
@@ -812,7 +661,6 @@ export function HomePage({ introPhase = 'done' }) {
       </section>
 
       <section id="founder" className="pyr-section pyr-light home-founder">
-        <SectionCurve fill="var(--limestone)" />
         <div className="pyr-shell founder-note">
           <h2>From our founder</h2>
           <div className="home-founder-by">

@@ -1,29 +1,19 @@
 import { useState } from 'react';
 import ScrollStack, { ScrollStackItem } from './reactbits/ScrollStack';
-import { SectionCurve } from './SectionCurve';
 import { OfferingArt } from './OfferingArt';
 import { OFFERINGS } from '../data/pyramidData';
 import '../styles/services.css';
-
-const photos = [
-  'campus-collab',
-  'placement-mentorship',
-  'architecture-campus',
-  'edtech-platform',
-];
 
 export function Services() {
   const [active, setActive] = useState(0);
   return (
     <section className="home-services" aria-labelledby="services-title">
-      <SectionCurve fill="var(--sand)" />
       <div className="pyr-shell services-layout">
         <div className="services-guide">
           <h2 id="services-title">Our services</h2>
           <div className="service-photos" aria-hidden="true">
-            {photos.map((photo, index) => (
-              <img key={photo} src={`/images/${photo}.jpg`} alt="" decoding="async"
-                className={active === index ? 'is-current' : ''} />
+            {OFFERINGS.map(({ num }, index) => (
+              <div key={num} className={active === index ? 'is-current' : ''} />
             ))}
           </div>
         </div>
