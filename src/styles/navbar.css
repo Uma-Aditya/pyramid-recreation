@@ -9,8 +9,8 @@
 .rogo-nav-root:has(.rogo-announcement) { top: -36px; }
 .rogo-announcement {
   height: 36px;
-  background: var(--green-deep, #2045bd);
-  color: #f9faff;
+  background: var(--gold);
+  color: var(--navy);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -40,7 +40,7 @@
   height: 32px;
   border: 0;
   background: transparent;
-  color: #f9faff;
+  color: var(--navy);
   font-size: 18px;
   cursor: pointer;
   opacity: 0.75;
@@ -252,7 +252,7 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 24px;
   line-height: 1.15;
-  color: #f9faff;
+  color: var(--cream);
 }
 
 .rogo-header .card-nav__link {

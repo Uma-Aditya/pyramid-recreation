@@ -3,6 +3,24 @@ import './HeroSketches.css';
 export function HeroSketches() {
   return (
     <div className="hero-sketches" aria-hidden="true">
+      <svg className="sketch-summit" viewBox="0 0 214 82">
+        <path className="summit-trail" pathLength="1" d="M6 76C14 40 61 33 52 49C44 64 16 24 66 24" />
+        <path className="summit-tip" d="M57 16Q62 22 68 24L57 31" />
+        {/* Hand-lettered “Sit at the top” */}
+        <g transform="translate(76 13) rotate(-4 63 10) skewX(-9)">
+          <path className="summit-swish" d="M96 23Q111 19 129 22" />
+          <path d="M12 3C11-2-2 2 3 7C6 10 15 11 11 16C8 20-1 19 0 15
+            M16 8Q14 20 18 17M16 3l.4-.5M23 2Q19 24 26 16M19 8l8-1
+            M43 10C41 4 32 13 35 17Q38 20 43 10Q42 20 46 16
+            M50 3Q46 23 54 15M46 9l9-1
+            M65 2Q61 24 69 16M61 8l9-1
+            M74 0L72 18Q79 3 80 10T83 17
+            M86 14C99 10 89 3 86 12Q84 22 95 15
+            M105 3Q102 23 109 15M101 9l9-1
+            M115 8C109 10 110 21 116 17C121 14 120 6 115 8
+            M123 8L122 24M123 14C127 3 134 9 129 15Q126 19 123 17" />
+        </g>
+      </svg>
       <svg className="sketch-cap" viewBox="0 0 120 94">
         <path d="M9 37Q33 24 62 13L111 36 58 56Z" />
         <path d="M29 46l2 21q22 15 55-1l2-20M32 62q25 14 53-1M57 34l41 6-2 25m0-1-4 13 9-1-4-12" />

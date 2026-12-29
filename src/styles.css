@@ -33,36 +33,39 @@
 }
 
 :root {
-  /* Royal blue, navy, porcelain and red */
-  --royal: #2045bd;
-  --navy: #0b193c;
-  --red: #c5263b;
-  --pine: var(--royal);
+  /* Brand colors and contrast variants */
+  --royal: #4169e1;
+  --gold: #f6c445;
+  --cream: #f5f1e8;
+  --coral: #d84a3a;
+  --navy: #0b1026;
+  --red: #b83729;
+  --pine: #284fc2;
   --pine-deep: var(--navy);
-  --teal: #06695f;
-  --seafoam: #eaf7f4;
-  --ocean-gradient: linear-gradient(112deg, #101e4a, #123e59 53%, #086755);
+  --teal: var(--pine);
+  --seafoam: #e6ecff;
+  --ocean-gradient: linear-gradient(115deg, var(--navy), #162c72 56%, #2f56c6);
   --sage: var(--teal);
   --slate-teal: #183783;
-  --mint: #99ebd6;
-  --limestone: #f2f6fb;
+  --mint: var(--gold);
+  --limestone: var(--cream);
   --sand: #fffaf2;
   --clay: #dbe2f1;
-  --ink: #0f1d40;
+  --ink: var(--navy);
   --ink-muted: #465470;
-  --apex: #ffcb80;
+  --apex: var(--gold);
   --brick-red: var(--red);
-  --terracotta: #d82d41;
-  --terracotta-deep: #a71e33;
+  --terracotta: var(--coral);
+  --terracotta-deep: #992e21;
   --hairline-light: rgba(15, 29, 64, 0.14);
   --hairline-dark: rgba(237, 241, 249, 0.16);
 
   /* Protected Navbar / Preloader Tokens */
-  --bg: #f4f6fc;
-  --green: #214acc;
+  --bg: var(--cream);
+  --green: var(--royal);
   --green-deep: var(--navy);
-  --brown: #c5263b;
-  --ink-nav: #102048;
+  --brown: var(--red);
+  --ink-nav: var(--navy);
   --hairline: rgba(16, 32, 72, 0.12);
 
   /* Layout & Motion */
@@ -374,7 +377,6 @@ body {
    HOME — A. Hero (100svh, Limestone)
    ============================================================ */
 .home-page {
-  --ink: #191c24;
   --ink-muted: #3f4652;
   --curve-height: clamp(38px, 6vw, 104px);
 }
@@ -439,7 +441,17 @@ body {
 
 .home-hero-title em {
   font-style: normal;
-  color: var(--red);
+  color: var(--coral);
+  position: relative;
+}
+
+.home-hero-title em::after {
+  content: '';
+  position: absolute;
+  inset: auto 1% .015em 0;
+  height: .14em;
+  background: var(--gold);
+  clip-path: polygon(0 55%, 26% 14%, 62% 0, 91% 24%, 100% 54%, 68% 48%, 31% 75%, 2% 100%);
 }
 
 .home-hero-actions .pyr-text-action:hover,
@@ -578,6 +590,10 @@ body {
 }
 
 @media (min-width: 1024px) {
+  .home-page > .home-hero:first-child {
+    padding-top: clamp(1.5rem, 24svh - 9rem, 9rem);
+  }
+
   .home-hero-left {
     grid-column: 1 / 6;
     container-type: inline-size;
@@ -611,14 +627,14 @@ body {
   .particle-pyramid-wrap {
     --rail-size: clamp(190px, 36%, 228px);
     grid-template-columns: minmax(0, 1fr) var(--rail-size);
-    background: radial-gradient(ellipse, #fff 0%, transparent 70%);
+    background: radial-gradient(ellipse, #fffdf8 20%, transparent 72%);
   }
   .particle-pyramid-wrap::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(#2045bd30 .85px, transparent 1px) center / 20px 20px;
+    background: radial-gradient(#4169e152 .85px, transparent 1px) center / 20px 20px;
     mask-image: radial-gradient(ellipse, black, transparent 71%);
   }
   .particle-pyramid-track:not(.has-progress) .particle-pyramid-canvas {
@@ -665,16 +681,17 @@ body {
 }
 
 .audit-link.pyr-btn-cream {
-  --audit-fill: #bbc6e6;
+  --audit-fill: #ffe39e;
   color: var(--pine-deep);
-  background: #e9eefc;
+  background: var(--gold);
   border-color: rgb(32 69 189 / .32);
 }
 
 .home-proof .audit-link:focus-visible { outline-color: var(--sand); }
 
 .audit-link.pyr-btn-primary {
-  background: var(--pine);
+  background: var(--royal);
+  color: white;
   --audit-fill: var(--pine-deep);
 }
 

@@ -1,7 +1,7 @@
-[data-service="01"] { --service-color: #244db4; --paper: #eaf1ff; }
-[data-service="02"] { --service-color: #06695f; --paper: #e6f6f2; }
-[data-service="03"] { --service-color: #a32e46; --paper: #fff1e8; }
-[data-service="04"] { --service-color: #58429e; --paper: #f1edff; }
+[data-service="01"] { --service-color: var(--pine); --paper: #eaf1ff; }
+[data-service="02"] { --service-color: var(--navy); --paper: #ffedbd; }
+[data-service="03"] { --service-color: var(--red); --paper: #ffe5dd; }
+[data-service="04"] { --service-color: var(--pine); --paper: var(--cream); }
 
 .home-services {
   color: var(--ink);

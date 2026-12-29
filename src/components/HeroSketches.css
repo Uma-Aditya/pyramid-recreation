@@ -6,8 +6,8 @@
   margin-inline: auto;
   pointer-events: none;
   user-select: none;
-  color: #b7353e;
-  opacity: .66;
+  color: var(--coral);
+  opacity: 1;
   transition: opacity 260ms ease-out;
 }
 .has-progress .hero-sketches { opacity: 0; }
@@ -19,7 +19,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.hero-sketches .sketch-gold, .sketch-code, .sketch-star { color: #b5741d; }
+.hero-sketches .sketch-gold, .sketch-code, .sketch-star { color: #ae6b00; }
+.sketch-cap, .sketch-code, .sketch-flight { color: var(--royal); }
+.sketch-smile, .sketch-star { color: var(--navy); }
+.sketch-cap path:first-child, .sketch-flight path:nth-child(2),
+.sketch-smile path:first-child, .sketch-star path { fill: var(--gold); }
+.sketch-book path:first-child, .sketch-pyramid path:first-child { fill: #fffaf2; }
 .sketch-cap { width: 14%; left: 7%; top: 8%; transform: rotate(-14deg); }
 .sketch-book { width: 13%; right: 4%; top: 15%; transform: rotate(12deg); }
 .hero-sketches .sketch-flight { width: 24%; left: -4%; top: 39%; stroke-width: 2.3; }
@@ -27,16 +32,26 @@
 .sketch-pyramid { width: 12%; right: 2%; top: 68%; transform: rotate(7deg); }
 .hero-sketches .sketch-smile { width: 8%; left: 6%; top: 74%; transform: rotate(-13deg); stroke-width: 3.4; }
 .sketch-star { width: 5%; left: 26%; top: 26%; }
+.hero-sketches .sketch-summit {
+  left: 53%;
+  top: 1%;
+  width: 40%;
+  stroke-width: 2;
+  color: var(--red);
+}
+.summit-swish { stroke: var(--gold); stroke-width: 4; }
 @media (max-width: 1023px) {
   .hero-sketches { max-width: 490px; }
   .sketch-cap { left: 3%; top: 9%; width: 16%; }
-  .sketch-book { right: 2%; top: 19%; width: 15%; }
-  .sketch-pyramid { top: 1%; right: 27%; width: 11%; }
+  .sketch-book { right: 2%; top: 23%; width: 15%; }
+  .sketch-pyramid { display: none; }
+  .hero-sketches .sketch-summit { left: 53%; top: 0; width: 47%; }
   .hero-sketches .sketch-smile { top: 40%; left: 1%; width: 9%; }
   .sketch-flight, .sketch-code { display: none; }
   .sketch-star { left: 23%; top: 29%; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
+  .hero-sketches .sketch-summit { left: 28%; top: 10%; width: 52%; }
   .hero-sketches .sketch-smile { left: 79%; top: 46%; }
   .sketch-star { left: 56%; top: 26%; }
 }
@@ -46,6 +61,14 @@
   }
   .home-hero:not(.is-hero-waiting) .hero-sketches .sketch-book { animation-delay: .12s; }
   .home-hero:not(.is-hero-waiting) .hero-sketches .sketch-flight { animation-delay: .22s; }
+  .home-hero:not(.is-hero-waiting) .summit-trail {
+    stroke-dasharray: 1;
+    animation: summit-draw .65s .32s ease-out backwards;
+  }
+  .home-hero:not(.is-hero-waiting) .sketch-summit :is(.summit-tip, g) {
+    animation: sketch-appear .35s .87s ease-out backwards;
+  }
+  @keyframes summit-draw { from { stroke-dashoffset: 1; } }
   @keyframes sketch-appear { from { opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) {

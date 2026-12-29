@@ -51,7 +51,7 @@
     .rogo-nav-root[data-compact] :is(.card-nav__start, .card-nav__end) { transition: opacity 95ms ease; }
   }
   .rogo-header { padding: 9px 12px 5px; }
-  .rogo-header .card-nav__content { background: #102763; }
+  .rogo-header .card-nav__content { background: var(--navy); }
   .rogo-header .card-nav__bar { background: #ffffff; }
   .rogo-header .card-nav__cta { padding-inline: clamp(9px, 3vw, 14px); font-size: 13px; }
   .rogo-header .rogo-plane-wrap { display: none; }
@@ -66,7 +66,7 @@
   /* Home */
   .home-page .home-hero {
     padding-top: clamp(32px, 6svh, 64px);
-    background: linear-gradient(var(--limestone), #fafbff 22%, var(--limestone) 58%);
+    background: linear-gradient(var(--cream), #fffcf5 30%, var(--cream) 70%);
   }
   .home-hero-left { align-items: center; padding: 0; text-align: center; }
   .pyr-main .home-hero-title {

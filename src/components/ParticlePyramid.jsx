@@ -15,7 +15,9 @@ const VERTEX_SHADER = `
     float edge = step(2.5, free);
     float heightInTier = clamp(lvl * 5. - band, 0., 1.);
     float start = .66 * heightInTier + .12 * seed;
-    float visibility = max(edge, smoothstep(start, start + .22, uP - band));
+    // Show the lattice at rest, then reveal the interior one tier at a time.
+    float preview = (1. - step(.5, free)) * (1. - smoothstep(0., .9, uP));
+    float visibility = max(max(edge, preview), smoothstep(start, start + .22, uP - band));
     if (visibility <= 0.) {
       gl_Position = vec4(2., 2., 2., 1.);
       gl_PointSize = 1.;
@@ -59,21 +61,23 @@ const VERTEX_SHADER = `
     mv.xy += normalize(q + .0001) * ring * .7;
 
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = size * mix(1., uEdgeScale, edge) * uScale * (1. + f + ring) / -mv.z;
+    gl_PointSize = size * mix(1. + .85 * preview, uEdgeScale, edge) * uScale * (1. + f + ring) / -mv.z;
 
     /* Royal blue layers with a red peak */
     vC = band < .5
-      ? vec3(.06, .16, .48)
+      ? vec3(.043, .063, .149)
       : band < 1.5
       ? vec3(.09, .23, .67)
       : band < 2.5
       ? vec3(.12, .30, .82)
-      : vec3(.21, .41, .92);
+      : vec3(.255, .412, .882);
     if (band > 3.5) {
-      vC = mix(vec3(.76, .08, .18), vec3(.95, .20, .26), smoothstep(.82, .98, lvl));
+      vC = mix(vec3(.847, .290, .227), vec3(.98, .37, .2), smoothstep(.82, .98, lvl));
     }
-    vC *= .88 + .24 * fract(seed * 7.31);     /* slight variation inside a layer */
-    vC = mix(vC, vec3(.86, .09, .19), max(f, ring)); /* hover and tap */
+    // Separate the two visible facets even when motion is reduced.
+    vC *= mix(1., abs(position.x) > abs(position.z) ? .79 : 1.08, preview);
+    vC *= .92 + .16 * fract(seed * 7.31);     /* slight variation inside a layer */
+    vC = mix(vC, vec3(.965, .769, .271), max(f, ring)); /* hover and tap */
     vA = visibility * (.65 + .3 * seed);
   }
 `;
@@ -201,7 +205,6 @@ export function ParticlePyramid({ className = '' }) {
     }
     loose = 0;
 
-    const outlineStart = size.length;
     /* Dense particle edges for each of the 5 layers */
     for (let b = 0; b < 5; b++) {
       const lo = b / 5;
@@ -266,7 +269,7 @@ export function ParticlePyramid({ className = '' }) {
     const mat = new THREE.ShaderMaterial({
       uniforms: U,
       transparent: true,
-      depthWrite: false,
+      depthWrite: true,
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
     });
@@ -443,9 +446,6 @@ export function ParticlePyramid({ className = '' }) {
       U.uP.value = calm || Math.abs(delta) < 0.005
         ? target
         : U.uP.value + delta * (1 - Math.exp(-dt * 12));
-      // Skip all face and interior vertices while only the wireframe is visible.
-      const first = U.uP.value === 0 ? outlineStart : 0;
-      geo.setDrawRange(first, size.length - first);
       if (!calm) U.uTime.value += dt;
       if (!calm) pyramid.rotation.y += dt * 0.18;
       pyramid.rotation.y += spin;

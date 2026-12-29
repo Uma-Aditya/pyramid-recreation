@@ -1,5 +1,5 @@
 .home-page > section.home-offer:not(:last-child) {
-  background: #fff7e9;
+  background: var(--cream);
   color: var(--ink);
   padding-bottom: 0;
   overflow: clip;
@@ -12,8 +12,8 @@
 }
 .home-offer h2 span { color: var(--red); }
 .home-offer article {
-  --accent: #ad3041;
-  --halo: #ffe4ab;
+  --accent: var(--red);
+  --halo: var(--gold);
   position: relative;
   isolation: isolate;
   padding-bottom: clamp(38px, 4vw, 68px);
@@ -24,7 +24,7 @@
 }
 .home-offer article + article {
   --accent: var(--teal);
-  --halo: #c3ece0;
+  --halo: #bbcaff;
   padding-top: clamp(32px, 4vw, 64px);
   padding-bottom: calc(var(--curve-height, 72px) + 36px);
 }
@@ -32,7 +32,7 @@
   content: '';
   position: absolute;
   inset: 0 -50vw;
-  background: #fff7e9;
+  background: var(--cream);
   z-index: -1;
 }
 .home-offer article + article::before { background: var(--seafoam); }
