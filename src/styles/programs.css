@@ -18,10 +18,10 @@
 .program-intro { padding-top: clamp(34px, 4vw, 64px); }
 .program-intro h1 {
   max-width: 10ch;
-  font-size: clamp(53px, 5.94vw, 91px);
+  font-size: clamp(48px, 5.4vw, 84px);
   line-height: .94;
-  font-weight: 750;
-  letter-spacing: -.055em;
+  font-weight: 600;
+  letter-spacing: -.035em;
 }
 .program-intro em { color: var(--sage); font-style: normal; }
 .program-intro p {
@@ -55,18 +55,18 @@
 .program-intro figcaption::before { content: ''; width: 32px; height: 2px; background: var(--apex); }
 .program-split { grid-template-columns: 34% minmax(0, 1fr); gap: 8%; }
 .program-page h2 { font-size: clamp(36px, 3.99vw, 61px); line-height: 1; text-wrap: balance; }
-.program-method { background: var(--ocean-gradient); color: var(--sand); }
+.program-method { background: var(--navy); color: var(--sand); }
 .program-method .program-split { grid-template-columns: 38% 56%; gap: 6%; }
 .program-method figure { margin: 0; text-align: center; }
 .hour-dial { width: min(100%, 450px); display: block; margin: auto; }
 .hour-dial text { text-anchor: middle; fill: currentColor; font: 600 14px 'Bricolage Grotesque', sans-serif; }
-.hour-dial .dial-total { font: 500 75px Georgia, serif; letter-spacing: -.055em; }
-.hour-dial .dial-unit { font: italic 22px Georgia, serif; }
+.hour-dial .dial-total { font: 500 75px Georgia, serif; letter-spacing: -.035em; }
+.hour-dial .dial-unit { font: 500 20px 'Instrument Sans', sans-serif; }
 .hour-dial g { color: #829ad6; }
 .hour-dial g:nth-of-type(even) { color: #b6c8f4; }
-.hour-dial g.lit { color: #ff5062; }
-.hour-dial g.lit text { fill: #ff939c; }
-.program-method figcaption, .phase-list button[aria-pressed=true] { color: #ff9199; }
+.hour-dial g.lit { color: var(--gold); }
+.hour-dial g.lit text { fill: var(--gold); }
+.program-method figcaption, .phase-list button[aria-pressed=true] { color: var(--gold); }
 .program-method figcaption { margin-top: 20px; font-size: 15px; }
 .phase-list { margin-top: clamp(22px, 3vw, 42px); }
 .phase-list button {
@@ -79,7 +79,7 @@
   border-top: 1px solid #ffffff40;
   font-variant-numeric: tabular-nums;
 }
-.phase-list button span:first-child { font: italic 18px Georgia, serif; }
+.phase-list button span:first-child { font: 500 16px 'Instrument Sans', sans-serif; }
 .phase-list button span:nth-child(3) { font-weight: 600; }
 .phase-list small { grid-column: 2 / -1; font-size: clamp(14px, 1.12vw, 17px); line-height: 1.45; color: #d5e1fb; }
 @media (prefers-reduced-motion: no-preference) {
@@ -103,13 +103,13 @@
 }
 #curriculum-title {
   font-size: clamp(43px, 5.13vw, 76px);
-  letter-spacing: -.055em;
+  letter-spacing: -.035em;
   line-height: 1;
 }
 #curriculum-title em {
   display: block;
   font: italic 1.04em/1 Georgia, serif;
-  letter-spacing: -.055em;
+  letter-spacing: -.035em;
   color: var(--royal);
 }
 .course-picker [role=group] {
@@ -164,7 +164,7 @@
 [aria-expanded=false] .course-toggle::after { transform: rotate(90deg); }
 [aria-expanded=true] .course-toggle { color: var(--red); }
 .pyr-main .course-module p { margin: 0 38px 0 48px; color: var(--ink-muted); font-size: clamp(15px, 1.06vw, 16px); line-height: 1.5; }
-.course-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s var(--ease-ui), opacity .25s; }
+.course-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: opacity .16s ease; }
 .course-fold[aria-hidden=false] { grid-template-rows: 1fr; opacity: 1; }
 .course-fold > div { min-height: 0; overflow: hidden; }
 .course-fold p { padding-top: 14px; }
@@ -172,10 +172,6 @@
 .course-meta { grid-column: 1/-1; margin: 40px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 7%; }
 .course-meta dt { font-weight: 700; }
 .course-meta dd { margin: 8px 0 0; color: var(--ink-muted); line-height: 1.65; }
-@media (prefers-reduced-motion: no-preference) {
-  .program-reveal { animation: program-in .38s var(--ease-ui) both; }
-  @keyframes program-in { from { opacity: 0; transform: translateY(10px); } }
-}
 @media (prefers-reduced-motion: reduce) {
   .program-page * { transition: none; }
 }

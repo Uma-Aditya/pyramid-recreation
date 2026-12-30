@@ -1,13 +1,8 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PLATFORMS } from '../data/pyramidData';
-import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 export function PlatformsPage() {
-  useDocumentMeta(
-    'EdTech Platforms | Pyramid Innovations',
-    'Five connected platforms by GrayMatter Technologies: CampusEZee, Edvanta, CompetenZee, FluenZee, and PlaceeaZee.'
-  );
   const { hash } = useLocation();
   const navigate = useNavigate();
   const index = Math.max(0, PLATFORMS.findIndex(item => '#' + item.id === hash));
@@ -34,7 +29,6 @@ export function PlatformsPage() {
                 aria-controls="suite-details" onClick={() => select(i)}>
                 <span>0{i + 1}</span>
                 <span><strong>{item.name}</strong>{item.category}</span>
-                <span aria-hidden="true">→</span>
               </button>
             ))}
           </div>
@@ -45,7 +39,7 @@ export function PlatformsPage() {
             </select>
             <button type="button" aria-label="Next platform" onClick={() => select(index + 1)}>→</button>
           </div>
-          <figure className="suite-preview" style={{ '--position': index, '--count': PLATFORMS.length }}>
+          <figure className="suite-preview">
             <a {...destination} aria-label={product.href ? 'Visit ' + product.name : 'Request access to ' + product.name}>
               <img key={product.id} src={product.preview || product.image}
                 alt={product.preview ? product.name + ' website preview' : ''} />

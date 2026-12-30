@@ -7,7 +7,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionCurve } from '../components/SectionCurve';
 import { Services } from '../components/Services';
-import { ParticlePyramid } from '../components/ParticlePyramid';
+import { TrainingPyramid } from '../components/TrainingPyramid';
 import {
   FOUNDER_DATA,
   PARTNER_INSTITUTIONS,
@@ -15,7 +15,6 @@ import {
   RECRUITER_PARTNERS,
 } from '../data/pyramidData';
 import { initSectionAnimations, prefersReducedMotion } from '../lib/motion';
-import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,30 +31,14 @@ function ActionLink({ variant, to, children }) {
 }
 
 export function HomePage({ introPhase = 'done' }) {
-  useDocumentMeta(
-    'Pyramid Innovations | Built Course by Course for Institutional Outcomes',
-    'Pyramid Innovations partners with colleges and universities to align admissions, 240-hour training, and five connected EdTech platforms.'
-  );
 
   const rootRef = useRef(null);
   const heroRevealRanRef = useRef(false);
   const heroRevealCtxRef = useRef(null);
-  const partnerSectionRef = useRef(null);
   const collegeViewportRef = useRef(null);
   const recruiterRef = useRef(null);
-  const tileRefs = useRef({});
-  const popoutOpenRef = useRef(false);
-  const popoutClosingRef = useRef(false);
-  const popoutCloseTimerRef = useRef(null);
-  const popoutUnmountTimerRef = useRef(null);
-  const hoverIntentTimerRef = useRef(null);
-  const popoutRafRef = useRef(null);
-  // Desktop pop-out card state: { tileKey, inst, startRect, targetRect, open, partedMap }
-  const [popout, setPopout] = useState(null);
-  // Mobile tap-to-expand card state (renders cleanly below the college ribbon)
-  const [mobilePartner, setMobilePartner] = useState(null);
+  const [selectedPartner, setSelectedPartner] = useState(null);
 
-  popoutOpenRef.current = Boolean(popout);
   // Play hero headline reveal ONCE when the preloader iris begins opening.
   // Never re-runs when introPhase transitions from 'revealing' -> 'done',
   // or when navigating back to '/' after the intro has already finished.
@@ -104,274 +87,18 @@ export function HomePage({ introPhase = 'done' }) {
     };
   }, []);
 
-  // Cleanup pop-out timers on unmount
   useEffect(() => {
-    return () => {
-      if (popoutCloseTimerRef.current) clearTimeout(popoutCloseTimerRef.current);
-      if (popoutUnmountTimerRef.current) clearTimeout(popoutUnmountTimerRef.current);
-      if (hoverIntentTimerRef.current) clearTimeout(hoverIntentTimerRef.current);
-      if (popoutRafRef.current) cancelAnimationFrame(popoutRafRef.current);
+    if (!selectedPartner) return;
+    const close = event => {
+      if (event.key === 'Escape') setSelectedPartner(null);
     };
-  }, []);
-
-  useEffect(() => {
-    if (!mobilePartner) return;
-    rootRef.current?.querySelector('.partner-mobile-panel-wrap')?.scrollIntoView({
-      block: 'nearest',
-      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
-    });
-  }, [mobilePartner]);
-
-  // Close pop-out / mobile panel on Escape or resize across breakpoint
-  useEffect(() => {
-    if (!popout && !mobilePartner) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setPopout(null);
-        setMobilePartner(null);
-      }
-    };
-    const onResize = () => {
-      setPopout(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('resize', onResize);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [popout, mobilePartner]);
-
-  const isHoverDevice = () =>
-    typeof window !== 'undefined' &&
-    window.innerWidth >= 768 &&
-    window.matchMedia &&
-    window.matchMedia('(hover: hover)').matches;
-
-  const cancelPopoutTimers = () => {
-    if (popoutCloseTimerRef.current) {
-      clearTimeout(popoutCloseTimerRef.current);
-      popoutCloseTimerRef.current = null;
-    }
-    if (popoutUnmountTimerRef.current) {
-      clearTimeout(popoutUnmountTimerRef.current);
-      popoutUnmountTimerRef.current = null;
-    }
-    if (hoverIntentTimerRef.current) {
-      clearTimeout(hoverIntentTimerRef.current);
-      hoverIntentTimerRef.current = null;
-    }
-    if (popoutRafRef.current) {
-      cancelAnimationFrame(popoutRafRef.current);
-      popoutRafRef.current = null;
-    }
-  };
-
-  const getPopoutDimensions = () => {
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
-    if (vw >= 1024) {
-      return { width: 520, height: 308 };
-    }
-    return { width: Math.min(460, Math.max(340, vw - 48)), height: 308 };
-  };
-
-  const openPopout = (inst, tileKey, tileEl) => {
-    const sectionEl = partnerSectionRef.current;
-    const viewportEl = collegeViewportRef.current;
-    if (!sectionEl || !tileEl) return;
-
-    // Ignore re-triggering while actively keeping the same card open
-    if (popoutOpenRef.current && !popoutClosingRef.current && popout?.tileKey === tileKey) {
-      cancelPopoutTimers();
-      setPopout((prev) => (prev ? { ...prev, open: true } : null));
-      return;
-    }
-
-    popoutClosingRef.current = false;
-    cancelPopoutTimers();
-
-    const sRect = sectionEl.getBoundingClientRect();
-    const tRect = tileEl.getBoundingClientRect();
-    const vRect = viewportEl ? viewportEl.getBoundingClientRect() : sRect;
-    const padX = 24;
-
-    const { width: targetWidth, height: targetHeight } = getPopoutDimensions();
-
-    const startLeft = tRect.left - sRect.left;
-    const startTop = tRect.top - sRect.top;
-    const tileCenterX = tRect.left + tRect.width / 2;
-
-    // Anchor expanded card strictly downward from the top of the college ribbon
-    // so it NEVER covers the heading/lead text above, while the ribbon smoothly opens
-    // downward to keep the recruiter strip cleanly below it.
-    const stageTop = vRect.top - sRect.top;
-    const targetTop = stageTop + 6;
-
-    const maxLeft = Math.max(padX, sRect.width - targetWidth - padX);
-    const desiredLeft = tileCenterX - sRect.left - targetWidth / 2;
-    const targetLeft = Math.min(maxLeft, Math.max(padX, desiredLeft));
-
-    // Calculate how much left/right surrounding tiles must slide outward to open
-    // a clean gap matching the expanded card width (without disappearing off-screen).
-    const startRight = startLeft + tRect.width;
-    const targetRight = targetLeft + targetWidth;
-    const gapExtra = 18;
-    const shiftLeft = Math.max(0, Math.round(startLeft - targetLeft + gapExtra));
-    const shiftRight = Math.max(0, Math.round(targetRight - startRight + gapExtra));
-
-    const partedMap = {};
-    Object.entries(tileRefs.current).forEach(([key, el]) => {
-      if (!el) return;
-      if (key === tileKey) {
-        partedMap[key] = 'self';
-        return;
-      }
-      const r = el.getBoundingClientRect();
-      const centerX = r.left + r.width / 2;
-      partedMap[key] = centerX < tileCenterX ? 'left' : 'right';
-    });
-
-    const startRect = {
-      left: startLeft,
-      top: startTop,
-      width: tRect.width,
-      height: tRect.height,
-    };
-
-    const targetRect = {
-      left: targetLeft,
-      top: targetTop,
-      width: targetWidth,
-      height: targetHeight,
-      shiftLeft,
-      shiftRight,
-    };
-
-    setPopout({ tileKey, inst, startRect, targetRect, partedMap, open: false });
-
-    // Double rAF guarantees the browser paints startRect BEFORE transitioning to targetRect
-    // so every single card consistently animates to the exact same predefined dimensions.
-    popoutRafRef.current = requestAnimationFrame(() => {
-      popoutRafRef.current = requestAnimationFrame(() => {
-        setPopout((prev) =>
-          prev && prev.tileKey === tileKey && !popoutClosingRef.current
-            ? { ...prev, open: true }
-            : prev
-        );
-      });
-    });
-  };
-
-  const closePopoutNow = () => {
-    if (popoutCloseTimerRef.current) {
-      clearTimeout(popoutCloseTimerRef.current);
-      popoutCloseTimerRef.current = null;
-    }
-    if (hoverIntentTimerRef.current) {
-      clearTimeout(hoverIntentTimerRef.current);
-      hoverIntentTimerRef.current = null;
-    }
-    popoutClosingRef.current = true;
-    setPopout((prev) => (prev ? { ...prev, open: false } : null));
-    if (popoutUnmountTimerRef.current) clearTimeout(popoutUnmountTimerRef.current);
-    popoutUnmountTimerRef.current = setTimeout(() => {
-      popoutClosingRef.current = false;
-      setPopout(null);
-    }, 640);
-  };
-
-  const schedulePopoutClose = (delayMs = 220) => {
-    if (hoverIntentTimerRef.current) {
-      clearTimeout(hoverIntentTimerRef.current);
-      hoverIntentTimerRef.current = null;
-    }
-    if (popoutCloseTimerRef.current) clearTimeout(popoutCloseTimerRef.current);
-    popoutCloseTimerRef.current = setTimeout(closePopoutNow, delayMs);
-  };
-
-  const handleTileEnter = (inst, tileKey, e) => {
-    if (!isHoverDevice()) return;
-    // Do not interrupt an already-open card with stray events from neighboring tiles
-    if (popoutOpenRef.current && !popoutClosingRef.current) return;
-    const tileEl = e.currentTarget;
-    if (hoverIntentTimerRef.current) {
-      clearTimeout(hoverIntentTimerRef.current);
-    }
-    // Gentle hover intent so sweeping the cursor across tiles feels calm, never jarring
-    hoverIntentTimerRef.current = setTimeout(() => {
-      hoverIntentTimerRef.current = null;
-      openPopout(inst, tileKey, tileEl);
-    }, 140);
-  };
-
-  const handleTileLeave = (tileKey) => {
-    if (hoverIntentTimerRef.current) {
-      clearTimeout(hoverIntentTimerRef.current);
-      hoverIntentTimerRef.current = null;
-    }
-    if (!isHoverDevice()) {
-      return;
-    }
-    // Only allow the active hovered tile to schedule closing
-    if (popout && popout.tileKey === tileKey && !popoutClosingRef.current) {
-      schedulePopoutClose(220);
-
-    }
-  };
-
-  const handleTileClick = (inst, tileKey, e) => {
-    if (isHoverDevice()) {
-      if (popout && popout.tileKey === tileKey && popout.open && !popoutClosingRef.current) {
-        closePopoutNow();
-      } else {
-        openPopout(inst, tileKey, e.currentTarget);
-      }
-      return;
-    }
-    setMobilePartner((prev) => (prev && prev.short === inst.short ? null : inst));
-  };
-
-  const handleTileFocus = (inst, tileKey, e) => {
-    if (!isHoverDevice()) return;
-    try {
-      if (e.currentTarget.matches(':focus-visible')) {
-        openPopout(inst, tileKey, e.currentTarget);
-      }
-    } catch {
-      // Ignore unsupported selector errors
-    }
-  };
-
-  const handleTileBlur = (tileKey) => {
-    if (!isHoverDevice()) return;
-    if (popout && popout.tileKey === tileKey && !popoutClosingRef.current) {
-      schedulePopoutClose(120);
-    }
-  };
-
-  const isParted = Boolean(popout && popout.open);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [selectedPartner]);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      const reveal = gsap.timeline({
-        scrollTrigger: { trigger: '.home-proof-metrics', start: 'top 84%', once: true },
-        defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
-      });
-      reveal
-        .from('.proof-rule', { scaleX: 0, duration: 0.75, stagger: 0.09 })
-        .from('.proof-value', { yPercent: 105, duration: 0.85, stagger: 0.09 }, 0.08)
-        .from('.proof-label', { y: 8, opacity: 0, duration: 0.5, stagger: 0.09 }, 0.3);
-
-      // Scroll-triggered editorial reveals across Home sections
-      const cleanupSections = initSectionAnimations(rootRef.current);
-
-      return () => cleanupSections();
-    }, rootRef);
-
-    return () => {
-      ctx.revert();
-    };
+    return initSectionAnimations(rootRef.current);
   }, []);
 
   return (
@@ -389,23 +116,23 @@ export function HomePage({ introPhase = 'done' }) {
             </h1>
 
             <p className="home-hero-promise home-hero-item">
-              We help colleges prepare engineering students for campus hiring with 240 hours of coding labs, projects and mock interviews.
+              We help colleges prepare engineering students for campus hiring with <strong>240 hours</strong> of coding labs, projects and mock interviews.
             </p>
 
             <div className="home-hero-actions home-hero-item">
               <div className="pyr-btn-group">
                 <ActionLink variant="primary" to="/contact">Request an audit</ActionLink>
-                <a className="pyr-text-action sample-trigger" href="/pyramid-training-sample.pdf"
+                <a id="free-resources" className="pyr-text-action sample-trigger" href="/pyramid-training-sample.pdf"
                   target="_blank" rel="noopener" aria-label="Try sample (PDF, opens in a new tab)">
                   Try sample
                 </a>
               </div>
-              <p className="audit-summary">Your audit includes a placement review by department and a training plan for the next cohort.</p>
+              <p className="audit-summary">Get a placement review by department and a training plan for your next cohort.</p>
             </div>
           </div>
 
           <div className="home-hero-pyramid">
-            <ParticlePyramid />
+            <TrainingPyramid />
           </div>
         </div>
       </section>
@@ -435,7 +162,7 @@ export function HomePage({ introPhase = 'done' }) {
         </div>
       </section>
 
-      <section ref={partnerSectionRef} className="pyr-section pyr-light home-partners">
+      <section className="pyr-section pyr-light home-partners">
         <div className="pyr-shell home-section-heading">
           <div className="home-partners-head">
             <h2>Colleges we work with</h2>
@@ -450,52 +177,20 @@ export function HomePage({ introPhase = 'done' }) {
           <div className="partner-row-heading">
             <h3>Partner colleges</h3>
             <RowControls row={collegeViewportRef} label="college"
-              suspended={Boolean(mobilePartner || popout)}
-              onMove={() => { setMobilePartner(null); setPopout(null); }} />
+              suspended={Boolean(selectedPartner)} onMove={() => setSelectedPartner(null)} />
           </div>
-          <div
-            ref={collegeViewportRef}
-            className={`home-marquee-viewport home-college-scrollbar ${isParted ? 'is-parted' : ''}`}
-            style={
-              popout && popout.open
-                ? {
-                  '--shift-left': `-${popout.targetRect.shiftLeft}px`,
-                  '--shift-right': `${popout.targetRect.shiftRight}px`,
-                }
-                : undefined
-            }
-          >
+          <div ref={collegeViewportRef} className="home-marquee-viewport home-college-scrollbar">
             {loopItems(PARTNER_INSTITUTIONS, (inst, copy) => {
-              const tileKey = copy + inst.short;
-              const partState = popout && popout.open ? popout.partedMap[tileKey] : null;
-              const partClass =
-                partState === 'left'
-                  ? 'is-parted-left'
-                  : partState === 'right'
-                    ? 'is-parted-right'
-                    : partState === 'self'
-                      ? 'is-parted-self'
-                      : '';
+              const active = selectedPartner === inst;
               return (
                 <button
-                  key={tileKey}
+                  key={copy + inst.short}
                   aria-hidden={copy !== 0}
                   tabIndex={copy ? -1 : undefined}
-                  ref={(el) => {
-                    tileRefs.current[tileKey] = el;
-                  }}
                   type="button"
-                  className={`home-partner-tile ${partClass} ${mobilePartner?.short === inst.short ? 'is-active' : ''
-                    }`}
-                  aria-expanded={
-                    (popout?.tileKey === tileKey && popout.open) ||
-                    mobilePartner?.short === inst.short
-                  }
-                  onMouseEnter={(e) => handleTileEnter(inst, tileKey, e)}
-                  onMouseLeave={() => handleTileLeave(tileKey)}
-                  onClick={(e) => handleTileClick(inst, tileKey, e)}
-                  onFocus={(e) => handleTileFocus(inst, tileKey, e)}
-                  onBlur={() => handleTileBlur(tileKey)}
+                  className={active ? 'home-partner-tile is-active' : 'home-partner-tile'}
+                  aria-expanded={active}
+                  onClick={() => setSelectedPartner(active ? null : inst)}
                 >
                   <span
                     className={`home-partner-logo ${inst.logo ? 'has-image' : ''}`}
@@ -522,51 +217,50 @@ export function HomePage({ introPhase = 'done' }) {
             })}
           </div>
 
-          {/* Mobile tap-to-expand detail panel (renders cleanly below college ribbon) */}
-          {mobilePartner && (
+          {selectedPartner && (
             <div className="partner-mobile-panel-wrap">
-              <div className="partner-mobile-panel" role="region" aria-label={mobilePartner.name}>
+              <div className="partner-mobile-panel" role="region" aria-label={selectedPartner.name}>
                 <button
                   type="button"
                   className="partner-popout-close"
                   aria-label="Close institution details"
-                  onClick={() => setMobilePartner(null)}
+                  onClick={() => setSelectedPartner(null)}
                 >
                   ×
                 </button>
                 <div className="partner-popout-head">
                   <span
-                    className={`partner-card-logo ${mobilePartner.logo ? 'has-image' : 'is-filled'}`}
-                    aria-hidden={mobilePartner.logo ? undefined : 'true'}
+                    className={`partner-card-logo ${selectedPartner.logo ? 'has-image' : 'is-filled'}`}
+                    aria-hidden={selectedPartner.logo ? undefined : 'true'}
                   >
-                    {mobilePartner.logo ? (
+                    {selectedPartner.logo ? (
                       <img
-                        src={mobilePartner.logo}
-                        alt={`${mobilePartner.name} logo`}
+                        src={selectedPartner.logo}
+                        alt={`${selectedPartner.name} logo`}
                         className="home-partner-logo-img"
                         decoding="async"
                       />
                     ) : (
-                      mobilePartner.short
+                      selectedPartner.short
                     )}
                   </span>
                   <div className="partner-popout-heading">
-                    <h3 className="partner-popout-name">{mobilePartner.name}</h3>
-                    <span className="partner-card-city">{mobilePartner.city}</span>
+                    <h3 className="partner-popout-name">{selectedPartner.name}</h3>
+                    <span className="partner-card-city">{selectedPartner.city}</span>
                   </div>
                 </div>
                 <div className="partner-popout-body">
                   <div className="partner-card-block">
                     <span className="partner-card-label">Courses Taught</span>
                     <ul className="partner-card-courses" role="list">
-                      {mobilePartner.courses.map((course) => (
+                      {selectedPartner.courses.map((course) => (
                         <li key={course}>{course}</li>
                       ))}
                     </ul>
                   </div>
                   <div className="partner-card-block">
                     <span className="partner-card-label">Partnership Impact</span>
-                    <p className="partner-card-desc">{mobilePartner.improvement}</p>
+                    <p className="partner-card-desc">{selectedPartner.improvement}</p>
                   </div>
                 </div>
               </div>
@@ -594,65 +288,6 @@ export function HomePage({ introPhase = 'done' }) {
                 ))}
           </div>
         </div>
-
-        {/* Desktop floating zoom-out card (fixed predefined dimensions, sole focus while
-            all surrounding cards physically slide off-screen) */}
-        {popout && (
-          <div
-            className={`partner-popout-card ${popout.open ? 'is-open' : ''}`}
-            role="region"
-            aria-label={popout.inst.name}
-            style={{
-              left: `${popout.open ? popout.targetRect.left : popout.startRect.left}px`,
-              top: `${popout.open ? popout.targetRect.top : popout.startRect.top}px`,
-              width: `${popout.open ? popout.targetRect.width : popout.startRect.width}px`,
-              height: `${popout.open ? popout.targetRect.height : popout.startRect.height}px`,
-            }}
-            onMouseEnter={() => {
-              popoutClosingRef.current = false;
-              cancelPopoutTimers();
-              setPopout((prev) => (prev ? { ...prev, open: true } : null));
-            }}
-            onMouseLeave={() => schedulePopoutClose(220)}
-          >
-            <div className="partner-popout-head">
-              <span
-                className={`partner-card-logo ${popout.inst.logo ? 'has-image' : 'is-filled'}`}
-                aria-hidden={popout.inst.logo ? undefined : 'true'}
-              >
-                {popout.inst.logo ? (
-                  <img
-                    src={popout.inst.logo}
-                    alt={`${popout.inst.name} logo`}
-                    className="home-partner-logo-img"
-                    decoding="async"
-                  />
-                ) : (
-                  popout.inst.short
-                )}
-              </span>
-              <div className="partner-popout-heading">
-                <h3 className="partner-popout-name">{popout.inst.name}</h3>
-                <span className="partner-card-city">{popout.inst.city}</span>
-              </div>
-            </div>
-
-            <div className="partner-popout-body">
-              <div className="partner-card-block">
-                <span className="partner-card-label">Courses Taught</span>
-                <ul className="partner-card-courses" role="list">
-                  {popout.inst.courses.map((course) => (
-                    <li key={course}>{course}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="partner-card-block">
-                <span className="partner-card-label">Partnership Impact</span>
-                <p className="partner-card-desc">{popout.inst.improvement}</p>
-              </div>
-            </div>
-          </div>
-        )}
 
         <div className="pyr-shell home-partners-footer">
           <Link to="/testimonials" className="home-partners-testimonials-link">

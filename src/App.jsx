@@ -5,8 +5,9 @@ import { PaperIntro } from './components/PaperIntro';
 import { RogoNavbar } from './components/RogoNavbar';
 import { SectionCurve } from './components/SectionCurve';
 import { Footer } from './components/Footer';
-import { MaskedWindowTransition } from './components/MaskedWindowTransition';
 import { CONTACT_INFO } from './data/pyramidData';
+import { PageMetadata } from './PageMetadata';
+import { MaskedWindowTransition } from './components/MaskedWindowTransition';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -27,13 +28,14 @@ const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
 
-function getIntroFlags() {
+export function getIntroFlags() {
   if (typeof window === 'undefined') {
     return { play: false, slow: false };
   }
   const params = new URLSearchParams(window.location.search);
   return {
-    play: true,
+    play: window.location.pathname === '/' && !window.location.hash &&
+      params.get('intro') !== '0' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     slow: params.get('slow') === '1',
   };
 }
@@ -54,6 +56,28 @@ function ScrollToTopOnRoute() {
 }
 
 function WhatsAppAction() {
+  const { pathname } = useLocation();
+  const [overForm, setOverForm] = useState(false);
+  useEffect(() => {
+    if (!/^\/contact\/?$/i.test(pathname)) return;
+    const phone = matchMedia('(max-width: 767px)');
+    function checkForm() {
+      const bounds = document.querySelector('.contact-form')?.getBoundingClientRect();
+      setOverForm(Boolean(phone.matches && bounds && bounds.top < innerHeight && bounds.bottom > innerHeight - 70));
+    }
+    checkForm();
+    window.addEventListener('scroll', checkForm, { passive: true });
+    window.addEventListener('resize', checkForm);
+    const observer = new ResizeObserver(checkForm);
+    observer.observe(document.body);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', checkForm);
+      window.removeEventListener('resize', checkForm);
+      setOverForm(false);
+    };
+  }, [pathname]);
+  if (overForm) return null;
   const phone = CONTACT_INFO.phone.replace(/\D/g, '');
   const message = encodeURIComponent('Hello Pyramid Innovations, I would like to know more about your programmes.');
   return (
@@ -72,7 +96,10 @@ function WhatsAppAction() {
   );
 }
 
-function AppShell() {
+const lazyPages = { HomePage, ProgramsPage, PlatformsPage, AboutPage, TestimonialsPage, ContactPage };
+
+export function AppShell({ pages = lazyPages }) {
+  const { HomePage, ProgramsPage, PlatformsPage, AboutPage, TestimonialsPage, ContactPage } = pages;
   const location = useLocation();
   const [{ play, slow }] = useState(getIntroFlags);
   const [introPhase, setIntroPhase] = useState(() =>
@@ -99,9 +126,10 @@ function AppShell() {
 
   return (
     <>
+      <PageMetadata pathname={location.pathname} />
       <ScrollToTopOnRoute />
+      {!introActive && <MaskedWindowTransition pageRef={pageRef} />}
       {!introActive && <SideScrollbar />}
-      <MaskedWindowTransition pageRef={pageRef} />
 
       <div ref={pageRef} className="page-shell">
         <div className={curtainClass}>
@@ -116,7 +144,7 @@ function AppShell() {
                 <Route path="/founder" element={<AboutPage />} />
                 <Route path="/testimonials" element={<TestimonialsPage />} />
                 <Route path="/contact" element={<ContactPage />} />
-                <Route path="*" element={<HomePage introPhase={introPhase} />} />
+                <Route path="*" element={<section style={{padding:'12rem 6vw'}}><h1>Page not found</h1><a href="/">Return to Pyramid Innovations</a></section>} />
               </Routes>
             </Suspense>
           </main>

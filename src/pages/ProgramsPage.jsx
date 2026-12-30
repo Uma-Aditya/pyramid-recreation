@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { METHOD_PHASES, SYLLABUS_TRACKS } from '../data/pyramidData';
-import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { prefersReducedMotion } from '../lib/motion';
 import '../styles/programs.css';
 
@@ -87,7 +86,7 @@ function Modules({ track, initialModule }) {
   return (
     <>
       <div className="course-overview program-reveal">
-        <img src={'/images/' + overview.photo + '.jpg'} alt="" width="1344" height="820" loading="lazy" />
+        <img src={'/images/' + overview.photo + '.webp'} alt="" width="1344" height="820" loading="lazy" />
         <p>{overview.description}</p>
         <div>{track.modules.length} modules <span aria-hidden="true">/</span> {hours} hours</div>
       </div>
@@ -121,10 +120,6 @@ function Modules({ track, initialModule }) {
 }
 
 export function ProgramsPage() {
-  useDocumentMeta(
-    'Programs & 240-Hour Method | Pyramid Innovations',
-    'Five stages of campus placement training, with product-based, service-based and advanced AI syllabuses.'
-  );
   const location = useLocation();
   const curriculum = useRef(null);
   const initialLocation = useRef(location);
@@ -157,7 +152,7 @@ export function ProgramsPage() {
           </div>
         </div>
         <figure>
-          <img src="/images/placement-mentorship.jpg" alt="Students discussing their work with a mentor" fetchPriority="high" />
+          <img src="/images/placement-mentorship.webp" alt="Students discussing their work with a mentor" fetchPriority="high" />
           <figcaption>60% of training time is hands-on</figcaption>
         </figure>
       </section>

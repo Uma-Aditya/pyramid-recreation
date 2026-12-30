@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { prefersReducedMotion } from '../lib/motion';
 
 // The middle copy is the accessible set. Its neighbours keep both ends seamless.
 export function loopItems(items, render) {
@@ -7,8 +6,8 @@ export function loopItems(items, render) {
 }
 
 export function RowControls({ row, label, onMove, suspended = false }) {
-  const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(prefersReducedMotion);
+  const [paused, setPaused] = useState(true);
+  const [reduced, setReduced] = useState(false);
   const moveRef = useRef(null);
   const blocked = useRef(false);
   const syncRef = useRef(null);
@@ -22,6 +21,7 @@ export function RowControls({ row, label, onMove, suspended = false }) {
     const el = row.current;
     const count = el.children.length / 3;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(motion.matches);
     const speed = label === 'company' ? 32 : 40;
     let span = 0, position = 0, written = 0, frame, previous, resumeAt = 0;
     let visible = false, hovering = false, touching = false;
@@ -113,7 +113,7 @@ export function RowControls({ row, label, onMove, suspended = false }) {
     <div className="row-controls">
       <button type="button" aria-label={'Previous ' + label} onClick={() => move(-1)}>←</button>
       {!reduced && (
-        <button type="button" aria-label={`${paused ? 'Resume' : 'Pause'} ${label} scrolling`}
+        <button type="button" aria-label={`${paused ? 'Start' : 'Pause'} ${label} scrolling`}
           onClick={() => setPaused(value => !value)}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
             <path d={paused ? 'M5 2v14l11-7z' : 'M4 3h3v12H4zm7 0h3v12h-3z'} />

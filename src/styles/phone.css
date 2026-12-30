@@ -27,8 +27,8 @@
   .pyr-footer-bottom { padding-bottom: env(safe-area-inset-bottom); }
   /* Clip the surface only. The menu's measured height and logo stay in place. */
   .rogo-nav-root .card-nav {
-    --island-motion: 500ms cubic-bezier(.22, .82, .22, 1);
-    filter: drop-shadow(0 5px 10px rgb(23 41 85 / 12%));
+    --island-motion: 420ms cubic-bezier(.22, .82, .22, 1);
+    filter: drop-shadow(0 3px 6px rgb(11 16 38 / 8%));
   }
   .rogo-nav-root .card-nav__panel {
     clip-path: inset(0 round var(--cn-radius));
@@ -40,13 +40,13 @@
   .rogo-nav-root[data-compact] .card-nav__logo {
     pointer-events: auto;
   }
-  .rogo-nav-root[data-compact] .card-nav__logo svg { transform: scale(.84); }
+  .rogo-nav-root[data-compact] .card-nav__logo img { transform: scale(.84); }
   .rogo-nav-root[data-compact] :is(.card-nav__start, .card-nav__end) { opacity: 0; }
   @media (prefers-reduced-motion: no-preference) {
     .rogo-nav-root .rogo-header .card-nav__panel {
       transition: clip-path var(--island-motion), background-color 300ms ease;
     }
-    .rogo-nav-root .card-nav__logo svg { transition: transform var(--island-motion); }
+    .rogo-nav-root .card-nav__logo img { transition: transform var(--island-motion); }
     .rogo-nav-root :is(.card-nav__start, .card-nav__end) { transition: opacity 180ms ease 170ms; }
     .rogo-nav-root[data-compact] :is(.card-nav__start, .card-nav__end) { transition: opacity 95ms ease; }
   }
@@ -66,7 +66,7 @@
   /* Home */
   .home-page .home-hero {
     padding-top: clamp(32px, 6svh, 64px);
-    background: linear-gradient(var(--cream), #fffcf5 30%, var(--cream) 70%);
+    background: var(--cream);
   }
   .home-hero-left { align-items: center; padding: 0; text-align: center; }
   .pyr-main .home-hero-title {
@@ -119,8 +119,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(ellipse 40% 6% at 50% 89%, #2045bd16, transparent),
-                radial-gradient(ellipse closest-side, #2045bd0d, transparent);
+    background: transparent;
   }
   .particle-pyramid-track { --stage-height: calc(var(--model-height) + 328px); }
   .particle-pyramid-wrap { grid-template-rows: var(--model-height) 1fr; gap: 12px; }

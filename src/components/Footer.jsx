@@ -67,7 +67,7 @@ export function Footer({ introActive = false }) {
     window.addEventListener('scroll', scheduleArch, { passive: true });
     window.addEventListener('resize', scheduleArch, { passive: true });
 
-    if (!footerRef.current || !innerRef.current || !wordmarkRef.current) {
+    if (matchMedia('(max-width: 767px)').matches || !footerRef.current || !innerRef.current || !wordmarkRef.current) {
       return () => {
         if (archRaf) cancelAnimationFrame(archRaf);
         window.removeEventListener('scroll', scheduleArch);

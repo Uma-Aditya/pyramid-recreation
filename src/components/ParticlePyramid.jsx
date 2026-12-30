@@ -93,13 +93,7 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-const STAGES = [
-  ['Employability Reset', '50h', 'Foundation · aptitude & core code'],
-  ['Technical Depth', '60h', 'Core · branch fundamentals'],
-  ['Specialisation', '80h', 'Applied · cloud, DSA & builds'],
-  ['Interview Mastery', '30h', 'Performance · mock tech + HR'],
-  ['Offer Conversion', '20h', 'Outcome · capstone + drive'],
-];
+import { STAGES } from '../data/stages';
 
 /**
  * 3D Three.js Particle Pyramid:
@@ -447,7 +441,6 @@ export function ParticlePyramid({ className = '' }) {
         ? target
         : U.uP.value + delta * (1 - Math.exp(-dt * 12));
       if (!calm) U.uTime.value += dt;
-      if (!calm) pyramid.rotation.y += dt * 0.18;
       pyramid.rotation.y += spin;
       spin *= 0.9;
       U.uTapT.value += dt;

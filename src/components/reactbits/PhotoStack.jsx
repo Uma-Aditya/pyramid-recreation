@@ -3,7 +3,7 @@ import { prefersReducedMotion } from '../../lib/motion';
 
 /**
  * React Bits–inspired interactive PhotoStack:
- * Stacks photography cards with subtle depth rotation & offset.
+ * Shows a single photo at a time.
  * Dragging or clicking the top card cycles it to the back of the deck.
  */
 export function PhotoStack({ cards = [], className = '' }) {
@@ -76,19 +76,10 @@ export function PhotoStack({ cards = [], className = '' }) {
           const depthFromTop = order.length - 1 - stackPos;
           const isTop = depthFromTop === 0;
 
-          const baseRotate =
-            depthFromTop === 0
-              ? 0
-              : (depthFromTop % 2 === 1 ? -1 : 1) * Math.min(6, depthFromTop * 2);
-          const translateY = depthFromTop * 7;
-          const translateX =
-            depthFromTop === 0 ? 0 : (depthFromTop % 2 === 1 ? -1 : 1) * depthFromTop * 5;
-          const scale = Math.max(0.86, 1 - depthFromTop * 0.045);
-          const dragRotate = isTop && isDragging ? dragOffset.x * 0.06 : 0;
-
-          const transform = isTop && isDragging
-            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotate(${dragRotate}deg) scale(1)`
-            : `translate3d(${translateX}px, ${translateY}px, 0) rotate(${baseRotate}deg) scale(${scale})`;
+          if (!isTop) return null;
+          const transform = isDragging && !reduced
+            ? `translateX(${dragOffset.x * 0.25}px)`
+            : 'none';
 
           return (
             <div
@@ -96,12 +87,7 @@ export function PhotoStack({ cards = [], className = '' }) {
               className={`rb-photostack-card ${isTop ? 'is-top' : ''} ${
                 isTop && isDragging ? 'is-dragging' : ''
               }`}
-              style={{
-                zIndex: stackPos + 1,
-                transform: reduced && !isTop ? 'scale(0.95)' : transform,
-                opacity: depthFromTop > 4 ? 0 : 1 - depthFromTop * 0.08,
-                pointerEvents: isTop ? 'auto' : 'none',
-              }}
+              style={{ transform }}
               onPointerDown={(e) => handlePointerDown(e, isTop)}
               onPointerMove={(e) => handlePointerMove(e, isTop)}
               onPointerUp={() => handlePointerUp(cardIdx, isTop)}

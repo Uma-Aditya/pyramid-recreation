@@ -60,7 +60,7 @@
   grid-area: 1 / 1;
   width: min(100cqw, 150cqh);
   aspect-ratio: 3 / 2;
-  background: url('/images/services.png') no-repeat 0 0 / 200% 200%;
+  background: url('/images/services.webp') no-repeat 0 0 / 200% 200%;
   opacity: 0;
   transition: opacity 420ms ease;
 }

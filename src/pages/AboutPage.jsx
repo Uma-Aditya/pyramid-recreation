@@ -1,12 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FOUNDER_DATA } from '../data/pyramidData';
 import { MilestoneTimeline } from '../components/MilestoneTimeline';
-import { ParallaxCarousel } from '../components/reactbits/ParallaxCarousel';
-import { initSectionAnimations, prefersReducedMotion } from '../lib/motion';
-import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const FOUNDER_CAROUSEL_ITEMS = [
   {
@@ -17,87 +12,33 @@ const FOUNDER_CAROUSEL_ITEMS = [
     caption: FOUNDER_DATA.role,
   },
   {
-    src: '/images/campus-collab.jpg',
+    src: '/images/campus-collab.webp',
     alt: 'Students collaborating with instructors during a 240-hour hands-on lab',
     title: '240 hours of training',
     caption: '60% hands-on technical labs across 9 branch-specific tracks.',
   },
   {
-    src: '/images/architecture-campus.jpg',
+    src: '/images/architecture-campus.webp',
     alt: 'Partner university campus courtyard in daylight',
     title: '60+ Partner Institutions',
     caption: 'Partner colleges in Hyderabad, Pune and across India.',
   },
   {
-    src: '/images/edtech-platform.jpg',
+    src: '/images/edtech-platform.webp',
     alt: 'GrayMatter Technologies analytics and skill intelligence platform',
     title: '5 Connected EdTech Platforms',
     caption: 'CampusEZee, Edvanta, CompetenZee, FluenZee, and PlaceeaZee.',
   },
 ];
 
-gsap.registerPlugin(ScrollTrigger);
+
 
 export function AboutPage() {
-  const rootRef = useRef(null);
 
-  useDocumentMeta(
-    'Company Story & Founder | Pyramid Innovations',
-    'Company story and Ram S Jeevan, Founder of Pyramid Innovations — 18 years in education, employability, and institutional transformation.'
-  );
 
-  useEffect(() => {
-    if (prefersReducedMotion() || !rootRef.current) return;
-    const cleanupSections = initSectionAnimations(rootRef.current);
-
-    const ctx = gsap.context(() => {
-      // Compact founder portrait 3D perspective + clip-path unfold
-      gsap.fromTo(
-        '.founder-portrait-anim',
-        {
-          clipPath: 'inset(12% 4% 12% 4%)',
-          rotateX: 10,
-          scale: 1.08,
-        },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          rotateX: 0,
-          scale: 1,
-          duration: 1,
-          ease: 'power4.out',
-          clearProps: 'clipPath,transform',
-          scrollTrigger: {
-            trigger: '.founder-story-grid',
-            start: 'top 85%',
-            once: true,
-          },
-        }
-      );
-
-      // Staggered reveal for Company Story + Founder philosophy
-      gsap.from('.founder-story-item', {
-        y: 22,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.founder-text-col',
-          start: 'top 85%',
-          once: true,
-        },
-      });
-    }, rootRef);
-
-    return () => {
-      cleanupSections();
-      ctx.revert();
-    };
-  }, []);
 
   return (
-    <div ref={rootRef}>
+    <div>
       {/* Top Section: Compact Founder Image Left | Heading-First Company Story + Philosophy Right */}
       <section className="pyr-section pyr-light founder-top-sec">
         <div className="pyr-shell founder-story-grid">
@@ -144,7 +85,6 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Infinite Auto-Scrolling Parallax Carousel */}
       <section className="pyr-section pyr-light founder-carousel-sec">
         <div className="pyr-shell">
           <div className="founder-carousel-head" data-anim="lead">
@@ -153,7 +93,20 @@ export function AboutPage() {
               From hands-on workshops to the software colleges use to track student progress.
             </p>
           </div>
-          <ParallaxCarousel items={FOUNDER_CAROUSEL_ITEMS} speed={0.5} />
+          <div className="campus-gallery">
+            {FOUNDER_CAROUSEL_ITEMS.map(({ src, alt, position, title, caption }) => (
+              <figure key={src}>
+                <div className="rb-pcarousel-media">
+                  <img className="rb-pcarousel-img" src={src} alt={alt} loading="lazy"
+                    style={{ objectPosition: position }} />
+                </div>
+                <figcaption className="rb-pcarousel-caption">
+                  <strong className="rb-pcarousel-title">{title}</strong>
+                  <span className="rb-pcarousel-sub">{caption}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 

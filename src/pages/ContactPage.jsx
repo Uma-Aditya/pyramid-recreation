@@ -1,14 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CONTACT_INFO } from '../data/pyramidData';
 import { initSectionAnimations } from '../lib/motion';
-import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 export function ContactPage() {
   const rootRef = useRef(null);
-  useDocumentMeta(
-    'Request an Institutional Audit | Pyramid Innovations',
-    'Request an institutional audit for admissions, 240-hour training, or EdTech deployment in Hyderabad, Pune, or pan-India.'
-  );
 
   const [form, setForm] = useState({
     institution: '',

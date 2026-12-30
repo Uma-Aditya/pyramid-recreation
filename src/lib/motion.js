@@ -16,12 +16,33 @@ export function prefersReducedMotion() {
 export function initSectionAnimations(rootEl) {
   if (!rootEl || prefersReducedMotion()) return () => {};
 
+  // Observe offscreen sections once on phones instead of measuring each trigger
+  // on every layout refresh. Already visible copy stays readable during startup.
+  if (matchMedia('(max-width: 767px)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (prefersReducedMotion()) continue;
+        const items = target.dataset.anim === 'lead' ? [target] : target.querySelectorAll('[data-anim="item"]');
+        items.forEach((item, index) => item.animate(
+          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 320, delay: Math.min(index, 4) * 35, easing: 'ease-out', fill: 'backwards' }
+        ));
+      }
+    });
+    rootEl.querySelectorAll('[data-anim="lead"], [data-anim="group"]').forEach(element => {
+      if (element.getBoundingClientRect().top > innerHeight) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }
+
   const ctx = gsap.context(() => {
     gsap.utils.toArray('[data-anim="lead"]').forEach((el) => {
       gsap.from(el, {
-        y: 30,
+        y: 8,
         opacity: 0,
-        duration: 0.75,
+        duration: 0.3,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -36,10 +57,10 @@ export function initSectionAnimations(rootEl) {
       const items = group.querySelectorAll('[data-anim="item"]');
       if (!items.length) return;
       gsap.from(items, {
-        y: 26,
+        y: 8,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.07,
+        duration: 0.3,
+        stagger: 0.03,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {

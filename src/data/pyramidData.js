@@ -70,8 +70,8 @@ export const PLATFORMS = [
       'Examinations, student services, and placement cell tracking',
       'Library, hostel, and transport administration',
     ],
-    image: '/images/edtech-platform.jpg',
-    preview: '/images/previews/campusezee.png',
+    image: '/images/edtech-platform.webp',
+    preview: '/images/previews/campusezee.webp',
     href: 'https://40-192-122-25.sslip.io/',
   },
   {
@@ -87,7 +87,7 @@ export const PLATFORMS = [
       'Continuous learner progress and attendance tracking',
       'Integrated digital assessments and learning administration',
     ],
-    image: '/images/campus-collab.jpg',
+    image: '/images/campus-collab.webp',
     href: null,
   },
   {
@@ -103,8 +103,8 @@ export const PLATFORMS = [
       'Individual and cohort competency-gap identification',
       'Live weekly job-readiness tracking before drive day',
     ],
-    image: '/images/edtech-platform.jpg',
-    preview: '/images/previews/competenzee.png',
+    image: '/images/edtech-platform.webp',
+    preview: '/images/previews/competenzee.webp',
     href: 'https://www.competenzee.com/',
   },
   {
@@ -120,7 +120,7 @@ export const PLATFORMS = [
       'Automated feedback on fluency, clarity, and articulation',
       'Structured confidence building ahead of group discussions',
     ],
-    image: '/images/placement-mentorship.jpg',
+    image: '/images/placement-mentorship.webp',
     href: 'https://fluenzee.co.in/',
   },
   {
@@ -136,8 +136,8 @@ export const PLATFORMS = [
       'AI interview simulations and group discussion practice',
       'Structured company-specific placement preparation',
     ],
-    image: '/images/architecture-campus.jpg',
-    preview: '/images/previews/placeeazee.png',
+    image: '/images/architecture-campus.webp',
+    preview: '/images/previews/placeeazee.webp',
     href: 'https://www.placeeazee.com/',
   },
 ];

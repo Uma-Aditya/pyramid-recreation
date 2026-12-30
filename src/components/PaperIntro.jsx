@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import '../styles/paper-intro.css';
 
 export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
+  const speed = slow ? 0.25 : 1.6;
   const canvas = useRef(null);
   const skip = useRef(null);
   const stage = useRef(null);
@@ -15,12 +16,10 @@ export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
     const inert = page.inert;
     const node = canvas.current;
     let scene;
-    const speed = slow ? 0.25 : 1;
     let frame, timer, done = false, revealed = false, leaving = false;
     function complete() {
       if (done) return;
       done = true;
-      try { sessionStorage.setItem('paper-intro-seen','1'); } catch {}
       onComplete();
     }
     finish.current = complete;
@@ -59,7 +58,7 @@ export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
     page.inert = true;
     skip.current.focus({preventScroll:true});
     window.addEventListener('keydown',escape);
-    timer = setTimeout(complete,13000/speed);
+    timer = setTimeout(complete, Math.max(13000, 13000 / speed));
     import('./foldScene').then(({createFoldScene}) => {
       if (done) return;
       scene = createFoldScene(node);
@@ -79,10 +78,10 @@ export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
       page.inert = inert;
       previous?.focus({preventScroll:true});
     };
-  }, [onComplete,onRevealStart,pageRef,slow]);
+  }, [onComplete,onRevealStart,pageRef,speed]);
 
   return (
-    <div className="paper-intro" ref={stage} role="dialog" aria-label="Pyramid Innovations introduction" aria-modal="true" style={{'--turn': slow ? '1.88s' : '0.47s'}}>
+    <div className="paper-intro" ref={stage} role="dialog" aria-label="Pyramid Innovations introduction" aria-modal="true" style={{'--turn': `${0.47 / speed}s`}}>
       <div className="paper-sheet">
         <canvas ref={canvas} aria-hidden="true" />
       </div>

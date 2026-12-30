@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { usePhoneLayout } from '../lib/usePhoneLayout';
 import CardNav from './CardNav';
-import { PyramidLogo } from './PyramidLogo';
 
 const items = [
   {
@@ -159,7 +158,7 @@ function ContactButtonContent() {
 
 export function RogoNavbar({ navLogoRef, introActive }) {
   const phone = usePhoneLayout();
-  const logo = <PyramidLogo ref={navLogoRef} style={{ visibility: introActive ? 'hidden' : 'visible', opacity: introActive ? 0 : 1 }} />;
+  const logo = <img src="/pyramid-wordmark.svg" width="1537" height="580" alt="Pyramid Innovations" ref={navLogoRef} style={{ visibility: introActive ? 'hidden' : 'visible', opacity: introActive ? 0 : 1 }} />;
   const [bannerOpen, setBannerOpen] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -177,7 +176,7 @@ export function RogoNavbar({ navLogoRef, introActive }) {
       if (y <= 40 || wrapperRef.current?.querySelector(':focus-visible')) {
         setCompact(false);
         anchor = y;
-      } else if (!compact && y >= anchor + 16) {
+      } else if (!compact && y >= anchor + 64) {
         setCompact(true);
         anchor = y;
       } else if (compact && y <= anchor - 8) {
@@ -223,7 +222,10 @@ export function RogoNavbar({ navLogoRef, introActive }) {
   }, []);
 
   return (
-    <div ref={wrapperRef} className="rogo-nav-root" data-compact={compact || undefined}
+    <div ref={wrapperRef} className="rogo-nav-root"
+      onPointerEnter={event => {
+        if (compact && !phone && event.pointerType === 'mouse') setCompact(false);
+      }} data-compact={compact || undefined}
       onFocus={event => { if (event.target.matches(':focus-visible')) setCompact(false); }}>
       {bannerOpen && (
         <div className="rogo-announcement" role="region" aria-label="Announcement">

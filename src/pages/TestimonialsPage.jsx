@@ -1,54 +1,47 @@
-import { usePhoneLayout } from '../lib/usePhoneLayout';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { PARTNER_INSTITUTIONS, RECRUITER_PARTNERS } from '../data/pyramidData';
-import { BlurText } from '../components/reactbits/BlurText';
-import { TypingHeadline } from '../components/reactbits/TypingHeadline';
-import { CountUp } from '../components/reactbits/CountUp';
 import { PhotoStack } from '../components/reactbits/PhotoStack';
-import { OptionWheel } from '../components/reactbits/OptionWheel';
 import { CollegePhotoStack } from '../components/reactbits/CollegePhotoStack';
-import { initSectionAnimations, prefersReducedMotion } from '../lib/motion';
-import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const STACK_PICTURES = [
   {
-    src: '/images/placement-mentorship.jpg',
+    src: '/images/placement-mentorship.webp',
     alt: 'Placement mentorship session with engineering students',
     tag: 'Campus Mentorship',
     title: 'Mock interviews with mentors',
     caption: 'Students practise technical and HR interviews.',
   },
   {
-    src: '/images/campus-collab.jpg',
+    src: '/images/campus-collab.webp',
     alt: 'Students collaborating during a 240-hour hands-on lab',
     tag: '240h Method',
     title: '60% Hands-On Technical Labs',
     caption: 'Branch-aligned full-stack, DSA, and AI engineering workshops.',
   },
   {
-    src: '/images/architecture-campus.jpg',
+    src: '/images/architecture-campus.webp',
     alt: 'Partner university campus architecture in daylight',
     tag: 'Colleges featured',
     title: '19+ Core Academic Partnerships',
     caption: 'Training across several semesters in Hyderabad, Bengaluru and other cities.',
   },
   {
-    src: '/images/edtech-platform.jpg',
+    src: '/images/edtech-platform.webp',
     alt: 'GrayMatter Technologies connected EdTech platform workspace',
     tag: 'Campus platforms',
     title: 'Skills assessment',
     caption: 'Placement teams track student progress from first year to hiring season.',
   },
   {
-    src: '/images/previews/placeeazee.png',
+    src: '/images/previews/placeeazee.webp',
     alt: 'PlaceeaZee AI interview simulation platform preview',
     tag: 'PlaceeaZee',
     title: 'Mock interviews by company',
     caption: 'Structured interview drills calibrated to product and service hiring rounds.',
   },
   {
-    src: '/images/previews/competenzee.png',
+    src: '/images/previews/competenzee.webp',
     alt: 'CompetenZee skill diagnostics platform preview',
     tag: 'CompetenZee',
     title: 'Skills by class',
@@ -65,17 +58,17 @@ const FEATURED_STORIES = [
     role: 'Training & Placement Cell · Hyderabad',
     photos: [
       {
-        src: '/images/placement-mentorship.jpg',
+        src: '/images/placement-mentorship.webp',
         alt: 'CVR College of Engineering placement mentorship cohort',
         label: 'Live Mock Panels',
       },
       {
-        src: '/images/previews/competenzee.png',
+        src: '/images/previews/competenzee.webp',
         alt: 'CVR College CompetenZee skill diagnostic heatmaps',
         label: 'CompetenZee Diagnostics',
       },
       {
-        src: '/images/campus-collab.jpg',
+        src: '/images/campus-collab.webp',
         alt: 'CVR College hands-on coding lab collaboration',
         label: '240h Coding Labs',
       },
@@ -89,17 +82,17 @@ const FEATURED_STORIES = [
     role: 'Academic & Employability Leadership · Guntur',
     photos: [
       {
-        src: '/images/campus-collab.jpg',
+        src: '/images/campus-collab.webp',
         alt: 'KL University hands-on 240h engineering workshop',
         label: '240h Engineering Labs',
       },
       {
-        src: '/images/previews/campusezee.png',
+        src: '/images/previews/campusezee.webp',
         alt: 'KL University CampusEZee workflow integration',
         label: 'CampusEZee Tracking',
       },
       {
-        src: '/images/architecture-campus.jpg',
+        src: '/images/architecture-campus.webp',
         alt: 'KL University campus grounds',
         label: 'Campus Delivery',
       },
@@ -113,17 +106,17 @@ const FEATURED_STORIES = [
     role: 'Engineering Career Readiness · Greater Noida',
     photos: [
       {
-        src: '/images/edtech-platform.jpg',
+        src: '/images/edtech-platform.webp',
         alt: 'NIET Elite AI Batch and platform workspace',
         label: 'Elite AI Batch',
       },
       {
-        src: '/images/previews/placeeazee.png',
+        src: '/images/previews/placeeazee.webp',
         alt: 'NIET PlaceeaZee AI interview simulation',
         label: 'PlaceeaZee AI Rounds',
       },
       {
-        src: '/images/placement-mentorship.jpg',
+        src: '/images/placement-mentorship.webp',
         alt: 'NIET product-engineering mentorship review',
         label: 'Product Mentorship',
       },
@@ -137,17 +130,17 @@ const FEATURED_STORIES = [
     role: 'Institutional Operations · Hyderabad',
     photos: [
       {
-        src: '/images/architecture-campus.jpg',
+        src: '/images/architecture-campus.webp',
         alt: 'Guru Nanak University campus partnership',
         label: 'Partner Campus',
       },
       {
-        src: '/images/previews/campusezee.png',
+        src: '/images/previews/campusezee.webp',
         alt: 'Guru Nanak University CampusEZee operations',
         label: 'CampusEZee ERP',
       },
       {
-        src: '/images/edtech-platform.jpg',
+        src: '/images/edtech-platform.webp',
         alt: 'Guru Nanak University FluenZee communication labs',
         label: 'FluenZee Labs',
       },
@@ -161,17 +154,17 @@ const FEATURED_STORIES = [
     role: 'Placement & Career Guidance · Mangaluru',
     photos: [
       {
-        src: '/images/previews/placeeazee.png',
+        src: '/images/previews/placeeazee.webp',
         alt: 'St. Joseph Engineering College interview mastery workflow',
         label: 'Interview Mastery',
       },
       {
-        src: '/images/placement-mentorship.jpg',
+        src: '/images/placement-mentorship.webp',
         alt: 'St. Joseph Engineering College placement panel',
         label: '5-Stage Mentorship',
       },
       {
-        src: '/images/previews/competenzee.png',
+        src: '/images/previews/competenzee.webp',
         alt: 'St. Joseph Engineering College CompetenZee analytics',
         label: 'Readiness Benchmarks',
       },
@@ -246,16 +239,10 @@ function PartnerOutcome({ institution }) {
 }
 
 export function TestimonialsPage() {
-  const phone = usePhoneLayout();
-  const rootRef = useRef(null);
-  const storiesTrackRef = useRef(null);
-  const lastScrollIdxRef = useRef(0);
-  const manualSelectLockRef = useRef(0);
-
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
   const [activeFilter, setActiveFilter] = useState('all');
   const { hash } = useLocation();
-  const [viewMode, setViewMode] = useState(hash === '#institutions' ? 'grid' : 'stack');
+  const [viewMode, setViewMode] = useState('grid');
 
   // The route can finish loading after the app's initial anchor lookup.
   useEffect(() => {
@@ -267,91 +254,6 @@ export function TestimonialsPage() {
   const [deckIndex, setDeckIndex] = useState(0);
   const [deckDirection, setDeckDirection] = useState(1);
 
-  useDocumentMeta(
-    'Partner Testimonials & Campus Outcomes | Pyramid Innovations',
-    'Institutional outcomes, campus photography, and partner voices across 19+ colleges and universities using Pyramid Innovations.'
-  );
-
-  useEffect(() => {
-    if (prefersReducedMotion() || !rootRef.current) return undefined;
-    const cleanup = initSectionAnimations(rootRef.current);
-    return () => cleanup?.();
-  }, []);
-
-  // Sync sticky scroll progress on desktop with the OptionWheel + 3-photo stack
-  useEffect(() => {
-    const trackEl = storiesTrackRef.current;
-    if (!trackEl || typeof window === 'undefined') return undefined;
-
-    const mq = window.matchMedia('(min-width: 1024px) and (min-height: 640px)');
-    let rafId = null;
-
-    const syncFromScroll = () => {
-      rafId = null;
-      if (!mq.matches || performance.now() < manualSelectLockRef.current) return;
-
-      const navH =
-        parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue('--nav-height')
-        ) || 104;
-      const stageH = window.innerHeight - navH;
-      const scrollable = trackEl.offsetHeight - stageH;
-      if (scrollable <= 10) return;
-
-      const rect = trackEl.getBoundingClientRect();
-      if (rect.top > navH || rect.bottom < window.innerHeight - 1) return;
-
-      const raw = (navH - rect.top) / scrollable;
-      const progress = Math.max(0, Math.min(1, raw));
-      const nextIdx = Math.min(
-        FEATURED_STORIES.length - 1,
-        Math.round(progress * (FEATURED_STORIES.length - 1))
-      );
-
-      if (nextIdx !== lastScrollIdxRef.current) {
-        lastScrollIdxRef.current = nextIdx;
-        setActiveStoryIdx(nextIdx);
-      }
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(syncFromScroll);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  const handleWheelChange = (_, idx) => {
-    lastScrollIdxRef.current = idx;
-    manualSelectLockRef.current = performance.now() + 500;
-    setActiveStoryIdx(idx);
-
-    const trackEl = storiesTrackRef.current;
-    if (
-      trackEl &&
-      window.matchMedia('(min-width: 1024px) and (min-height: 640px)').matches
-    ) {
-      const navH =
-        parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue('--nav-height')
-        ) || 104;
-      const stageH = window.innerHeight - navH;
-      const scrollable = trackEl.offsetHeight - stageH;
-      if (scrollable > 10) {
-        const trackTop = window.scrollY + trackEl.getBoundingClientRect().top;
-        const targetY =
-          trackTop - navH + (idx / Math.max(1, FEATURED_STORIES.length - 1)) * scrollable;
-        window.scrollTo({
-          top: targetY,
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
-      }
-    }
-  };
 
   const instByShort = useMemo(() => {
     const map = new Map();
@@ -359,7 +261,7 @@ export function TestimonialsPage() {
     return map;
   }, []);
 
-  const wheelItems = useMemo(
+  const collegeOptions = useMemo(
     () =>
       FEATURED_STORIES.map((story) => {
         const inst = instByShort.get(story.short);
@@ -390,27 +292,13 @@ export function TestimonialsPage() {
   const activeInst = instByShort.get(activeStory.short);
 
   return (
-    <div ref={rootRef} className="testimonials-page">
-      {/* A. HERO — Dark Pine Surface + BlurText + RotatingText + CountUp + PhotoStack */}
+    <div className="testimonials-page">
       <section className="pyr-section pyr-dark testimonials-hero">
         <div className="pyr-shell pyr-grid testimonials-hero-grid">
           <div className="testimonials-hero-copy">
             <h1 className="testimonials-hero-title">
-              <BlurText
-                text="Campus voices on"
-                as="span"
-                animateBy="words"
-                delay={44}
-                className="testimonials-hero-title-main"
-              />
-              <TypingHeadline
-                phrases={ROTATING_OUTCOMES}
-                interval={88}
-                eraseSpeed={48}
-                holdMs={2400}
-                pauseAfterErase={320}
-                className="testimonials-hero-rotating"
-              />
+              <span>Campus voices on </span>
+              <span className="testimonials-hero-rotating">{ROTATING_OUTCOMES[0]}</span>
             </h1>
             <p className="testimonials-hero-lead" data-anim="lead">
               Hear from placement teams about the coding rounds, projects and interviews their students prepared for.
@@ -419,19 +307,19 @@ export function TestimonialsPage() {
             <div className="testimonials-hero-metrics" data-anim="lead">
               <div className="testimonials-metric">
                 <strong>
-                  <CountUp to={PARTNER_INSTITUTIONS.length} suffix="+" duration={1000} />
+                  {PARTNER_INSTITUTIONS.length}+
                 </strong>
                 <span>Colleges featured</span>
               </div>
               <div className="testimonials-metric">
                 <strong>
-                  <CountUp to={240} suffix="h" duration={1150} />
+                  240h
                 </strong>
                 <span>Training per track</span>
               </div>
               <div className="testimonials-metric">
                 <strong>
-                  <CountUp to={RECRUITER_PARTNERS.length} suffix="+" duration={950} />
+                  {RECRUITER_PARTNERS.length}+
                 </strong>
                 <span>Recruiters featured</span>
               </div>
@@ -441,7 +329,7 @@ export function TestimonialsPage() {
               <a href="#campus-stories" className="pyr-btn pyr-btn-apex">
                 Explore campus stories
               </a>
-              <Link to="/contact" className="pyr-btn pyr-btn-outline-light">
+              <Link to="/contact" className="pyr-text-action">
                 Request an audit
               </Link>
             </div>
@@ -453,10 +341,8 @@ export function TestimonialsPage() {
         </div>
       </section>
 
-      {/* B. SYNCHRONIZED PINNED OPTION WHEEL + 3-PHOTO STACK */}
       <section
         id="campus-stories"
-        ref={storiesTrackRef}
         className="pyr-light testimonials-index-section"
       >
         <div className="testimonials-index-sticky">
@@ -466,36 +352,16 @@ export function TestimonialsPage() {
                 <div className="testimonials-index-head" data-anim="lead">
                   <h2>Stories from placement teams</h2>
                   <p className="testimonials-section-sub">
-                    {phone ? 'Choose a college and tap a photo to see the next one.' :
-                      'Scroll through the colleges or choose one by name.'}
+                    Choose a college and tap a photo to see the next one.
                   </p>
                 </div>
 
-                {phone ? (
-                  <select className="campus-picker" aria-label="Partner college" value={activeStoryIdx}
-                    onChange={event => handleWheelChange(null, Number(event.target.value))}>
-                    {wheelItems.map(({ label, value }, idx) => (
-                      <option key={value} value={idx}>{label}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <OptionWheel
-                    items={wheelItems}
-                    value={activeStoryIdx}
-                    onChange={handleWheelChange}
-                    side="left"
-                    draggable={true}
-                    loop={false}
-                    blur={1.2}
-                    fade={0.65}
-                    fontSize={25}
-                    spacing={56}
-                    curve={280}
-                    tilt={9}
-                    smoothing={0.14}
-                    ariaLabel="Partner colleges"
-                  />
-                )}
+                <select className="campus-picker" aria-label="Partner college" value={activeStoryIdx}
+                  onChange={event => setActiveStoryIdx(Number(event.target.value))}>
+                  {collegeOptions.map(({ label, value }, idx) => (
+                    <option key={value} value={idx}>{label}</option>
+                  ))}
+                </select>
               </div>
 
               <div className="testimonials-stack-stage-col">

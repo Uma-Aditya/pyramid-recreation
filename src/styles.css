@@ -2,6 +2,30 @@
    Pyramid Innovations — Design System & Page Styles
    Built course by course.
    ============================================================ */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
 .whatsapp-action {
   position: fixed;
   right: calc(20px + env(safe-area-inset-right));
@@ -13,9 +37,9 @@
   height: 48px;
   border-radius: 50%;
   border: 2px solid white;
-  background: #19bd60;
+  background: #11794b;
   color: white;
-  box-shadow: 0 3px 12px rgb(10 52 38 / 20%);
+  box-shadow: 0 2px 6px rgb(11 16 38 / 12%);
 }
 
 .whatsapp-action svg {
@@ -941,9 +965,7 @@ body {
   align-items: center;
   min-height: 122px;
   padding-block: 10px;
-  transition: min-height 480ms var(--ease-ui);
 }
-.home-college-scrollbar.is-parted { min-height: 324px; }
 .home-partner-tile {
   width: 100%;
   min-width: 0;
@@ -987,27 +1009,6 @@ body {
 .home-partner-tile.is-active {
   border-color: rgba(212, 42, 64, 0.7);
   background: #fafbfe;
-}
-
-/* Surrounding cards physically slide outward to open a clean gap for the expanded card
-   while remaining visible in the infinite scroll bar */
-.home-partner-tile.is-parted-left {
-  transform: translate3d(var(--shift-left, -96px), 0, 0);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.home-partner-tile.is-parted-right {
-  transform: translate3d(var(--shift-right, 96px), 0, 0);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-/* The hovered tile itself fades out cleanly while the pop-out takes over */
-.home-partner-tile.is-parted-self {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease;
 }
 
 .home-partner-tile:focus-visible {
@@ -1156,58 +1157,6 @@ body {
   }
 }
 
-/* Desktop Floating Pop-Out Zoom Card (exact predefined dimensions, sole focus) */
-.partner-popout-card {
-  position: absolute;
-  z-index: 60;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid rgba(20, 46, 119, 0.18);
-  box-shadow: 0 8px 24px rgba(20, 46, 119, 0.1);
-  overflow: hidden;
-  will-change: left, top, width, height, padding, box-shadow;
-  transition:
-    left 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    top 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    width 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    height 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    padding 560ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 380ms ease,
-    border-color 380ms ease,
-    box-shadow 620ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.partner-popout-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--pi-gold), #4a74e8);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.partner-popout-card.is-open {
-  background: #fafbfe;
-  border-color: rgba(212, 42, 64, 0.78);
-  padding: 24px 28px;
-  box-shadow:
-    0 24px 54px rgba(20, 46, 119, 0.18),
-    0 8px 20px rgba(20, 46, 119, 0.08);
-}
-
-.partner-popout-card.is-open::before {
-  transform: scaleX(1);
-}
-
 .partner-popout-head {
   display: flex;
   align-items: center;
@@ -1258,20 +1207,6 @@ body {
   align-content: start;
 }
 
-.partner-popout-card .partner-popout-body {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 380ms ease,
-    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.partner-popout-card.is-open .partner-popout-body {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 180ms;
-}
-
 .partner-card-block {
   display: grid;
   gap: 8px;
@@ -1279,9 +1214,9 @@ body {
 
 .partner-card-label {
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--pi-gold);
 }
 
@@ -1323,22 +1258,11 @@ body {
   padding: 22px 20px;
   border-radius: 8px;
   background: #fafbfe;
-  border: 1px solid rgba(212, 42, 64, 0.72);
-  border-top: 3px solid var(--pi-gold);
-  box-shadow: 0 14px 36px rgba(20, 46, 119, 0.14);
-  animation: partner-panel-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  border: 1px solid var(--hairline-light);
 }
 
-@keyframes partner-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@media (min-width: 768px) {
+  .partner-mobile-panel .partner-popout-body { grid-template-columns: 1fr 1.5fr; gap: 32px; }
 }
 
 .partner-popout-close {
@@ -1911,17 +1835,14 @@ body {
 
 .rb-blur-highlight {
   opacity: 0.28;
-  filter: blur(5px);
   transform: translateY(8px);
   transition:
     opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 540ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rb-blur-highlight.is-revealed {
   opacity: 1;
-  filter: none;
   transform: none;
 }
 
@@ -2200,7 +2121,7 @@ body {
 }
 
 .contact-sec {
-  background: linear-gradient(115deg, var(--limestone) 25%, var(--seafoam));
+  background: var(--limestone);
   min-height: calc(100svh - 96px);
   display: flex;
   align-items: center;
@@ -2557,14 +2478,14 @@ body {
   background: var(--sand);
 }
 
-.masked-transition-brand svg {
+.masked-transition-brand img {
   display: block;
   width: min(42vw, 48vh, 420px);
   height: auto;
 }
 
 @media (max-width: 767px) {
-  .masked-transition-brand svg { width: min(62vw, 54vh); }
+  .masked-transition-brand img { width: min(62vw, 54vh); }
 }
 
 .masked-transition-layer {
@@ -2577,6 +2498,7 @@ body {
 
 .masked-transition-frame {
   position: absolute;
+  min-height: 1.8rem;
   border: 1px solid rgba(172, 203, 255, 0.75);
   display: flex;
   align-items: flex-end;
@@ -2589,16 +2511,26 @@ body {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: clamp(0.85rem, 1.2vw, 1.05rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--apex);
+}
+
+/* Suppress the menu's exit animation before the first frame is painted. */
+.masked-transition-root ~ .page-shell .desktop-dropdown {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+.masked-transition-root ~ .page-shell .card-nav__panel {
+  clip-path: inset(0 0 calc(100% - var(--cn-bar)) round var(--cn-radius));
+  transition: none;
 }
 
 /* React Bits BlurText */
 .rb-blur-segment {
   display: inline-block;
   opacity: 0;
-  filter: blur(10px);
   transform: translate3d(0, 18px, 0);
   transition:
     opacity 0.65s var(--ease-ui),
@@ -2609,7 +2541,6 @@ body {
 
 .rb-blur-text.is-visible .rb-blur-segment {
   opacity: 1;
-  filter: blur(0);
   transform: translate3d(0, 0, 0);
 }
 
@@ -2740,6 +2671,13 @@ body {
   margin: 0.5rem 0 0;
   color: var(--ink-muted);
 }
+
+.campus-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+}
+.campus-gallery figure { margin: 0; }
 
 .rb-pcarousel {
   width: 100%;
@@ -3040,7 +2978,7 @@ body {
    TESTIMONIALS PAGE + REACT BITS PHOTOSTACK
    ============================================================ */
 .testimonials-hero {
-  background: var(--ocean-gradient);
+  background: var(--navy);
   color: var(--limestone);
   display: flex;
   align-items: flex-start;
@@ -3163,8 +3101,8 @@ body {
   display: block;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: clamp(1.42rem, 2.38vw, 2.04rem);
-  font-weight: 800;
-  color: var(--mint);
+  font-weight: 500;
+  color: var(--cream);
   line-height: 1;
 }
 
@@ -3202,7 +3140,7 @@ body {
   overflow: hidden;
   border: 1px solid rgba(237, 241, 249, 0.24);
   background: #0e162c;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
+
   transition:
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 320ms ease;
@@ -3256,8 +3194,8 @@ body {
   color: var(--mint);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .rb-photostack-title {
@@ -3333,7 +3271,8 @@ body {
   margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
   padding-top: 1.25rem;
   padding-bottom: 1.5rem;
-  background: linear-gradient(to bottom, var(--pine) 78%, rgba(32, 69, 189, 0));
+  background: var(--pine);
+  border-bottom: 1px solid rgba(245, 241, 232, 0.18);
 }
 
 .testimonials-stack-head h2 {
@@ -3533,23 +3472,16 @@ body {
   padding-bottom: clamp(3rem, 5vh, 4.5rem);
 }
 
-@media (min-width: 1024px) and (min-height: 640px) {
-  /* Scroll track: holds the exact viewport frame pinned while scrolling through all 5 colleges */
-  .testimonials-index-section {
-    height: calc(100svh - var(--nav-height, 104px) + 1040px);
-  }
-
-  .testimonials-index-sticky {
-    position: sticky;
-    top: var(--nav-height, 104px);
-    width: 100%;
-    height: calc(100svh - var(--nav-height, 104px));
-    display: flex;
-    align-items: center;
-    padding-block: clamp(1rem, 2vh, 2rem);
-    overflow: clip;
-  }
+.campus-picker {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--sand);
+  border: 1px solid var(--hairline-light);
+  border-radius: 8px;
 }
+.testimonials-hero-actions .pyr-text-action { color: var(--cream); }
 
 .testimonials-index-head {
   margin-bottom: clamp(1.75rem, 3.5vh, 2.75rem);
@@ -3696,8 +3628,8 @@ body {
   margin-top: 0.35rem;
   font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: #2443ac;
 }
 

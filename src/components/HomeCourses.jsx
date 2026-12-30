@@ -25,7 +25,10 @@ function Course({ course, copy }) {
             <rect x="17" y="3" width="18" height="12" rx="3" />
             {[2,20,38].map(x => <rect key={x} x={x} y="35" width="12" height="13" rx="2" />)}
           </svg>
-        ) : <img src={'/images/courses/' + technology.toLowerCase() + '.svg'} width="52" height="52" alt="" />}
+        ) : (
+          <span className="course-mark" aria-hidden="true"
+            style={{ '--mark': `url(/images/courses/${technology.toLowerCase()}.svg)` }} />
+        )}
         <span>{technology}</span>
       </div>
       <h3>

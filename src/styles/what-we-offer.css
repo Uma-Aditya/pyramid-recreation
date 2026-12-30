@@ -119,16 +119,3 @@
   .home-offer .offer-copy p { margin-top: 12px; }
   .offer-copy dl { margin: 20px 0 10px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .offer-visual img {
-      animation: offer-pan linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-    @keyframes offer-pan {
-      from { transform: translateY(-2%); }
-      to { transform: translateY(2%); }
-    }
-  }
-}
