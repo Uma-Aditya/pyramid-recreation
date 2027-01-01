@@ -47,3 +47,15 @@
 .paper-intro.is-opening .paper-wipe { transform: translateX(0) skewX(-12deg); }
 .paper-intro.is-leaving .paper-wipe { transform: translateX(114%) skewX(-12deg); }
 .paper-intro.is-leaving .paper-sheet, .paper-intro.is-opening button { visibility: hidden; }
+.paper-intro.is-compact .paper-sheet { display: grid; place-items: center; }
+.paper-intro.is-compact .paper-sheet::after,
+.paper-intro.is-compact canvas { display: none; }
+.is-compact .paper-mark {
+  width: min(62vw, 260px);
+  aspect-ratio: 1537 / 580;
+  background: url('/pyramid-wordmark.svg') center / contain no-repeat;
+  animation: paper-mark-in .48s ease-out both;
+}
+@keyframes paper-mark-in {
+  from { opacity: 0; transform: translateY(8px) scale(.96); }
+}

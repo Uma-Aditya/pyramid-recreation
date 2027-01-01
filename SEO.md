@@ -1,5 +1,17 @@
 # Pyramid Innovations SEO scorecard
 
+## January 2027 audit follow-up
+
+The January 1 Semrush report tested `https://pyramid-recreation.vercel.app` and scored that deployment 33 overall, 75% on-page and 60% technical. Backlinks and referring domains were unavailable. These figures predate the local changes below.
+
+The production build now uses the tested hostname for canonical links, structured data, sitemap entries and the robots sitemap URL. If moving to the institute domain, set `VITE_SITE_URL` to the final HTTPS origin before building and redirect the old URLs to their matching pages.
+
+Local checks across all six routes found one H1 per page, descriptions of 111–122 characters and no horizontal overflow in Chrome at 320 CSS pixels. The phone homepage displayed a short wordmark reveal without requesting Three.js. The course, college and company rows each render one set in static HTML and add looping copies near the viewport.
+
+After publication, check the homepage in Schema Markup Validator and the five inner pages in Rich Results Test. The audit did not identify which structured data field failed. Submit the matching sitemap in Search Console and rerun the same mobile audit for blocking time and responsiveness. The older Lighthouse numbers below describe previous builds.
+
+For referral links, offer partner placement offices a direct link to the published curriculum or a relevant approved campus story when they report on a training programme. Track referring domains separately from technical checks.
+
 ## Mobile follow-up · 30 December 2026
 
 The local redesign now renders all six main headings visibly with JavaScript disabled. The production build checks for a heading inside the main region. Chrome layout checks at 320, 390, 430 and 1280 CSS pixels found no document-level horizontal overflow. These tests used emulation, not physical phones.
@@ -95,7 +107,7 @@ These areas are excluded from the weighted estimate. Missing data earns neither 
 
 ## Publishing Pyramid Innovations
 
-Run `npm ci` and `npm run build` with Node 22. Publish the contents of `dist` at the domain root. The default canonical origin is https://pyramidinnovations.co.in. To change it, set `VITE_SITE_URL` to your public HTTPS origin before building.
+Run `npm ci` and `npm run build` with Node 22. Publish the contents of `dist` at the domain root. The default canonical origin is https://pyramid-recreation.vercel.app, the host tested in the January audit. To change it, set `VITE_SITE_URL` to your public HTTPS origin before building.
 
 Serve each directory's index.html at its clean URL (for example, /programs should serve /programs/index.html). Configure missing routes to serve /404.html with HTTP status 404. Disable any blanket SPA rewrite to the home page. Enable compression for HTML, SVG, CSS and JavaScript.
 

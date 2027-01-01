@@ -30,8 +30,7 @@ export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
       try {
         if (start === undefined) start = now;
         const time = (now-start)*speed/1000;
-        const w = node.clientWidth, h = node.clientHeight;
-        scene.draw(w,h,time);
+        scene?.draw(node.clientWidth, node.clientHeight, time);
         if (time >= 8.10 && !revealed) {
           revealed = true;
           stage.current.classList.add('is-opening');
@@ -59,7 +58,12 @@ export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
     skip.current.focus({preventScroll:true});
     window.addEventListener('keydown',escape);
     timer = setTimeout(complete, Math.max(13000, 13000 / speed));
-    import('./foldScene').then(({createFoldScene}) => {
+    // Keep the branded reveal on phones without downloading the WebGL scene.
+    if (matchMedia('(max-width: 767px)').matches && !slow) {
+      stage.current.classList.add('is-compact');
+      start = performance.now() - 7.05 * 1000 / speed;
+      frame = requestAnimationFrame(paint);
+    } else import('./foldScene').then(({createFoldScene}) => {
       if (done) return;
       scene = createFoldScene(node);
       frame = requestAnimationFrame(paint);
@@ -84,6 +88,7 @@ export function PaperIntro({ pageRef, onRevealStart, onComplete, slow }) {
     <div className="paper-intro" ref={stage} role="dialog" aria-label="Pyramid Innovations introduction" aria-modal="true" style={{'--turn': `${0.47 / speed}s`}}>
       <div className="paper-sheet">
         <canvas ref={canvas} aria-hidden="true" />
+        <div className="paper-mark" aria-hidden="true" />
       </div>
       <div className="paper-wipe" aria-hidden="true" />
       <button ref={skip} type="button" onClick={() => finish.current?.()} aria-label="Skip introduction">

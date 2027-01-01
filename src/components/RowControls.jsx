@@ -1,11 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // The middle copy is the accessible set. Its neighbours keep both ends seamless.
-export function loopItems(items, render) {
-  return [-1, 0, 1].flatMap(copy => items.map(item => render(item, copy)));
+export function useLoopItems(row) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        setReady(true);
+      }
+    }, { rootMargin: '600px' });
+    observer.observe(row.current);
+    return () => observer.disconnect();
+  }, [row]);
+  return { ready, render: (items, renderItem) => (ready ? [-1, 0, 1] : [0])
+    .flatMap(copy => items.map(item => renderItem(item, copy))) };
 }
 
-export function RowControls({ row, label, onMove, suspended = false }) {
+export function RowControls({ row, label, onMove, suspended = false, ready }) {
   const [paused, setPaused] = useState(true);
   const [reduced, setReduced] = useState(false);
   const moveRef = useRef(null);
@@ -18,6 +30,7 @@ export function RowControls({ row, label, onMove, suspended = false }) {
   }, [paused, suspended]);
 
   useEffect(() => {
+    if (!ready) return;
     const el = row.current;
     const count = el.children.length / 3;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -102,11 +115,11 @@ export function RowControls({ row, label, onMove, suspended = false }) {
       motion.removeEventListener('change', updateMotion);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [row, label]);
+  }, [row, label, ready]);
 
   function move(direction) {
     onMove?.();
-    moveRef.current(direction);
+    moveRef.current?.(direction);
   }
 
   return (

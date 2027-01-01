@@ -24,10 +24,24 @@ try {
       throw Error('Missing static main content for ' + path + ': ' + main?.slice(0, 150));
     }
     if (pages[path]) {
+      const description = pages[path][1];
+      if (description.length < 100 || description.length > 130 ||
+          (head.match(/rel="canonical"/g) || []).length !== 1) {
+        throw Error('Check description length or duplicate canonical for ' + path);
+      }
       const graph = markup.match(/<script type="application\/ld\+json">([^<]*)<\/script>/);
       if (!head.includes('rel="canonical" href="' + origin + path + '"') ||
           !head.includes('name="description"') || !graph || !JSON.parse(graph[1])['@graph']?.length) {
         throw Error('Missing SEO metadata for ' + path);
+      }
+      const nodes = JSON.parse(graph[1])['@graph'];
+      const ids = new Set(nodes.map(node => node['@id']));
+      JSON.parse(graph[1], (key, value) => {
+        if (key === '@id' && !ids.has(value)) throw Error('Unresolved schema reference ' + value);
+        return value;
+      });
+      if (!nodes.some(node => node.url === origin + path && node.description === description && node.isPartOf)) {
+        throw Error('Page schema does not match metadata for ' + path);
       }
     }
     const html = template

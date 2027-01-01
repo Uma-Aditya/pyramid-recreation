@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { SYLLABUS_TRACKS } from '../data/pyramidData';
-import { RowControls, loopItems } from './RowControls';
+import { RowControls, useLoopItems } from './RowControls';
 
 const featuredCourses = [
   ['product', 'DSA & Competitive Coding', 'Python', 'coding round candidates', 'Find duplicate student registrations under a time limit and explain the cost of your solution.'],
@@ -54,15 +54,16 @@ function Course({ course, copy }) {
 
 export function HomeCourses() {
   const rail = useRef(null);
+  const courses = useLoopItems(rail);
   return (
     <section id="courses" className="home-courses" aria-labelledby="courses-title">
       <div className="pyr-shell">
         <div className="courses-heading">
           <h2 id="courses-title">Courses we offer</h2>
-          <RowControls row={rail} label="course" />
+          <RowControls row={rail} label="course" ready={courses.ready} />
         </div>
         <div className="courses-rail" ref={rail} role="region" aria-label="Courses">
-          {loopItems(featuredCourses, (course, copy) => (
+          {courses.render(featuredCourses, (course, copy) => (
             <Course key={copy + course.name} course={course} copy={copy} />
           ))}
         </div>

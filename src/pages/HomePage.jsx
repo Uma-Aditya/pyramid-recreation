@@ -1,4 +1,4 @@
-import { RowControls, loopItems } from '../components/RowControls';
+import { RowControls, useLoopItems } from '../components/RowControls';
 import { WhatWeOffer } from '../components/WhatWeOffer';
 import { HomeCourses } from '../components/HomeCourses';
 import React, { useEffect, useRef, useState } from 'react';
@@ -37,6 +37,8 @@ export function HomePage({ introPhase = 'done' }) {
   const heroRevealCtxRef = useRef(null);
   const collegeViewportRef = useRef(null);
   const recruiterRef = useRef(null);
+  const colleges = useLoopItems(collegeViewportRef);
+  const companies = useLoopItems(recruiterRef);
   const [selectedPartner, setSelectedPartner] = useState(null);
 
   // Play hero headline reveal ONCE when the preloader iris begins opening.
@@ -176,11 +178,11 @@ export function HomePage({ introPhase = 'done' }) {
         <div className="pyr-shell home-marquee-wrap">
           <div className="partner-row-heading">
             <h3>Partner colleges</h3>
-            <RowControls row={collegeViewportRef} label="college"
+            <RowControls row={collegeViewportRef} label="college" ready={colleges.ready}
               suspended={Boolean(selectedPartner)} onMove={() => setSelectedPartner(null)} />
           </div>
           <div ref={collegeViewportRef} className="home-marquee-viewport home-college-scrollbar">
-            {loopItems(PARTNER_INSTITUTIONS, (inst, copy) => {
+            {colleges.render(PARTNER_INSTITUTIONS, (inst, copy) => {
               const active = selectedPartner === inst;
               return (
                 <button
@@ -269,10 +271,10 @@ export function HomePage({ introPhase = 'done' }) {
 
           <div className="partner-row-heading">
             <h3>Hiring companies</h3>
-            <RowControls row={recruiterRef} label="company" />
+            <RowControls row={recruiterRef} label="company" ready={companies.ready} />
           </div>
           <div className="home-marquee-viewport home-marquee-secondary" ref={recruiterRef}>
-                {loopItems(RECRUITER_PARTNERS, (recruiter, copy) => (
+                {companies.render(RECRUITER_PARTNERS, (recruiter, copy) => (
                   <div key={copy + recruiter.name} aria-hidden={copy !== 0} className="home-recruiter-tile">
                     <span className="home-recruiter-logo">
                       <img

@@ -1,20 +1,20 @@
 import React from 'react';
 import { CONTACT_INFO } from './data/pyramidData';
 
-export const origin = new URL(import.meta.env.VITE_SITE_URL || 'https://' + CONTACT_INFO.domain).origin;
+export const origin = new URL(import.meta.env.VITE_SITE_URL || 'https://pyramid-recreation.vercel.app').origin;
 export const pages = {
   '/': ['Campus Placement Training for Colleges',
-    'Prepare engineering students for campus hiring with 240 hours of coding labs, projects and mock interviews. Request a department-level placement audit.'],
+    'Campus placement training for engineering colleges with 240 hours of coding labs, projects and mock interviews.'],
   '/programs': ['240-Hour Placement Training Curriculum',
-    'Compare product, IT services and advanced AI tracks. Explore module hours, coding exercises and interview preparation for campus recruitment.'],
+    'Compare placement training for product, IT services and AI roles by module hours, coding exercises and interview practice.'],
   '/platforms': ['EdTech Platforms for Colleges',
-    'Explore five connected platforms for campus administration, online learning, skills assessment, spoken English practice and placement management.'],
+    'Explore five college platforms for administration, online learning, skills assessment, spoken English and placements.'],
   '/testimonials': ['College Testimonials and Placement Outcomes',
-    'Read partner colleges’ accounts of campus training, explore student projects and see how placement teams prepare students for recruitment.'],
+    'See how partner colleges prepare students for campus hiring through project work, coding practice and mock interviews.'],
   '/founder': ['Ram S Jeevan, Founder',
-    'Meet Ram S Jeevan, founder of Pyramid Innovations, and learn how his work with colleges shaped the approach to training and campus placements.'],
+    'Meet Ram S Jeevan, founder of Pyramid Innovations, and learn how his work with colleges shaped campus placement training.'],
   '/contact': ['Request a Campus Placement Audit',
-    'Contact Pyramid Innovations in Hyderabad or Pune to discuss your college’s placement results and plan training for your next student cohort.'],
+    'Request a placement audit for your college and discuss training plans with Pyramid Innovations in Hyderabad or Pune.'],
 };
 
 export function PageMetadata({ pathname }) {
@@ -30,13 +30,22 @@ export function PageMetadata({ pathname }) {
   const founder = { '@id': origin + '/founder#person' };
   const graph = [
     { ...org, '@type': 'EducationalOrganization', name: brand, url: origin + '/',
-      telephone: CONTACT_INFO.phone, email: CONTACT_INFO.email, founder },
-    { ...founder, '@type': 'Person', name: 'Ram S Jeevan', url: origin + '/founder' },
+      logo: origin + '/pyramid-wordmark.svg', description: pages['/'][1],
+      telephone: CONTACT_INFO.phone.replace(/\s/g, ''), email: CONTACT_INFO.email, founder },
+    { ...founder, '@type': 'Person', name: 'Ram S Jeevan', image: origin + '/images/founder.jpeg', url: origin + '/founder' },
     { ...site, '@type': 'WebSite', name: brand, url: origin + '/', publisher: org },
     { '@type': path === '/contact' ? 'ContactPage' : path === '/founder' ? 'AboutPage' : 'WebPage',
       '@id': url + '#page', url, name, description, isPartOf: site, inLanguage: 'en',
       about: path === '/founder' ? founder : org },
   ];
+  if (path !== '/') {
+    const breadcrumb = { '@id': url + '#breadcrumb' };
+    graph[3].breadcrumb = breadcrumb;
+    graph.push({ ...breadcrumb, '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
+      { '@type': 'ListItem', position: 2, name, item: url },
+    ] });
+  }
   return <>
     <title>{title}</title>
     <meta name="description" content={description} />
