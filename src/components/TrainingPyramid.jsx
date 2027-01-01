@@ -2,23 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { STAGES } from '../data/stages';
 import { HeroSketches } from './HeroSketches';
 
-// The static illustration doubles as the first paint while desktop WebGL loads.
+// Keep the five stages readable while WebGL loads or if motion is disabled.
 export function TrainingPyramid() {
-  const [Desktop, setDesktop] = useState(null);
+  const [Model, setModel] = useState(null);
   useEffect(() => {
-    const wide = matchMedia('(min-width: 768px)');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let mounted = true;
     function update() {
-      if (!wide.matches) return setDesktop(null);
+      if (motion.matches || !window.WebGL2RenderingContext) return setModel(null);
       import('./ParticlePyramid').then(({ ParticlePyramid }) => {
-        if (mounted && wide.matches) setDesktop(() => ParticlePyramid);
-      });
+        if (mounted && !motion.matches) setModel(() => ParticlePyramid);
+      }).catch(() => { if (mounted) setModel(null); });
     }
     update();
-    wide.addEventListener('change', update);
-    return () => { mounted = false; wide.removeEventListener('change', update); };
+    motion.addEventListener('change', update);
+    return () => { mounted = false; motion.removeEventListener('change', update); };
   }, []);
-  return Desktop ? <Desktop /> : <StageDiagram />;
+  return Model ? <>
+    <Model onUnavailable={setModel} />
+    <ol className="sr-only" aria-label="Five stages of placement training">
+      {STAGES.map(([name, hours, detail]) => <li key={name}>{name}, {hours}. {detail}</li>)}
+    </ol>
+  </> : <StageDiagram />;
 }
 
 function StageDiagram() {

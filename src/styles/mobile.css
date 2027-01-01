@@ -58,17 +58,11 @@
   }
   .whatsapp-action svg { width: 29px; height: 29px; }
   body:has(.contact-form :focus, .card-nav__menu[aria-expanded=true]) .whatsapp-action { visibility: hidden; }
-  .home-hero-shell { row-gap: 0; }
-  .home-page .home-hero { padding-top: clamp(24px, 4.3svh, 46px); }
-  .home-hero-title em { color: var(--red); }
-  .pyr-main .home-hero-title { letter-spacing: -.049em; font-size: min(11.65vw, 64px); }
-  .pyr-main .home-hero-promise { font-size: 16px; line-height: 1.48; margin-top: 16px; }
-  .home-hero-promise strong { color: var(--ink); font-weight: 650; }
-  .home-hero-actions { margin-top: 20px; }
-  .home-hero-actions .audit-link { background: var(--pine); color: white; }
-  .home-hero-actions .sample-trigger { color: var(--pine); border-color: #94a8e3; }
-  .home-page .audit-summary { margin-top: 14px; font-size: 14px; line-height: 1.45; text-wrap: balance; }
-  .home-hero-pyramid { margin-top: 37px; }
+  .home-page .home-hero-title em { color: #da4737; }
+  .home-hero-promise strong { color: inherit; font-weight: inherit; }
+  .home-hero-actions .audit-link, body:has(.home-page) .rogo-header .card-nav__cta { background: #4169e1; color: white; }
+  .pyr-main .home-hero-actions .sample-trigger { color: var(--ink); background: white; }
+  .home-page .audit-summary { text-wrap: balance; }
   .stage-list li { padding-right: 38px; }
   .rogo-header .desktop-nav .desktop-sections { display: none; }
   .rogo-header .desktop-nav .card-nav__logo { left: 50%; transform: translateX(-50%); width: clamp(88px,29vw,132px); }
@@ -105,11 +99,6 @@
   .pyr-footer-bottom { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 767px) and (max-height: 720px) {
-  .home-page .home-hero { padding-top: 18px; }
-  .home-hero-pyramid { margin-top: 10px; }
-  .pyr-main .home-hero-promise { font-size: 15px; margin-top: 12px; line-height: 1.4; }
-  .home-page .audit-summary { font-size: 13px; margin-top: 10px; }
-  .home-hero-actions { margin-top: 14px; }
   .stage-diagram { --model-height: clamp(166px, 100svh - 456px, 244px); }
   .stage-model { padding-block: 35px 4px; }
   .stage-diagram .hero-sketches .sketch-summit { left: 56%; width: 36%; }

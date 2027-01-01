@@ -101,7 +101,7 @@ import { STAGES } from '../data/stages';
  * animated stage callouts, pointer hover dispersion, tap ripple,
  * and drag-to-spin interaction.
  */
-export function ParticlePyramid({ className = '' }) {
+export function ParticlePyramid({ className = '', onUnavailable }) {
   const trackRef = useRef(null);
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -118,7 +118,13 @@ export function ParticlePyramid({ className = '' }) {
 
     const sketches = track.querySelector('.hero-sketches');
     const calm = prefersReducedMotion();
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      onUnavailable?.(null);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -441,6 +447,7 @@ export function ParticlePyramid({ className = '' }) {
         ? target
         : U.uP.value + delta * (1 - Math.exp(-dt * 12));
       if (!calm) U.uTime.value += dt;
+      if (phone.matches && !calm && !dragging) pyramid.rotation.y += dt * 0.18;
       pyramid.rotation.y += spin;
       spin *= 0.9;
       U.uTapT.value += dt;
@@ -504,7 +511,7 @@ export function ParticlePyramid({ className = '' }) {
       guide.remove();
       el.remove();
     };
-  }, []);
+  }, [onUnavailable]);
 
   return (
     <div ref={trackRef} className="particle-pyramid-track">
