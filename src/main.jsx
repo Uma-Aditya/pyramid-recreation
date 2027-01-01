@@ -20,6 +20,6 @@ const app = (
 if (root.hasChildNodes() && !location.hash && !getIntroFlags().play) {
   ReactDOM.hydrateRoot(root, app);
 } else {
-  document.head.querySelectorAll('title,meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[name="twitter:card"],link[rel="canonical"]').forEach(node => node.remove());
+  document.head.querySelectorAll('title,meta[name="description"],meta[name="robots"],meta[property^="og:"],link[rel="canonical"]').forEach(node => node.remove());
   ReactDOM.createRoot(root).render(app);
 }

@@ -539,6 +539,10 @@ export const RECRUITER_PARTNERS = [
 ];
 
 export const CONTACT_INFO = {
+  profiles: {
+    LinkedIn: 'https://www.linkedin.com/company/pyramid-innovations/home/',
+    Instagram: 'https://www.instagram.com/pyramid_innovations/',
+  },
   phone: '+91 70958 25290',
   email: 'operations@pyramidconsulting.co.in',
   locations: 'Hyderabad · Pune',

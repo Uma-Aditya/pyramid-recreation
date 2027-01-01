@@ -100,8 +100,7 @@
 .service-heading .offering-art {
   flex: none;
   width: clamp(92px, 10vw, 152px);
-  stroke-width: 2.5;
-  color: #fff1ce;
+  height: auto;
 }
 .home-services .service-card h3 {
   font-size: clamp(26px, 2.45vw, 40px);

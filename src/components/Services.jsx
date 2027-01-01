@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import ScrollStack, { ScrollStackItem } from './reactbits/ScrollStack';
-import { OfferingArt } from './OfferingArt';
 import { OFFERINGS } from '../data/pyramidData';
 import '../styles/services.css';
 
@@ -34,7 +33,7 @@ export function Services() {
                   <span>{num} <small>/ {String(OFFERINGS.length).padStart(2, '0')}</small></span>
                   <h3>{name}</h3>
                 </div>
-                <OfferingArt number={num} />
+                <img className="offering-art" src={`/images/service-${num}.svg`} width="320" height="208" loading="lazy" alt="" />
               </div>
               <dl>
                 <div><dt>For students</dt><dd>{studentsGet}</dd></div>

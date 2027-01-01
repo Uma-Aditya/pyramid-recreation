@@ -301,6 +301,24 @@ export function HomePage({ introPhase = 'done' }) {
         </div>
       </section>
 
+      <section className="pyr-shell campus-questions" aria-labelledby="campus-questions-title">
+        <h2 id="campus-questions-title">Planning campus training</h2>
+        <div>
+          <details open>
+            <summary>What does a placement audit cover?</summary>
+            <p>We review placement results by department and recommend a training plan for the next cohort. When you <Link to="/contact">request an audit</Link>, tell us which branches are taking part and when your first hiring drive starts.</p>
+          </details>
+          <details>
+            <summary>How are the 240 hours divided?</summary>
+            <p>Students spend 50 hours on aptitude and coding fundamentals, 60 on core subjects and 80 on specialist projects. The final 50 hours cover mock interviews, a capstone project and a hiring drive. <Link to="/programs">Compare the training tracks</Link>.</p>
+          </details>
+          <details>
+            <summary>What will students build?</summary>
+            <p>A web development group might build a campus sign-in page and test how it handles an incorrect password. A systems group might design a results portal that stays responsive when an entire class signs in at once.</p>
+          </details>
+        </div>
+      </section>
+
       <section id="founder" className="pyr-section pyr-light home-founder">
         <div className="pyr-shell founder-note">
           <h2>From our founder</h2>

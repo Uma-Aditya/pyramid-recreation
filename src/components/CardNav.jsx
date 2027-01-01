@@ -1,5 +1,7 @@
 'use client';
 
+import { CONTACT_INFO } from '../data/pyramidData';
+
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
@@ -93,8 +95,7 @@ const DEFAULT_ITEMS = [
     description: 'Say hello, we read everything.',
     links: [
       { label: 'Email', href: '#' },
-      { label: 'X', href: '#' },
-      { label: 'LinkedIn', href: '#' }
+      ...Object.entries(CONTACT_INFO.profiles).map(([label, href]) => ({ label, href }))
     ]
   }
 ];

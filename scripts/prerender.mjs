@@ -34,8 +34,17 @@ try {
           !head.includes('name="description"') || !graph || !JSON.parse(graph[1])['@graph']?.length) {
         throw Error('Missing SEO metadata for ' + path);
       }
-      const nodes = JSON.parse(graph[1])['@graph'];
+      const schema = JSON.parse(graph[1]);
+      const nodes = schema['@graph'];
       const ids = new Set(nodes.map(node => node['@id']));
+      const org = nodes.find(node => node['@type'] === 'EducationalOrganization');
+      if (schema['@context'] !== 'https://schema.org' || ids.size !== nodes.length ||
+          nodes.some(node => !node['@type'] || !node['@id']?.startsWith(origin + '/')) ||
+          !org?.name || !org?.contactPoint?.telephone || org.sameAs?.length !== 2 ||
+          !['www.linkedin.com', 'www.instagram.com'].every(host =>
+            org.sameAs.some(url => new URL(url).hostname === host && markup.includes('href="' + url + '"')))) {
+        throw Error('Invalid schema or missing profile links on ' + path);
+      }
       JSON.parse(graph[1], (key, value) => {
         if (key === '@id' && !ids.has(value)) throw Error('Unresolved schema reference ' + value);
         return value;

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" stroke-width="2.5" viewBox="0 0 320 208" fill="none" stroke="#fff1ce" aria-hidden="true">
+<g stroke-dasharray="2 4" opacity=".45">
+<path d="M160 0v208M0 177h320M0 57h320">
+</path>
+<circle cx="160" cy="104" r="98">
+</circle>
+</g>
+<g class="offering-lines">
+<path d="M15 132h290v5H15zM77 156V45h8v111M235 156V45h8v111M14 126Q55 107 77 52M85 52Q160 182 235 52M243 52Q265 107 306 126M69 161h24M227 161h24">
+</path>
+<path d="M92.5 64.35V132">
+</path>
+<path d="M100 75.4V132">
+</path>
+<path d="M107.5 85.15V132">
+</path>
+<path d="M115 93.6V132">
+</path>
+<path d="M122.5 100.75V132">
+</path>
+<path d="M130 106.6V132">
+</path>
+<path d="M137.5 111.15V132">
+</path>
+<path d="M145 114.4V132">
+</path>
+<path d="M152.5 116.35000000000001V132">
+</path>
+<path d="M160 117V132">
+</path>
+<path d="M167.5 116.35V132">
+</path>
+<path d="M175 114.4V132">
+</path>
+<path d="M182.5 111.15V132">
+</path>
+<path d="M190 106.60000000000001V132">
+</path>
+<path d="M197.5 100.75V132">
+</path>
+<path d="M205 93.6V132">
+</path>
+<path d="M212.5 85.15V132">
+</path>
+<path d="M220 75.39999999999999V132">
+</path>
+<path d="M227.5 64.35000000000001V132">
+</path>
+<path d="M38 169h244">
+</path>
+<path d="M46 174h228">
+</path>
+<path d="M54 179h212">
+</path>
+<path d="M62 184h196">
+</path>
+</g>
+</svg>

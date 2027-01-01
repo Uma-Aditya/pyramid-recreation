@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" stroke-width="2.5" viewBox="0 0 320 208" fill="none" stroke="#fff1ce" aria-hidden="true">
+<g stroke-dasharray="2 4" opacity=".45">
+<path d="M160 0v208M0 177h320M0 57h320">
+</path>
+<circle cx="160" cy="104" r="98">
+</circle>
+</g>
+<g class="offering-lines">
+<path d="M30 177h260M40 171h240M50 165h220M44 76l116-49 116 49ZM62 72l98-40 98 40ZM44 81h232v6H44z">
+</path>
+<circle cx="160" cy="56" r="9">
+</circle>
+<g transform="translate(56 87)">
+<path d="M0 0h18v5H0zM3 5l-1 67h14L15 5M0 72h18v6H0zM6 8v61M9 8v61M12 8v61">
+</path>
+</g>
+<g transform="translate(94 87)">
+<path d="M0 0h18v5H0zM3 5l-1 67h14L15 5M0 72h18v6H0zM6 8v61M9 8v61M12 8v61">
+</path>
+</g>
+<g transform="translate(132 87)">
+<path d="M0 0h18v5H0zM3 5l-1 67h14L15 5M0 72h18v6H0zM6 8v61M9 8v61M12 8v61">
+</path>
+</g>
+<g transform="translate(170 87)">
+<path d="M0 0h18v5H0zM3 5l-1 67h14L15 5M0 72h18v6H0zM6 8v61M9 8v61M12 8v61">
+</path>
+</g>
+<g transform="translate(208 87)">
+<path d="M0 0h18v5H0zM3 5l-1 67h14L15 5M0 72h18v6H0zM6 8v61M9 8v61M12 8v61">
+</path>
+</g>
+<g transform="translate(246 87)">
+<path d="M0 0h18v5H0zM3 5l-1 67h14L15 5M0 72h18v6H0zM6 8v61M9 8v61M12 8v61">
+</path>
+</g>
+</g>
+</svg>

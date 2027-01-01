@@ -222,6 +222,24 @@ export function Footer({ introActive = false }) {
 
           <div className="pyr-footer-bottom">
             <span>© {new Date().getFullYear()} Pyramid Innovations. All rights reserved.</span>
+            <nav className="footer-profiles" aria-label="Pyramid Innovations social profiles">
+              {Object.entries(CONTACT_INFO.profiles).map(([label, url]) => (
+                <a key={label} href={url} rel="me noopener noreferrer" target="_blank">
+                  <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                    {label === 'LinkedIn' ? (
+                      <path d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 8v9h3v-9Zm1.5-5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4ZM10 10v9h3v-4.6c0-2.7 3-2.9 3 0V19h3v-5.5c0-4.2-4.5-4.6-6-2.5v-1Z" fillRule="evenodd" />
+                    ) : (
+                      <>
+                        <rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="currentColor" strokeWidth="2" />
+                        <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                        <circle cx="18" cy="6" r="1.25" />
+                      </>
+                    )}
+                  </svg>
+                  {label}
+                </a>
+              ))}
+            </nav>
             <span>Hyderabad · Pune · Pan-India</span>
           </div>
         </div>

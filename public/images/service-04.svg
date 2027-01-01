@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" stroke-width="2.5" viewBox="0 0 320 208" fill="none" stroke="#fff1ce" aria-hidden="true">
+<g stroke-dasharray="2 4" opacity=".45">
+<path d="M160 0v208M0 177h320M0 57h320">
+</path>
+<circle cx="160" cy="104" r="98">
+</circle>
+</g>
+<g class="offering-lines">
+<g transform="translate(0 0)">
+<path d="M54 57l106-41 106 41-106 41Z">
+</path>
+<path d="M74 57l86-33 86 33-86 33Z" opacity=".45">
+</path>
+</g>
+<g transform="translate(0 22)">
+<path d="M54 57l106-41 106 41-106 41Z">
+</path>
+<path d="M74 57l86-33 86 33-86 33Z" opacity=".45">
+</path>
+</g>
+<g transform="translate(0 44)">
+<path d="M54 57l106-41 106 41-106 41Z">
+</path>
+<path d="M74 57l86-33 86 33-86 33Z" opacity=".45">
+</path>
+</g>
+<g transform="translate(0 66)">
+<path d="M54 57l106-41 106 41-106 41Z">
+</path>
+<path d="M74 57l86-33 86 33-86 33Z" opacity=".45">
+</path>
+</g>
+<g transform="translate(0 88)">
+<path d="M54 57l106-41 106 41-106 41Z">
+</path>
+<path d="M74 57l86-33 86 33-86 33Z" opacity=".45">
+</path>
+</g>
+</g>
+</svg>

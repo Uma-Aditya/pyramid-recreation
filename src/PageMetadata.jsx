@@ -27,16 +27,22 @@ export function PageMetadata({ pathname }) {
   const image = origin + (path === '/founder' ? '/images/founder.jpeg' : '/images/campus-collab.jpg');
   const org = { '@id': origin + '/#organization' };
   const site = { '@id': origin + '/#website' };
-  const founder = { '@id': origin + '/founder#person' };
+  const founder = { '@type': 'Person', '@id': origin + '/founder#person',
+    name: 'Ram S Jeevan', jobTitle: 'Founder', image: origin + '/images/founder.jpeg', url: origin + '/founder' };
+  const telephone = CONTACT_INFO.phone.replace(/\s/g, '');
   const graph = [
     { ...org, '@type': 'EducationalOrganization', name: brand, url: origin + '/',
       logo: origin + '/pyramid-wordmark.svg', description: pages['/'][1],
-      telephone: CONTACT_INFO.phone.replace(/\s/g, ''), email: CONTACT_INFO.email, founder },
-    { ...founder, '@type': 'Person', name: 'Ram S Jeevan', image: origin + '/images/founder.jpeg', url: origin + '/founder' },
+      sameAs: Object.values(CONTACT_INFO.profiles),
+      contactPoint: { '@type': 'ContactPoint', contactType: 'Training enquiries',
+        telephone, email: CONTACT_INFO.email, url: origin + '/contact' },
+      telephone, email: CONTACT_INFO.email, founder: { '@id': founder['@id'] } },
+    founder,
     { ...site, '@type': 'WebSite', name: brand, url: origin + '/', publisher: org },
     { '@type': path === '/contact' ? 'ContactPage' : path === '/founder' ? 'AboutPage' : 'WebPage',
       '@id': url + '#page', url, name, description, isPartOf: site, inLanguage: 'en',
-      about: path === '/founder' ? founder : org },
+      about: path === '/founder' ? { '@id': founder['@id'] } : org,
+      ...(path === '/' && { mainEntity: org }) },
   ];
   if (path !== '/') {
     const breadcrumb = { '@id': url + '#breadcrumb' };
@@ -56,7 +62,6 @@ export function PageMetadata({ pathname }) {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
-    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')
     }} />

@@ -1,5 +1,15 @@
 # Pyramid Innovations SEO scorecard
 
+## January 1, 2027 · second Semrush scan
+
+The 20:29 report for `pyramid-recreation.vercel.app` scored 38 overall, 85% on-page, 70% technical, 0% off-page and 0% social. Canonical, sitemap and description checks passed. Speed measurements were still processing. The scan predates the following local changes.
+
+- All six pages now include LinkedIn and Instagram in the footer and organization schema. These are the only requested social profiles. The checker may continue recommending other networks.
+- The homepage now answers questions about placement audits, training hours and student projects. Moving service illustrations into cacheable SVGs reduced the initial HTML from 50,104 to 48,080 characters despite the added content.
+- The build checks schema identifiers, internal references, contact details and profile links. The report did not name the invalid field. Recheck with the live validator after publication.
+- The site has one English version. Add reciprocal hreflang links if localized versions become available.
+- Backlink metrics were unavailable. No new authority score or post-change SEO score has been measured.
+
 ## January 2027 audit follow-up
 
 The January 1 Semrush report tested `https://pyramid-recreation.vercel.app` and scored that deployment 33 overall, 75% on-page and 60% technical. Backlinks and referring domains were unavailable. These figures predate the local changes below.
